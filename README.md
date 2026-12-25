@@ -1,0 +1,85 @@
+# Người mẫu 3D
+
+Người mẫu giải phẫu chạy trên web bằng three.js. 167 cơ và tấm gân, mỗi cái là một khối 3D kín có bề dày thật, bám vào bộ xương. Khi người mẫu cử động, mỗi khối tự phồng lên lúc ngắn lại và dẹt đi lúc bị kéo dài.
+
+![Người mẫu](xem-thu/anh.png)
+
+**Xem thử:** https://tienyuu.github.io/nguoi-mau-3d/
+
+## Dùng trong app khác
+
+### Cách 1: trang web thuần, không cần cài gì
+
+Chép `dist/nguoi-mau-3d.min.js` và `model/nguoi-mau.glb` vào app.
+
+```js
+import { loadFigure, Viewer, readMotion, createClip } from './nguoi-mau-3d.min.js';
+
+const figure = await loadFigure('nguoi-mau.glb');
+const viewer = new Viewer(document.querySelector('#khung'), figure); // khung phải có chiều cao
+
+figure.paint('tay_truoc', { color: '#f03e16', tension: 0.15 });      // tô và gồng một nhóm cơ
+const file = await fetch('cuon-ta.bin');
+viewer.play(createClip(readMotion(await file.arrayBuffer())));
+```
+
+### Cách 2: app đã có three.js và công cụ đóng gói
+
+```
+npm install github:TienYuu/nguoi-mau-3d three
+```
+
+```js
+import { loadFigure } from 'nguoi-mau-3d';
+
+const figure = await loadFigure('/nguoi-mau.glb');
+scene.add(figure.object);
+
+// mỗi khung hình, sau khi đổi góc xoay của xương:
+figure.object.updateMatrixWorld(true);
+figure.update();
+```
+
+## Các lệnh của `Figure`
+
+| Lệnh | Việc |
+|---|---|
+| `object` | cây xương và lưới, đưa vào `scene`. Xương lấy bằng `getObjectByName('upperarm01L')`: tên trong tệp bỏ dấu chấm |
+| `update()` | tính lại độ co của mọi cơ. Gọi sau mỗi lần đổi tư thế |
+| `paint(mã, { color, strength, tension })` | tô một nhóm hoặc một cơ. `tension` 0 đến 1 là độ gồng thêm, dùng cho bài giữ yên như plank |
+| `unpaint()` | bỏ mọi màu tô và độ gồng |
+| `find(mã)` | các cơ thuộc nhóm, hoặc cơ có tên đó |
+| `muscles` | `name` (tên gốc), `label` (tên tiếng Việt), `group`, `swell` (độ co lúc này, âm là đang bị kéo giãn) |
+| `lengthOf(cơ)` | chiều dài hiện tại (m), so với `cơ.rest` lúc nghỉ |
+| `groups` | mã và tên nhóm: `nguc xo thang vai_sau vai tay_truoc tay_sau cang_tay bung lien_suon lung_duoi mong dui_truoc dui_sau dui_trong bap_chan cang_chan co` |
+
+Hệ trục: x sang trái người mẫu, y lên, z ra trước mặt, đơn vị mét. Dạng tệp chuyển động `.bin` ghi ở đầu `src/motion.js`; app có `AnimationClip` riêng cho cùng tên xương thì dùng thẳng được.
+
+Chỉnh độ mạnh khi co: `BULGE`, `THINNEST`, `THICKEST` ở đầu `src/figure.js`.
+
+## Giới hạn
+
+- Độ phồng tính từ chiều dài của cơ và được tô đậm khoảng 2,6 lần cho dễ thấy. Đây là hình minh hoạ, không phải số đo y học.
+- Bàn tay, bàn chân và đầu trơn là một khối liền với thân, các cơ nhỏ ở đó không tách riêng.
+- Tệp người mẫu khoảng 7 MB, 213 nghìn tam giác. Chưa thử trên máy Android đời thấp.
+
+## Dựng lại người mẫu
+
+Chỉ cần khi muốn đổi hình. Cần Python với `numpy scipy pillow trimesh embreex fast-simplification` và hai bộ dữ liệu, chỉ đường bằng biến môi trường: `MAKEHUMAN` (kho makehumancommunity/makehuman) và `ECORCHE` (kho Charleeh/ecorche).
+
+```
+python -I dung-hinh/xuat.py     # khoảng 1 phút, ghi model/nguoi-mau.glb
+npm install && npm run build    # ghi dist/
+npm test
+```
+
+| Tệp | Việc |
+|---|---|
+| `dung-hinh/khoi_co.py` | đặt từng khối cơ vào khung xương, thớ cơ, đường đo chiều dài, hướng phồng |
+| `dung-hinh/than.py` | phần thân dưới cơ, độ tối ở khe giữa các cơ |
+| `dung-hinh/ten_co.py` | tên tiếng Việt và nhóm của từng cơ |
+| `dung-hinh/giai_phau*.py`, `nguoi.py` | khớp thân MakeHuman với mô hình giải phẫu, đầu trơn |
+| `dung-hinh/tu_the.py` | bộ xương để dựng tư thế bằng Python, dùng khi soạn chuyển động |
+| `src/shader.js`, `src/figure.js` | cho khối cơ đi theo xương và tự co giãn |
+
+Giấy phép và dòng ghi nguồn bắt buộc: [LICENSE.md](LICENSE.md).

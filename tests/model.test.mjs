@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+const buffer = readFileSync(new URL('../model/nguoi-mau.glb', import.meta.url));
+const size = buffer.readUInt32LE(12);
+const gltf = JSON.parse(buffer.subarray(20, 20 + size));
+const binary = buffer.subarray(28 + size);
+const [body, flesh] = gltf.meshes;
+const read = (index, Type, width) => {
+  const { bufferView, count } = gltf.accessors[index], { byteOffset, byteStride = width * Type.BYTES_PER_ELEMENT } = gltf.bufferViews[bufferView];
+  return Array.from({ length: count }, (_, i) => new Type(binary.buffer.slice(binary.byteOffset + byteOffset + i * byteStride, binary.byteOffset + byteOffset + i * byteStride + width * Type.BYTES_PER_ELEMENT)));
+};
+
+test('có đủ thân, khối cơ, số liệu theo đỉnh', () => {
+  assert.deepEqual([body.name, flesh.name], ['than', 'co']);
+  for (const mesh of [body, flesh]) for (const name of ['_TAM', '_CO', '_XUONG', '_NANG']) assert.ok(name in mesh.primitives[0].attributes, name);
+  for (const name of ['_THO', '_PHONG', '_DOI']) assert.ok(name in flesh.primitives[0].attributes, name);
+  assert.match(gltf.asset.copyright, /CC BY-SA 4\.0/);
+});
+
+test('mỗi cơ có tên, nhóm và đường đo bám vào xương thật', () => {
+  const { co: muscles, nhom: groups } = flesh.extras;
+  assert.ok(muscles.length > 150 && muscles.length < 255);
+  assert.equal(new Set(muscles.map(item => item.ten)).size, muscles.length);
+  assert.equal(new Set(muscles.map(item => item.viet)).size, muscles.length);
+  groups.forEach((group, i) => assert.ok(muscles.some(item => item.nhom === i), group.ma));
+  for (const { ten: name, diem: points } of muscles) {
+    assert.ok(points.length >= 2, name);
+    for (const [, , , ...pull] of points) for (let i = 0; i < pull.length; i += 2) assert.ok(gltf.nodes[gltf.skins[0].joints[pull[i]]], name);
+  }
+});
+
+test('mỗi cơ là khối có thể tích, không phải tấm phẳng', () => {
+  const { attributes, indices } = flesh.primitives[0], { co: muscles } = flesh.extras;
+  const points = read(attributes.POSITION, Int16Array, 3), owner = read(attributes._CO, Uint8Array, 4);
+  const { count, componentType } = gltf.accessors[indices], corners = read(indices, componentType === 5123 ? Uint16Array : Uint32Array, 1);
+  const volume = new Float64Array(muscles.length);
+  for (let i = 0; i < count; i += 3) {
+    const [a, b, c] = [0, 1, 2].map(k => points[corners[i + k][0]]);
+    volume[owner[corners[i][0]][0]] += (a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+  }
+  const litres = [...volume].map(value => value * (2 / 32767) ** 3 * 1000);
+  // Cơ chéo bụng ngoài đã cắt bỏ bao gân phía trước nên lưới hở, không tính được thể tích.
+  muscles.forEach(({ ten: name }, i) => { if (!name.includes('oblique')) assert.ok(litres[i] > 0.0005, `${name}: ${litres[i]}`); });
+  const total = litres.reduce((sum, value) => sum + value, 0);
+  assert.ok(total > 8 && total < 30, `tổng ${total} lít`);
+});
