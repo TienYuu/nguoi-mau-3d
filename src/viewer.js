@@ -10,7 +10,7 @@ export function lightStage({ scene, sun, rim, fill }, view) {
   scene.environmentIntensity = isSkin ? 0.26 : 0.5;
   sun.position.set(...(isSkin ? [1.5, 3.4, 2.1] : [1.7, 3.6, 2.7]));
   rim.position.set(...(isSkin ? [-3, 1.9, -1.6] : [-2.5, 2.4, -2.6]));
-  rim.color.set(isSkin ? '#c9dcff' : '#eef3ff');
+  rim.color.set(isSkin ? '#ffffff' : '#eef3ff');
   sun.intensity = isSkin ? 2.1 : 1.75;
   rim.intensity = isSkin ? 3.2 : 1.6;
   fill.intensity = isSkin ? 0.28 : 0.6;
