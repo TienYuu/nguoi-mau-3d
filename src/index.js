@@ -5,6 +5,8 @@ import { Figure } from './figure.js';
 export { Figure };
 export { Viewer } from './viewer.js';
 export { createClip, readMotion } from './motion.js';
+export { PhysicsOverlay } from './overlay.js';
+export * from './standard/index.js';
 
 /** Dựng người mẫu từ nội dung tệp model/nguoi-mau.glb. */
 export async function parseFigure(buffer) {

@@ -6,6 +6,8 @@ Người mẫu giải phẫu chạy trên web bằng three.js. 167 cơ và tấm
 
 **Xem thử:** https://tienyuu.github.io/nguoi-mau-3d/
 
+**Quy chuẩn chuyển động:** tầm khớp, khớp kéo theo khớp, cơ và gân chạy theo khớp, trọng tâm, lực. Đọc [QUY-CHUAN.md](QUY-CHUAN.md), xem trực tiếp ở https://tienyuu.github.io/nguoi-mau-3d/quy-chuan.html, số liệu ở [chuan/chuan.json](chuan/chuan.json).
+
 ## Dùng trong app khác
 
 ### Cách 1: trang web thuần, không cần cài gì
@@ -51,7 +53,12 @@ figure.update();
 | `unpaint()` | bỏ mọi màu tô và độ gồng |
 | `find(mã)` | các cơ thuộc nhóm, hoặc cơ có tên đó |
 | `muscles` | `name` (tên gốc), `label` (tên tiếng Việt), `group`, `swell` (độ co lúc này, âm là đang bị kéo giãn) |
-| `lengthOf(cơ)` | chiều dài hiện tại (m), so với `cơ.rest` lúc nghỉ |
+| `lengthOf(cơ)` | chiều dài hiện tại (m), so với `cơ.rest` lúc nghỉ. Cơ có trong quy chuẩn thì tính từ góc khớp, cơ khác thì đo theo hình |
+| `rig` | bộ xương (`Skeleton`) để đưa vào các hàm quy chuẩn: `stand`, `buildMotion`, `checkMotion`... |
+| `setTurns(turns, root)` | đặt người mẫu vào tư thế do `buildPose` hoặc `stand` tạo ra |
+| `angles`, `pose` | góc khớp và tư thế lúc này |
+| `drive({ nhóm: sức })` | cho nhóm cơ gồng theo sức gắng 0 đến 1, gân giãn và thớ ngắn lại theo |
+| `tint(hàm)` | tô từng cơ theo một hàm, ví dụ theo độ dài thớ |
 | `groups` | mã và tên nhóm: `nguc xo thang vai_sau vai tay_truoc tay_sau cang_tay bung lien_suon lung_duoi mong dui_truoc dui_sau dui_trong bap_chan cang_chan co` |
 
 ### Tên xương
@@ -81,6 +88,10 @@ npm test
 
 | Tệp | Việc |
 |---|---|
+| `chuan/chuan.json` | số liệu quy chuẩn chuyển động, có nguồn cho từng số |
+| `src/standard/` | mã quy chuẩn: đo và giới hạn khớp, dựng tư thế, cơ và gân, vật lý, soi lỗi |
+| `src/overlay.js` | vẽ trọng tâm và vùng tì lên hình |
+| `quy-chuan.html`, `xem-thu/quy-chuan.js` | trang xem thử quy chuẩn |
 | `dung-hinh/khoi_co.py` | đặt từng khối cơ vào khung xương, thớ cơ, đường đo chiều dài, hướng phồng |
 | `dung-hinh/than.py` | phần thân dưới cơ, độ tối ở khe giữa các cơ |
 | `dung-hinh/ten_co.py` | tên tiếng Việt và nhóm của từng cơ |

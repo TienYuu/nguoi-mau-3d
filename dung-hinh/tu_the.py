@@ -38,16 +38,8 @@ TAY={'mo':dict(f=[(-16,-12,-8),(-18,-12,-8),(-18,-12,-8),(-16,-12,-8)],s=3.5,c=(
  'nam_xa':dict(f=[(46,56,36),(48,58,36),(50,58,36),(50,58,36)],s=0,c=(30,30))}
 def tron(a,b,t):
     A,B=TAY[a],TAY[b]; L=lambda x,y:(1-t)*np.asarray(x,float)+t*np.asarray(y,float); return dict(f=L(A['f'],B['f']),s=L(A['s'],B['s']),c=L(A['c'],B['c']))
-# Tầm của từng đốt sống so với đốt dưới (độ): gập, ngửa, xoay một bên, nghiêng một bên. Tổng mỗi cột là tầm của cả vùng.
-# Thắt lưng: gập cộng ngửa chừng 14 độ mỗi đốt, nghiêng 10, 10, 10, 6, 3 độ cả hai bên (Pearcy 1985, chụp X quang trên người sống); cách chia gập và ngửa ghi theo trí nhớ. Xoay: MRI trên người sống, PMC2223353.
-# Lưng: gập cộng ngửa từng đốt theo CT trên người sống của Morita 2013 (tổng 31,7 độ), chia 60/40; xoay và nghiêng theo tỉ lệ White và Panjabi, tổng chỉnh theo người sống. Cổ: tỉ lệ White và Panjabi, tổng 50, 60, 80, 45 độ.
-def _bang():
-    T={f'L{k}':v for k,v in zip((5,4,3,2,1),((9,5,1.6,1.5),(13,2,1.7,3),(12,1,1.7,5),(10,3,1.4,5),(8,5,1.3,5)))}
-    lung=dict(T12=(4.2,2,8),T11=(3.8,2,9),T10=(3.6,2,7),T9=(3.3,4,6),T8=(2.7,6,6),T7=(1.9,7,6),T6=(2.1,7,6),T5=(1.5,8,6),T4=(.9,8,6),T3=(1.2,8,5),T2=(2.6,8,6),T1=(3.9,9,5)); X,N=(sum(v[i] for v in lung.values()) for i in (1,2))
-    T.update({b:(g*.6,g*.4,x*36/X,n*15/N) for b,(g,x,n) in lung.items()})
-    co=dict(C7=(9,2,4),C6=(17,6,7),C5=(20,7,8),C4=(20,7,11),C3=(15,7,11),C2=(10,3,10),C1=(20,40,5),head=(25,5,5)); S=[sum(v[i] for v in co.values()) for i in range(3)]
-    T.update({b:(g*50/S[0],g*60/S[0],x*80/S[1],n*45/S[2]) for b,(g,x,n) in co.items()}); return T
-TAM_DOT=_bang()
+# Tầm của từng đốt sống so với đốt dưới (độ): gập, ngửa, xoay một bên, nghiêng một bên. Số và nguồn ở chuan/chuan.json, QUY-CHUAN.md.
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','chuan','chuan.json'),encoding='utf8') as _f: TAM_DOT={k:tuple(v) for k,v in json.load(_f)['spine'].items()}
 def chia_dot(ds,ngua):
     """Phần góc cộng dồn tới từng đốt, theo ba trục (gập hoặc ngửa, xoay, nghiêng), và tầm của cả vùng."""
     T=np.cumsum([[TAM_DOT[d][i] for i in (int(ngua),2,3)] for d in ds],0); return dict(zip(ds,T/T[-1])),T[-1]

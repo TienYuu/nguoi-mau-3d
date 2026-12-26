@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quy chuẩn chuyển động của người mẫu 3D</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="xem-thu/xem-thu.css">
+</head>
+<body>
+<main id="stage"><p id="status" role="status">Đang tải người mẫu…</p></main>
+<aside>
+  <h1>Quy chuẩn chuyển động</h1>
+  <label>Động tác <select id="motion"></select></label>
+  <div id="hand" hidden>
+    <label>Khớp <select id="region"></select></label>
+    <div id="sliders"></div>
+    <label class="check"><input id="mirrored" type="checkbox" checked> Hai bên như nhau</label>
+    <label class="check"><input id="standing" type="checkbox" checked> Giữ chân trên sàn và thăng bằng</label>
+  </div>
+  <label>Tô cơ theo <select id="colour"></select></label>
+  <p id="legend" class="note"></p>
+  <label>Hiện <select id="view"></select></label>
+  <label class="check"><input id="overlay" type="checkbox" checked> Trọng tâm và vùng tì</label>
+  <div id="report" aria-live="off"></div>
+  <p class="note">Tầm khớp, cánh tay đòn, khối lượng và nguồn: <a href="https://github.com/TienYuu/nguoi-mau-3d/blob/main/QUY-CHUAN.md">xem bộ quy chuẩn</a>. Trang <a href="index.html">xem từng cơ</a>.</p>
+</aside>
+<script type="module" src="xem-thu/quy-chuan.js"></script>
+</body>
+</html>

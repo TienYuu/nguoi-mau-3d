@@ -8,8 +8,9 @@ import fast_simplification
 from scipy import sparse as sp
 from scipy.spatial import cKDTree
 
-from giai_phau import hop, phap, rai, tho_co, U_
+from giai_phau import buoc, hop, phap, rai, tho_co, U_
 from ten_co import nhom_cua
+from than import day_co, tia
 
 SO_DIEM = 11          # số điểm trên đường giữa của một cơ
 PHONG_TOI_DA = .06    # m, độ dời lớn nhất ghi được cho một đơn vị co
@@ -204,7 +205,6 @@ def cat_bao_gan(d, D):
 
 def ep_duoi(ra, tam=.018):
     """Chỗ có cơ hay tấm gân khác phủ lên thì phồng ít lại, để cơ dưới không đâm thủng cơ trên. Tính luôn độ đổi pháp tuyến."""
-    from than import tia
     for x in ra:
         phu = np.zeros(len(x['P'])); lo, hi = x['P'].min(0) - tam, x['P'].max(0) + tam
         for y in ra:
@@ -250,7 +250,7 @@ def dung(G, dv, da):
         P, C, I = han(d['P'], d['C'], I); P, C, I = vua_luoi(P, C, I, nhieu=3400 if 'serratus' in ten else 2300 if 'oblique' in ten or 'latissimus' in ten else 1400); dung_ = np.unique(I); tra = np.zeros(len(P), int); tra[dung_] = np.arange(len(dung_)); P, C, I = P[dung_], C[dung_], tra[I]
         L = ke(I, len(P)); N = phap(P, I); u, t, w = tho(d, P, N, I)
         la_tay = any(hop(ten, q) for q in TAY) and not hop(ten, 'extensor digitorum longus')
-        W = muot(L, dv.trong_so(P, dv.ung_vien(ten, la_tay)), 6); P = dv.nguoc(P, W); N = phap(P, I)
+        W = muot(L, dv.trong_so(P, dv.ung_vien(ten, la_tay)), 6); P = day_co(dv.nguoc(P, W)); N = phap(P, I)
         # trọng số cuối lấy theo da ở tư thế nghỉ, để cơ, da và các cơ bên cạnh cùng đi một nhịp
         kd = np.flatnonzero(Wd @ np.array([b.endswith('.R' if 'left' in ten.lower() else '.L') and b.startswith(('upperleg', 'lowerleg', 'upperarm')) for b in n.bones]) < .4) if ('left' in ten.lower() or 'right' in ten.lower()) else np.arange(len(Pd))
         W = bam_vai(ten, P, muot(L, dv.trong_so(P, kd, .02, Pd, Wd), 2 if 'oblique' in ten else 6), L, n, neo); xa, j = cay.query(P, k=8); ngoai = U_(Nd[j].mean(1))
@@ -261,6 +261,7 @@ def dung(G, dv, da):
         if 'external oblique' in ten: P = P - ngoai * (.007 * np.exp(-cKDTree(P[mep(I)]).query(P)[0] / .008) * (P[:, 2] > .03))[:, None]
         # gân dài chui xuống dưới da ở cổ tay, cổ chân, vì bàn tay và bàn chân là một khối liền
         chi = W[:, [a for a, b in enumerate(n.bones) if b.startswith(('wrist', 'finger', 'metacarpal', 'foot', 'toes'))]].sum(1) * ('calcaneal' not in ten); lan = np.clip((chi - .35) / .4, 0, 1); gan = np.maximum(gan, lan); P = P - ngoai * (lan * .009)[:, None] - N * RANH
+        if nhom_cua(ten) in (nhom_cua('Left sternocleidomastoid'), nhom_cua('Descending part of left trapezius')): P = P - ngoai * (.010 * buoc(1.528, 1.550, P[:, 1]))[:, None]   # đầu trên chui xuống dưới da đầu
         v = huong_phong(P, N, I, L, t, gan, ngoai, tam); N = phap(P, I); ds = duong_giua(P, W, t)
         nhom = nhom_cua(ten)
         ra.append(dict(ten=ten, nhom=nhom, P=P, N=N, I=I, W=W, L=L, ngoai=ngoai, u=u * w, t=t, gan=gan, v=v, ds=gan_dai(n, ten, ds), tam=tam))

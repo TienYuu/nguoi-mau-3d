@@ -1,0 +1,544 @@
+{
+  "version": "1.0.0",
+  "units": "Góc: độ. Chiều dài: mét. Cánh tay đòn: milimét. Khối lượng: phần của cả cơ thể. Mô men: N·m. Tốc độ: độ mỗi giây.",
+  "axes": "x sang trái người mẫu, y lên, z ra trước. Góc 0 là đứng thẳng, tay buông, khuỷu và gối thẳng, bàn chân vuông góc cẳng chân.",
+  "levels": {"normal": "Tầm trung bình của nam khoẻ, dùng cho bài phổ thông", "reach": "Hết tầm của người dẻo hoặc khi có tải ép, vượt mức này là sai"},
+  "body": {"stature": 1.717, "head": {"height": 0.225, "breadth": 0.159, "length": 0.203, "source": ["head", "headheight"]}},
+  "joints": [
+    {
+      "id": "lumbar.flex",
+      "plus": "Cúi thắt lưng",
+      "minus": "Ngửa thắt lưng",
+      "normal": [-16, 52],
+      "reach": [-20, 58],
+      "speed": 250,
+      "source": ["estimate"],
+      "side": false
+    },
+    {
+      "id": "lumbar.turn",
+      "plus": "Xoay thắt lưng sang trái",
+      "minus": "Xoay thắt lưng sang phải",
+      "normal": [-7.7, 7.7],
+      "reach": [-12, 12],
+      "speed": 150,
+      "source": ["fujii"],
+      "side": false
+    },
+    {
+      "id": "lumbar.lean",
+      "plus": "Nghiêng thắt lưng sang trái",
+      "minus": "Nghiêng thắt lưng sang phải",
+      "normal": [-19.5, 19.5],
+      "reach": [-25, 25],
+      "speed": 200,
+      "source": ["estimate"],
+      "side": false
+    },
+    {
+      "id": "thorax.flex",
+      "plus": "Cúi lưng trên",
+      "minus": "Ngửa lưng trên",
+      "normal": [-12.7, 19],
+      "reach": [-18, 26],
+      "speed": 250,
+      "source": ["estimate"],
+      "side": false
+    },
+    {
+      "id": "thorax.turn",
+      "plus": "Xoay lưng trên sang trái",
+      "minus": "Xoay lưng trên sang phải",
+      "normal": [-36, 36],
+      "reach": [-42, 42],
+      "speed": 300,
+      "source": ["estimate"],
+      "side": false
+    },
+    {
+      "id": "thorax.lean",
+      "plus": "Nghiêng lưng trên sang trái",
+      "minus": "Nghiêng lưng trên sang phải",
+      "normal": [-15, 15],
+      "reach": [-22, 22],
+      "speed": 200,
+      "source": ["estimate"],
+      "side": false
+    },
+    {"id": "neck.flex", "plus": "Cúi cổ", "minus": "Ngửa cổ", "normal": [-60, 50], "reach": [-70, 60], "speed": 400, "source": ["garp", "estimate"], "side": false},
+    {
+      "id": "neck.turn",
+      "plus": "Xoay cổ sang trái",
+      "minus": "Xoay cổ sang phải",
+      "normal": [-80, 80],
+      "reach": [-90, 90],
+      "speed": 500,
+      "source": ["garp"],
+      "side": false
+    },
+    {
+      "id": "neck.lean",
+      "plus": "Nghiêng cổ sang trái",
+      "minus": "Nghiêng cổ sang phải",
+      "normal": [-45, 45],
+      "reach": [-50, 50],
+      "speed": 400,
+      "source": ["garp"],
+      "side": false
+    },
+    {"id": "shoulder.raise", "plus": "Giơ cánh tay", "minus": "", "normal": [0, 169], "reach": [0, 180], "speed": 1000, "source": ["cdc"]},
+    {
+      "id": "shoulder.turn",
+      "plus": "Xoay ngoài cánh tay",
+      "minus": "Xoay trong cánh tay",
+      "normal": [-73, 107],
+      "reach": [-90, 125],
+      "speed": 2000,
+      "source": ["mccully"]
+    },
+    {"id": "elbow.flex", "plus": "Gập khuỷu", "minus": "Duỗi khuỷu", "normal": [0, 145], "reach": [-6, 155], "speed": 1450, "source": ["cdc", "speed"]},
+    {"id": "forearm.turn", "plus": "Ngửa bàn tay", "minus": "Sấp bàn tay", "normal": [-77, 85], "reach": [-88, 95], "speed": 2000, "source": ["cdc"]},
+    {
+      "id": "wrist.flex",
+      "plus": "Gập cổ tay về lòng bàn tay",
+      "minus": "Duỗi cổ tay về mu bàn tay",
+      "normal": [-60, 70],
+      "reach": [-75, 82],
+      "speed": 1300,
+      "source": ["garp", "speed"],
+      "loaded": [-90, 82]
+    },
+    {
+      "id": "wrist.lean",
+      "plus": "Nghiêng cổ tay về ngón cái",
+      "minus": "Nghiêng cổ tay về ngón út",
+      "normal": [-30, 20],
+      "reach": [-38, 27],
+      "speed": 1000,
+      "source": ["garp"]
+    },
+    {"id": "hip.flex", "plus": "Gập háng", "minus": "Duỗi háng ra sau", "normal": [-17, 130], "reach": [-30, 145], "speed": 700, "source": ["cdc", "speed"]},
+    {"id": "hip.out", "plus": "Dang háng", "minus": "Khép háng", "normal": [-25, 40], "reach": [-32, 60], "speed": 600, "source": ["garp", "estimate"]},
+    {"id": "hip.turn", "plus": "Xoay ngoài háng", "minus": "Xoay trong háng", "normal": [-40, 50], "reach": [-48, 65], "speed": 700, "source": ["garp"]},
+    {"id": "knee.flex", "plus": "Gập gối", "minus": "Duỗi gối quá thẳng", "normal": [0, 138], "reach": [-6, 155], "speed": 1280, "source": ["cdc", "speed"]},
+    {
+      "id": "ankle.flex",
+      "plus": "Kéo mũi chân lên",
+      "minus": "Duỗi mũi chân",
+      "normal": [-55, 20],
+      "reach": [-65, 28],
+      "speed": 610,
+      "source": ["cdc", "baumbach", "speed"],
+      "loaded": [-65, 46]
+    },
+    {
+      "id": "toe.flex",
+      "plus": "Gập ngón chân lên (nhón gót)",
+      "minus": "Gập ngón chân xuống",
+      "normal": [-30, 65],
+      "reach": [-40, 75],
+      "speed": 600,
+      "source": ["estimate"]
+    }
+  ],
+  "twoJoint": [
+    {
+      "id": "hamstrings",
+      "name": "Cơ đùi sau căng: gối càng thẳng thì háng gập càng ít",
+      "joint": "hip.flex",
+      "limit": "max",
+      "base": [70, 115],
+      "per": {"knee.flex": 0.67},
+      "source": ["hiprom", "hamstrings"]
+    },
+    {
+      "id": "rectus",
+      "name": "Cơ thẳng đùi căng: gối càng gập thì chân đưa ra sau càng ít",
+      "joint": "hip.flex",
+      "limit": "min",
+      "base": [-17, -30],
+      "per": {"knee.flex": 0.11},
+      "source": ["vandillen", "cdc"]
+    },
+    {
+      "id": "gastrocnemius",
+      "name": "Cơ bụng chân căng: gối thẳng thì cổ chân gập lên ít hơn",
+      "joint": "ankle.flex",
+      "limit": "max",
+      "base": [4, 18],
+      "loaded": [25, 38],
+      "per": {"knee.flex": 0.75},
+      "cap": {"knee.flex": 20},
+      "source": ["baumbach"]
+    },
+    {
+      "id": "shoulder-in-front",
+      "name": "Tay đưa ra trước thì xoay trong được ít hơn tay dang ngang",
+      "joint": "shoulder.turn",
+      "limit": "min",
+      "base": [-73, -90],
+      "per": {"front": 32},
+      "source": ["mccully"]
+    },
+    {
+      "id": "shoulder-down",
+      "name": "Tay buông sát thân thì xoay ngoài được ít hơn tay giơ ngang",
+      "joint": "shoulder.turn",
+      "limit": "max",
+      "base": [67, 85],
+      "per": {"raise": 40},
+      "source": ["mccully"]
+    }
+  ],
+  "couplings": {
+    "shoulder": {
+      "name": "Nhịp vai: giơ tay thì bả vai xoay lên, xương đòn nâng, lùi và tự xoay",
+      "start": 25,
+      "span": 155,
+      "clavicle": {"up": 12, "back": 16, "roll": 31, "forward": 14},
+      "scapula": {"up": 48, "tilt": 17, "back": 16, "follow": [0.8, 0.3]},
+      "axis": [0.57, 0, 0.82],
+      "behind": [40, 60],
+      "source": ["ludewig", "estimate"]
+    },
+    "bend": {"name": "Cúi người: thắt lưng đi trước, háng đi sau", "ratio": [[30, 1.9], [60, 0.9], [90, 0.4]], "total": {"lumbar": 41.6, "hip": 69.4}, "source": ["esola"]},
+    "spine": {
+      "name": "Xoay kéo theo nghiêng: cổ giữa và lưng nghiêng cùng bên, thắt lưng nghiêng ngược bên",
+      "lumbar": {"L4": -1.6, "L3": -3.4, "L2": -3.0, "L1": -1.6, "L5": 0.6, "T12": 0.9},
+      "lumbarAt": 9.4,
+      "neck": {"C2": 3.6, "C3": 5.4, "C4": 5.0, "C5": 5.3, "C6": 4.9, "C7": 1.2},
+      "neckAt": 69.5,
+      "neckShare": 0.4,
+      "source": ["fujii", "ishii", "thorax"]
+    },
+    "knee": {"name": "Khoá gối: 20 độ duỗi cuối, cẳng chân tự xoay ngoài", "turn": 15, "within": 20, "shown": 0.4, "source": ["screwhome"]},
+    "toe": {"name": "Nhón gót thì ngón chân vẫn áp sàn", "max": 65, "source": ["estimate"]}
+  },
+  "spine": {
+    "L5": [9.0, 5.0, 1.6, 1.5],
+    "L4": [13.0, 2.0, 1.7, 3.0],
+    "L3": [12.0, 1.0, 1.7, 5.0],
+    "L2": [10.0, 3.0, 1.4, 5.0],
+    "L1": [8.0, 5.0, 1.3, 5.0],
+    "T12": [2.52, 1.68, 1.0141, 1.5789],
+    "T11": [2.28, 1.52, 1.0141, 1.7763],
+    "T10": [2.16, 1.44, 1.0141, 1.3816],
+    "T9": [1.98, 1.32, 2.0282, 1.1842],
+    "T8": [1.62, 1.08, 3.0423, 1.1842],
+    "T7": [1.14, 0.76, 3.5493, 1.1842],
+    "T6": [1.26, 0.84, 3.5493, 1.1842],
+    "T5": [0.9, 0.6, 4.0563, 1.1842],
+    "T4": [0.54, 0.36, 4.0563, 1.1842],
+    "T3": [0.72, 0.48, 4.0563, 0.9868],
+    "T2": [1.56, 1.04, 4.0563, 1.1842],
+    "T1": [2.34, 1.56, 4.5634, 0.9868],
+    "C7": [3.3088, 3.9706, 2.0779, 2.9508],
+    "C6": [6.25, 7.5, 6.2338, 5.1639],
+    "C5": [7.3529, 8.8235, 7.2727, 5.9016],
+    "C4": [7.3529, 8.8235, 7.2727, 8.1148],
+    "C3": [5.5147, 6.6176, 7.2727, 8.1148],
+    "C2": [3.6765, 4.4118, 3.1169, 7.377],
+    "C1": [7.3529, 8.8235, 41.5584, 3.6885],
+    "head": [9.1912, 11.0294, 5.1948, 3.6885]
+  },
+  "segments": {
+    "trunk": [
+      ["head", "head", 0.0694, [0, 1.605, 0.002]],
+      ["chest", "nguc", 0.1596, [0, 1.338, 0.011]],
+      ["belly", "L2", 0.1633, [0, 1.131, 0.022]],
+      ["pelvis", "root", 0.1117, [0, 0.947, 0.006]]
+    ],
+    "limb": [
+      ["upperarm", "upperarm02", 0.0271, "upperarm01", "lowerarm01", 0.5772],
+      ["forearm", "lowerarm02", 0.0162, "lowerarm01", "wrist", 0.4574],
+      ["hand", "wrist", 0.0061, "wrist", "finger3-1", 0.79],
+      ["thigh", "upperleg02", 0.1416, "upperleg01", "lowerleg01", 0.4095],
+      ["shank", "lowerleg01", 0.0433, "lowerleg01", "foot", 0.4395],
+      ["foot", "foot", 0.0137, "heel", "toe", 0.4415]
+    ],
+    "source": ["deleva"]
+  },
+  "contacts": [
+    ["heel", "foot", [0.078, 0.011, -0.028]],
+    ["ball-in", "foot", [0.06, 0.006, 0.098]],
+    ["ball-out", "foot", [0.124, 0.007, 0.082]],
+    ["toe-in", "toes", [0.07, 0.004, 0.162]],
+    ["toe-out", "toes", [0.116, 0.007, 0.142]]
+  ],
+  "muscles": [
+    {
+      "match": "Long head of (left|right) biceps femoris",
+      "fibre": 0.098,
+      "tendon": 0.325,
+      "pennation": 10.1,
+      "zero": 0.85,
+      "arms": {"hip.flex": [[-20, -50], [0, -54], [30, -62], [45, -66], [80, -70], [130, -58]], "knee.flex": [[0, 25], [30, 30.9], [55, 30], [90, 27], [140, 25]]},
+      "source": ["rajagopal", "hamstrings"]
+    },
+    {
+      "match": "semimembranosus",
+      "fibre": 0.069,
+      "tendon": 0.348,
+      "pennation": 14.6,
+      "zero": 0.9,
+      "arms": {"hip.flex": [[-20, -38], [0, -42], [30, -55.5], [80, -55], [130, -46]], "knee.flex": [[0, 30], [10, 33], [30, 36], [50, 42], [90, 36], [140, 30]]},
+      "source": ["rajagopal", "hamstrings"]
+    },
+    {
+      "match": "semitendinosus",
+      "fibre": 0.193,
+      "tendon": 0.247,
+      "pennation": 13.8,
+      "zero": 0.85,
+      "arms": {"hip.flex": [[-20, -46], [0, -50], [30, -66.7], [80, -66], [130, -54]], "knee.flex": [[0, 28], [30, 39.2], [60, 48], [80, 50], [140, 52]]},
+      "source": ["rajagopal", "hamstrings"]
+    },
+    {
+      "match": "Short head of (left|right) biceps femoris",
+      "fibre": 0.11,
+      "tendon": 0.106,
+      "pennation": 15.1,
+      "zero": 1.1,
+      "arms": {"knee.flex": [[0, 20], [50, 30], [90, 28], [140, 23]]},
+      "source": ["rajagopal", "estimate"]
+    },
+    {
+      "match": "rectus femoris",
+      "fibre": 0.076,
+      "tendon": 0.449,
+      "pennation": 12.4,
+      "zero": 0.95,
+      "arms": {"hip.flex": [[-20, 38], [0, 40], [30, 42], [60, 38], [90, 30], [130, 20]], "knee.flex": [[0, -42.5], [20, -39.9], [40, -37.7], [60, -36.2], [90, -33], [140, -29]]},
+      "source": ["rajagopal", "patellar", "primates"]
+    },
+    {
+      "match": "vastus lateralis",
+      "fibre": 0.099,
+      "tendon": 0.221,
+      "pennation": 14.5,
+      "zero": 0.65,
+      "arms": {"knee.flex": [[0, -42.5], [20, -39.9], [40, -37.7], [60, -36.2], [90, -33], [140, -29]]},
+      "source": ["rajagopal", "patellar"]
+    },
+    {
+      "match": "vastus medialis",
+      "fibre": 0.097,
+      "tendon": 0.2,
+      "pennation": 24.2,
+      "zero": 0.65,
+      "arms": {"knee.flex": [[0, -42.5], [20, -39.9], [40, -37.7], [60, -36.2], [90, -33], [140, -29]]},
+      "source": ["rajagopal", "patellar"]
+    },
+    {
+      "match": "Lateral head of (left|right) gastrocnemius",
+      "fibre": 0.059,
+      "tendon": 0.376,
+      "pennation": 12,
+      "zero": 1.05,
+      "arms": {"knee.flex": [[0, 15], [20, 20], [60, 21], [140, 17]], "ankle.flex": [[-50, -54], [0, -47], [30, -42]]},
+      "source": ["rajagopal", "achilles", "primates"]
+    },
+    {
+      "match": "Medial head of (left|right) gastrocnemius",
+      "fibre": 0.051,
+      "tendon": 0.399,
+      "pennation": 9.5,
+      "zero": 1.05,
+      "arms": {"knee.flex": [[0, 15], [20, 20], [60, 21], [140, 17]], "ankle.flex": [[-50, -54], [0, -47], [30, -42]]},
+      "source": ["rajagopal", "achilles", "primates"]
+    },
+    {
+      "match": "soleus",
+      "fibre": 0.044,
+      "tendon": 0.277,
+      "pennation": 21.9,
+      "zero": 1.0,
+      "arms": {"ankle.flex": [[-50, -54], [0, -47], [30, -42]]},
+      "source": ["rajagopal", "achilles"]
+    },
+    {
+      "match": "tibialis anterior",
+      "fibre": 0.068,
+      "tendon": 0.241,
+      "pennation": 11.2,
+      "zero": 1.05,
+      "arms": {"ankle.flex": [[-50, 31], [0, 38], [30, 40]]},
+      "source": ["rajagopal", "estimate"]
+    },
+    {
+      "match": "gluteus maximus",
+      "fibre": 0.157,
+      "tendon": 0.068,
+      "pennation": 21,
+      "zero": 0.85,
+      "arms": {"hip.flex": [[-20, -50], [0, -50], [30, -49], [60, -42], [90, -32], [130, -22]]},
+      "source": ["rajagopal", "estimate"]
+    },
+    {
+      "match": "Long head of (left|right) biceps brachii",
+      "fibre": 0.128,
+      "tendon": 0.229,
+      "pennation": 0,
+      "zero": 1.25,
+      "arms": {"elbow.flex": [[0, 20], [45, 38], [90, 47], [120, 42], [150, 32]]},
+      "source": ["murray"]
+    },
+    {
+      "match": "Short head of (left|right) biceps brachii",
+      "fibre": 0.145,
+      "tendon": 0.183,
+      "pennation": 0,
+      "zero": 1.25,
+      "arms": {"elbow.flex": [[0, 20], [45, 38], [90, 47], [120, 42], [150, 32]]},
+      "source": ["murray"]
+    },
+    {
+      "match": "^(Left|Right) brachialis",
+      "fibre": 0.099,
+      "tendon": 0.116,
+      "pennation": 0,
+      "zero": 1.2,
+      "arms": {"elbow.flex": [[0, 12], [45, 20], [90, 26], [120, 25], [150, 20]]},
+      "source": ["murray"]
+    },
+    {
+      "match": "brachioradialis",
+      "fibre": 0.177,
+      "tendon": 0.169,
+      "pennation": 0,
+      "zero": 1.25,
+      "arms": {"elbow.flex": [[0, 25], [45, 50], [100, 77], [150, 58]]},
+      "source": ["murray"]
+    },
+    {
+      "match": "Long head of (left|right) triceps",
+      "fibre": 0.127,
+      "tendon": 0.217,
+      "pennation": 0,
+      "zero": 0.85,
+      "arms": {"elbow.flex": [[0, -20], [40, -23], [90, -21], [150, -16]], "shoulder.raise": [[0, -22], [90, -26], [170, -18]]},
+      "source": ["murray", "estimate"]
+    },
+    {
+      "match": "(Lateral|Medial) head of (left|right) triceps",
+      "fibre": 0.093,
+      "tendon": 0.187,
+      "pennation": 0,
+      "zero": 0.75,
+      "arms": {"elbow.flex": [[0, -20], [40, -23], [90, -21], [150, -16]]},
+      "source": ["murray"]
+    },
+    {
+      "match": "latissimus dorsi",
+      "fibre": 0.0,
+      "tendon": 0.0,
+      "pennation": 0,
+      "zero": 1,
+      "arms": {"shoulder.raise": [[0, -24], [60, -36], [120, -32], [170, -18]]},
+      "source": ["ackland"]
+    },
+    {
+      "match": "teres major",
+      "fibre": 0.0,
+      "tendon": 0.0,
+      "pennation": 0,
+      "zero": 1,
+      "arms": {"shoulder.raise": [[0, -34], [60, -49], [120, -40], [170, -20]]},
+      "source": ["ackland"]
+    }
+  ],
+  "tendon": {"strainAtMax": 0.049, "strainWarn": 0.09, "shape": 3, "source": ["rajagopal", "tendon", "tendonrun"]},
+  "fibre": {"active": [0.45, 1.8], "passiveFrom": 1.0, "passiveAtMax": 0.7, "slowest": 1.4, "fastest": 10, "source": ["millard", "opensim", "estimate"]},
+  "effort": [
+    {"id": "elbow.flex", "plus": ["tay_truoc"], "minus": ["tay_sau"], "max": [52, 43], "source": ["torque"]},
+    {"id": "wrist.flex", "plus": ["cang_tay"], "minus": ["cang_tay"], "max": [21, 11], "source": ["torque"]},
+    {"id": "knee.flex", "plus": ["dui_sau"], "minus": ["dui_truoc"], "max": [106, 240], "source": ["torque", "arnold"]},
+    {"id": "hip.flex", "plus": ["dui_truoc"], "minus": ["mong", "dui_sau"], "max": [160, 197], "source": ["torque"]},
+    {"id": "hip.out", "plus": ["mong"], "minus": ["dui_trong"], "max": [110, 120], "source": ["arnold"]},
+    {"id": "ankle.flex", "plus": ["cang_chan"], "minus": ["bap_chan"], "max": [40, 165], "source": ["torque", "arnold"]},
+    {"id": "shoulder.front", "plus": ["vai", "nguc"], "minus": ["xo", "vai_sau", "tay_sau"], "max": [80, 95], "source": ["torque", "estimate"]},
+    {"id": "shoulder.out", "plus": ["vai", "thang"], "minus": ["xo", "nguc"], "max": [60, 77], "source": ["torque"]},
+    {"id": "shoulder.across", "plus": ["nguc", "vai"], "minus": ["vai_sau", "thang"], "max": [90, 60], "source": ["estimate"]},
+    {"id": "trunk.flex", "plus": ["bung"], "minus": ["lung_duoi", "mong"], "max": [173, 275], "source": ["trunk"]},
+    {"id": "trunk.lean", "plus": ["lien_suon"], "minus": ["lien_suon"], "max": [140, 140], "source": ["estimate"]},
+    {"id": "neck.flex", "plus": ["co"], "minus": ["co", "thang"], "max": [30, 45], "source": ["estimate"]}
+  ],
+  "physics": {
+    "gravity": 9.81,
+    "mass": 70,
+    "touch": 0.02,
+    "touchBody": 0.045,
+    "sink": 0.01,
+    "slide": 0.1,
+    "still": 0.15,
+    "pendulum": 1.34,
+    "standing": 0.333,
+    "source": ["hof", "phuma"]
+  },
+  "motion": {"slow": 60, "controlled": 180, "peak": 1.875, "source": ["flash", "estimate"]},
+  "collide": [
+    ["head", "head", [0, 1.6, 0.0], [0, 1.64, 0.0], 0.078],
+    ["chest", "nguc", [-0.05, 1.3, 0.012], [0.05, 1.3, 0.012], 0.092],
+    ["belly", "L2", [-0.05, 1.08, 0.012], [0.05, 1.08, 0.012], 0.09],
+    ["pelvis", "root", [-0.06, 0.93, 0.0], [0.06, 0.93, 0.0], 0.085],
+    ["thigh", "upperleg02", "upperleg01", "lowerleg01", 0.055],
+    ["shank", "lowerleg01", "lowerleg01", "foot", 0.042],
+    ["upperarm", "upperarm02", "upperarm01", "lowerarm01", 0.038],
+    ["forearm", "lowerarm01", "lowerarm01", "wrist", 0.03],
+    ["hand", "wrist", "wrist", "finger3-1", 0.026]
+  ],
+  "sources": {
+    "cdc": ["Joint Range of Motion Study, CDC (nam 20 đến 44 tuổi)", "https://archive.cdc.gov/www_cdc_gov/ncbddd/jointrom/index.html"],
+    "garp": [
+      "Average ranges of joint movements, Bộ Cựu chiến binh Úc",
+      "https://clik.dva.gov.au/revocation-garp-4/medical-impairment/part-system-specific-assessment/chapter-3-impairment-spine-and-limbs/part-35-ranges-joint-movement/table-351-average-ranges-joint-movements"
+    ],
+    "baumbach": ["Baumbach 2014, ảnh hưởng của góc gối lên gập cổ chân", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4118219/"],
+    "hiprom": ["Tầm khớp háng của 200 người khoẻ", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2505147"],
+    "mccully": ["McCully 2005, xoay cánh tay theo độ giơ tay", "https://pages.uoregon.edu/biomech/obl/articles/2005_mccully_jses.pdf"],
+    "ludewig": ["Ludewig 2009, chuyển động xương đòn và bả vai đo bằng đinh gắn xương", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2657311"],
+    "esola": ["Esola 1996, cột sống thắt lưng và háng khi cúi", "https://pubmed.ncbi.nlm.nih.gov/9122766/"],
+    "fujii": ["Fujii 2007, xoay từng đốt thắt lưng trên người sống", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2223353"],
+    "ishii": [
+      "Ishii 2004, xoay và nghiêng kèm của từng đốt cổ",
+      "https://read.qxmd.com/read/15599286/kinematics-of-the-subaxial-cervical-spine-in-rotation-in-vivo-three-dimensional-analysis"
+    ],
+    "thorax": [
+      "Xoay và nghiêng kèm ở cột sống ngực trên người sống",
+      "https://research.polyu.edu.hk/en/publications/an-in-vivo-study-of-the-primary-and-coupled-rotations-of-the-thor/"
+    ],
+    "screwhome": ["Cẳng chân xoay ngoài ở 20 độ duỗi gối cuối", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4553277/"],
+    "vandillen": [
+      "Van Dillen 2000, duỗi háng khi gối gập và gối thẳng",
+      "https://profiles.wustl.edu/en/publications/effect-of-knee-and-hip-position-on-hip-extension-range-of-motion-/"
+    ],
+    "hamstrings": ["Tổng quan cơ đùi sau, bảng cánh tay đòn", "https://pmc.ncbi.nlm.nih.gov/articles/PMC9446565"],
+    "patellar": ["Cánh tay đòn gân bánh chè theo góc gối, trên người sống", "https://www.pubmed.gov/33088867/"],
+    "primates": ["Cánh tay đòn cơ chân, có cột người (Visser, Thorpe)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2100229/table/tbl3"],
+    "achilles": ["Cánh tay đòn gân gót, 15 đường cong từ các nghiên cứu", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7658232/"],
+    "murray": ["Murray 2000, các cơ qua khuỷu", "https://swap.stanford.edu/was/20151211033644mp_/http://nmbl.stanford.edu/publications/pdf/Murray2000.pdf"],
+    "ackland": ["Cánh tay đòn cơ vai", "https://pmc.ncbi.nlm.nih.gov/articles/PMC6284439/table/joa12903-tbl-0002"],
+    "rajagopal": ["Rajagopal 2016, thông số cơ và gân của chân", "https://swap.stanford.edu/was/20151211033644mp_/http://nmbl.stanford.edu/wp-content/uploads/Rajagopal2016.pdf"],
+    "millard": ["Millard 2013, mô hình cơ và gân", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3705831"],
+    "opensim": ["OpenSim, đường lực thụ động của thớ cơ", "https://simtk.org/api_docs/opensim/api_docs/classOpenSim_1_1FiberForceLengthCurve.html"],
+    "tendon": ["Độ giãn gân gót đo trên người sống", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2375561"],
+    "tendonrun": ["Độ giãn gân gót khi đi và chạy", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7332733"],
+    "deleva": ["de Leva 1996, khối lượng và trọng tâm từng phần cơ thể", "https://nbviewer.jupyter.org/github/demotu/BMC/blob/master/notebooks/BodySegmentParameters.ipynb"],
+    "hof": [
+      "Độ vững và trọng tâm ngoại suy (Hof), ghi chú 2023",
+      "https://cris.maastrichtuniversity.nl/files/177130543/Notes_on_the_margin_of_stability_2023_Curtze_Buurke_McCrum_Preprint_v2.pdf"
+    ],
+    "flash": ["Flash và Hogan 1985, quỹ đạo giật ít nhất", "https://pmc.ncbi.nlm.nih.gov/articles/PMC6565116"],
+    "speed": ["Tốc độ góc lớn nhất của các khớp, 7 vận động viên nam", "https://pmc.ncbi.nlm.nih.gov/articles/PMC5260637"],
+    "phuma": ["PHUMA, ngưỡng lún sàn và trượt chân", "https://arxiv.org/pdf/2510.26236"],
+    "torque": [
+      "Sức mạnh cơ của 178 người khoẻ (nam dưới 30)",
+      "https://paulogentil.com/pdf/Maximal%20isokinetic%20and%20isometric%20muscle%20strength%20of%20major%20muscle%20groups%20related%20to%20age,%20body%20mass,%20height,%20and%20sex%20in%20178%20healthy%20subjects.pdf"
+    ],
+    "arnold": ["Arnold 2010, mô hình chân, mô men lớn nhất", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2903973"],
+    "trunk": ["Sức gập và duỗi thân của nam", "https://link.springer.com/content/pdf/10.1007/s12662-023-00904-8.pdf"],
+    "isb": ["Quy ước hệ trục khớp của Hội Cơ sinh học quốc tế (ISB)", "https://www.ece.uvic.ca/~bctill/papers/mocap/Wu_etal_2002.pdf"],
+    "head": ["Số đo đầu mặt người châu Á (nam cao 1,725 m)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3897424/table/pone-0085299-t002"],
+    "headheight": ["Chiều cao đầu so với chiều cao người, nam Nhật", "https://www.jstage.jst.go.jp/article/jshhe1931/23/2/23_2_55/_article"]
+  }
+}

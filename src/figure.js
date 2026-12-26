@@ -1,11 +1,19 @@
 import { Color, DoubleSide, FrontSide, DataTexture, FloatType, MeshDepthMaterial, NearestFilter, Quaternion, RGBADepthPacking, RGBAFormat, Vector3 } from 'three';
 import { dress } from './shader.js';
+import { measureJoints } from './standard/joints.js';
+import { balanceFibre, muscleData, stretchOf } from './standard/muscles.js';
+import { Skeleton } from './standard/skeleton.js';
 
 const BELLY = 0.6; // phần dài co giãn được của một cơ, còn lại là gân
 const BULGE = 2.6; // tô đậm độ phồng so với thật cho dễ thấy
+const WORK = 0.35; // độ phồng thêm khi cơ gồng hết sức mà không đổi chiều dài
 const THINNEST = -0.4, THICKEST = 0.95;
+const STILL = new Quaternion();
 const WIDTH = 256; // hàng 0: góc xoay xương, 1: dời chỗ, 2: độ co của cơ, 3: màu tô của cơ
 const TURN = 0, SHIFT = 1, SWELL = 2, PAINT = 3, ROWS = 4;
+
+/** Tên xương trong tệp có dấu chấm trước L, R; three.js bỏ dấu chấm đi. */
+const fileName = name => name.replace(/(?<=\w)([LR])$/, '.$1');
 
 /** Người mẫu: bộ xương, thân, và từng cơ là một khối riêng tự co giãn theo tư thế. */
 export class Figure {
@@ -25,15 +33,22 @@ export class Figure {
       bone, parent: bones.indexOf(bone.parent), turn: new Quaternion(), shift: new Vector3(),
       head: new Vector3().setFromMatrixPosition(boneInverses[i]).negate(),
     }));
+    this.rig = new Skeleton(this.bones.map(({ bone, parent, head }) => ({ name: fileName(bone.name), parent: parent < 0 ? null : fileName(bones[parent].name), head: head.toArray() })));
+    this.angles = measureJoints(this.rig, this.rig.place());
     this.muscles = muscles.map(({ ten: name, viet: label, nhom, tam: isSheet, diem }) => ({
-      name, label, group: groups[nhom]?.ma ?? null, isSheet, tension: 0, swell: 0,
+      name, label, group: groups[nhom]?.ma ?? null, isSheet, tension: 0, work: 0, swell: 0, data: muscleData(name),
       points: diem.map(([x, y, z, ...pull]) => {
         const holds = [];
         for (let i = 0; i < pull.length; i += 2) holds.push([this.bones[pull[i]], pull[i + 1]]);
         return { rest: new Vector3(x, y, z), holds };
       }),
     }));
-    for (const muscle of this.muscles) muscle.rest = this.lengthOf(muscle);
+    for (const muscle of this.muscles) {
+      const { data } = muscle;
+      muscle.rest = this.lineOf(muscle);
+      if (data) data.atRest = stretchOf(data, this.angles);
+      if (data?.fibre) data.restAlong = balanceFibre(data, data.atRest).along;
+    }
     this.data = new Float32Array(WIDTH * ROWS * 4);
     this.texture = new DataTexture(this.data, WIDTH, ROWS, RGBAFormat, FloatType);
     this.texture.minFilter = this.texture.magFilter = NearestFilter;
@@ -75,15 +90,29 @@ export class Figure {
     this.texture.needsUpdate = true;
   }
 
-  /** Bỏ mọi màu tô và độ gồng. */
-  unpaint() {
-    this.data.fill(0, WIDTH * PAINT * 4);
-    for (const muscle of this.muscles) muscle.tension = 0;
+  /** Tô từng cơ theo số liệu: pick(muscle) trả về [đỏ, lục, lam, độ đậm], mỗi số 0..1. */
+  tint(pick) {
+    this.muscles.forEach((muscle, i) => this.data.set(pick(muscle), (WIDTH * PAINT + i) * 4));
     this.texture.needsUpdate = true;
   }
 
-  /** Chiều dài (m) đường giữa của một cơ ở tư thế hiện tại. */
-  lengthOf({ points }) {
+  /** Bỏ mọi màu tô và độ gồng. */
+  unpaint() {
+    this.data.fill(0, WIDTH * PAINT * 4);
+    for (const muscle of this.muscles) muscle.tension = muscle.work = 0;
+    this.texture.needsUpdate = true;
+  }
+
+  /**
+   * Chiều dài (m) của một cơ kể cả gân, ở tư thế của lần update() gần nhất.
+   * Cơ có số đo cánh tay đòn trong quy chuẩn thì tính từ góc khớp, cơ khác đo theo đường giữa của khối cơ.
+   */
+  lengthOf(muscle) {
+    return muscle.data ? muscle.rest + stretchOf(muscle.data, this.angles) - muscle.data.atRest : this.lineOf(muscle);
+  }
+
+  /** Chiều dài (m) đường giữa của khối cơ. */
+  lineOf({ points }) {
     const last = new Vector3(), now = new Vector3(), held = new Vector3();
     let length = 0;
     points.forEach(({ rest, holds }, i) => {
@@ -100,6 +129,24 @@ export class Figure {
     return length;
   }
 
+  /** Tư thế hiện tại, dùng cho các hàm trong quy chuẩn (checkPose, balance, efforts...). */
+  get pose() {
+    const pose = { at: {}, turn: {} };
+    this.bones.forEach(({ bone, turn }, i) => { const name = this.rig.names[i]; pose.at[name] = new Vector3().setFromMatrixPosition(bone.matrixWorld); pose.turn[name] = turn; });
+    return pose;
+  }
+
+  /** Cho cơ gồng theo mức gắng sức của từng nhóm (kết quả `groups` của efforts), 0..1. Không truyền gì thì thả lỏng hết. */
+  drive(groups = {}) {
+    for (const muscle of this.muscles) muscle.work = Math.min(1, groups[`${muscle.group}.${/left/i.test(muscle.name) ? 'L' : 'R'}`] ?? 0);
+  }
+
+  /** Đặt tư thế từ kết quả của buildPose. root: vị trí khớp gốc, bỏ trống thì giữ nguyên. */
+  setTurns(turns, root) {
+    this.bones.forEach(({ bone }, i) => { bone.quaternion.copy(turns[this.rig.names[i]] ?? STILL); });
+    if (root) this.bones[0].bone.position.copy(root);
+  }
+
   /** Gọi sau mỗi lần đổi tư thế, khi ma trận của xương đã cập nhật. */
   update() {
     const { data } = this;
@@ -112,11 +159,19 @@ export class Figure {
       turn.toArray(data, (WIDTH * TURN + i) * 4);
       shift.toArray(data, (WIDTH * SHIFT + i) * 4);
     });
+    this.angles = measureJoints(this.rig, this.pose);
     this.muscles.forEach((muscle, i) => {
       if (muscle.isSheet) return;
+      const { data: known, rest, work } = muscle;
+      let change = this.lengthOf(muscle) - rest;
+      if (known?.fibre) { // phần gân giãn ra không làm bụng cơ dài thêm, và cơ gồng thì kéo gân dài ra còn bụng cơ ngắn lại
+        Object.assign(muscle, balanceFibre(known, stretchOf(known, this.angles), work));
+        change = muscle.along - known.restAlong;
+      }
       // Thể tích cơ không đổi: ngắn lại bao nhiêu thì tiết diện to lên bấy nhiêu.
-      const belly = Math.max(0.35, 1 + (this.lengthOf(muscle) / muscle.rest - 1) / BELLY);
-      const swell = (belly ** -0.5 - 1) * BULGE + muscle.tension;
+      const belly = Math.max(0.35, 1 + change / rest / BELLY);
+      if (!known?.fibre) muscle.fibre = belly;
+      const swell = (belly ** -0.5 - 1) * BULGE + muscle.tension + work * WORK;
       const limit = swell < 0 ? THINNEST : THICKEST;
       muscle.swell = limit * Math.tanh(swell / limit);
       data[(WIDTH * SWELL + i) * 4] = muscle.swell;
