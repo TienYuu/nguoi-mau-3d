@@ -4,6 +4,7 @@ Bộ quy tắc và số liệu để một người mẫu 3D cử động như n
 
 - **Số liệu gốc:** [`chuan/chuan.json`](chuan/chuan.json), bản 1.2.0. Ngôn ngữ nào cũng đọc được. Bảng trong tài liệu này chép từ đó; nếu khác nhau thì tệp JSON đúng.
 - **Mã chạy sẵn:** `src/standard/`, có trong `dist/nguoi-mau-3d.min.js`.
+- **Kỹ thuật từng động tác:** [`KY-THUAT.md`](KY-THUAT.md).
 - **Xem thử:** https://tienyuu.github.io/nguoi-mau-3d/quy-chuan.html
 
 Đây là số trung bình của người khoẻ, dùng để dựng hình và soi động tác. Không phải công cụ y tế, không thay lời khuyên của người có chuyên môn.

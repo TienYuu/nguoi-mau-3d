@@ -1,6 +1,6 @@
 {
   "name": "nguoi-mau-3d",
-  "version": "3.3.1",
+  "version": "3.4.0",
   "description": "Người mẫu 3D có xương, từng cơ là một khối riêng tự co giãn theo tư thế, chạy trên web bằng three.js",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE.md",
@@ -10,12 +10,14 @@
     "./standalone": "./dist/nguoi-mau-3d.min.js",
     "./model": "./model/nguoi-mau.glb",
     "./skin": "./model/lop-da.bin",
-    "./standard": "./chuan/chuan.json"
+    "./standard": "./chuan/chuan.json",
+    "./technique": "./chuan/ky-thuat.json"
   },
-  "files": ["src", "dist", "model", "chuan", "QUY-CHUAN.md", "LICENSE.md"],
+  "files": ["src", "dist", "model", "chuan", "QUY-CHUAN.md", "KY-THUAT.md", "LICENSE.md"],
   "scripts": {
     "build": "esbuild src/index.js --bundle --minify --format=esm --legal-comments=eof --outfile=dist/nguoi-mau-3d.min.js",
     "test": "node --test",
+    "ky-thuat": "node dung-hinh/viet_ky_thuat.mjs",
     "start": "python3 -m http.server 8000"
   },
   "peerDependencies": { "three": ">=0.180.0" },

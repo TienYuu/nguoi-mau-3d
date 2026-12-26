@@ -5,4 +5,5 @@
 - Đổi hình cơ thì chạy lại cả `dung-hinh/xuat.py` lẫn `dung-hinh/xuat_da.py`.
 - Không đổi mã nhóm cơ đã có, vì các app dùng lại (Tập Đúng: kho `tap-dung`) trỏ tới. App chép tệp sang nên đổi ở đây chưa tự có trong app.
 - Người mẫu theo CC BY-SA 4.0, phải giữ dòng ghi nguồn.
+- Kỹ thuật động tác: số liệu gốc ở `chuan/ky-thuat.json`, sửa xong tăng `version`, chạy `npm run ky-thuat` để viết lại `KY-THUAT.md` (đừng sửa tay) rồi build. Không đổi mã động tác đã có vì trùng mã bài của Tập Đúng.
 - Chuyển động: số liệu gốc ở `chuan/chuan.json`, giải thích ở `QUY-CHUAN.md`. Đổi số thì ghi nguồn hoặc `estimate`, sửa cả hai tệp, tăng `version`. Không đổi mã khớp đã có.

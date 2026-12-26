@@ -1,0 +1,871 @@
+# Quy chuẩn kỹ thuật động tác
+
+Mỗi động tác calisthenics phải trông thế nào mới đúng, viết thành số đo được: 89 bài, 364 yêu cầu. Bộ [quy chuẩn chuyển động](QUY-CHUAN.md) nói khớp nào đi được tới đâu; bộ này nói trong từng bài khớp phải ở đâu.
+
+- **Số liệu gốc:** [`chuan/ky-thuat.json`](chuan/ky-thuat.json), bản 1. Tài liệu này được viết ra từ tệp đó bằng `npm run ky-thuat`, đừng sửa tay.
+- **Mã chạy sẵn:** `checkTechnique` trong `src/standard/technique.js`, có trong `dist/nguoi-mau-3d.min.js`.
+
+Các khoảng số dùng để dựng và soi hình mẫu, đã chừa sai số vài độ. Chỗ ghi "ước lượng" là con số tự đặt theo cách mô tả chung của bài tập, chưa có nguồn nêu đúng số đó. Nguồn có đánh số là nơi nêu yêu cầu; nguồn thường viết bằng lời ("người thẳng", "tay thẳng"), còn sai số cho phép là tự đặt. Người tập có tỉ lệ tay chân và độ dẻo khác nhau nên không cần khớp từng độ. Bộ này không thay huấn luyện viên.
+
+## 1. Nguyên tắc chung
+
+1. **Cẳng tay vuông góc với mặt đất ở điểm thấp nhất của mọi bài đẩy.** Khuỷu nằm ngay trên cổ tay (chống đẩy, dip) hoặc ngay dưới tạ (đẩy vai, đẩy ngực), để lực đi thẳng qua xương. Chống đẩy tay hẹp là ngoại lệ: tay hẹp hơn vai nên cẳng tay phải ngả vào trong.
+2. **Thân là một đường thẳng** từ vai qua hông tới gót trong chống đẩy, tấm ván, kéo người dưới xà. Hông không võng, mông không nhô.
+3. **Đi hết tầm.** Bài đẩy kết thúc khi tay thẳng, bài kéo bắt đầu từ tay thẳng, kéo xà thì cằm qua xà.
+4. **Khớp nào không làm việc thì đứng yên.** Tay thẳng khi treo co gối, góc khuỷu giữ nguyên khi ép ngực và kéo tạ qua đầu, cánh tay đứng yên khi cuốn tạ.
+5. **Gập hông khác ngồi xuống.** Gập hông thì gối chỉ hơi chùng, lưng thẳng, mông đẩy ra sau. Squat thì đùi xuống ngang mặt đất, cả bàn chân bám sàn.
+6. **Đủ bước.** Burpee có một lần chống đẩy thật sau khi bật chân ra sau, rồi mới thu chân và nhảy.
+
+## 2. Các số đo
+
+Góc so với mặt đất, không phải góc khớp, trừ khi ghi "độ gập". Số có hai bên thì trong mã thêm `.L` (trái), `.R` (phải). Ở bài đổi bên, `.near` là bên đang làm chính, `.far` là bên kia.
+
+| Mã | Số đo | Đơn vị | Cách đọc |
+|---|---|---|---|
+| `trunk` | Độ nghiêng của thân | độ | 0 là đứng thẳng, 90 là nằm ngang, 180 là chổng ngược |
+| `back` | Độ gập của lưng | độ | dương là gù, âm là ưỡn |
+| `twist` | Độ vặn của thân | độ | 0 là ngực và hông cùng hướng |
+| `line` | Độ lệch khỏi đường thẳng vai, hông, cổ chân | độ | 0 là thẳng, dương là mông nhô (gập hông), âm là hông võng |
+| `chest` | Ngực cách sàn | cm | chỗ thấp nhất của lồng ngực |
+| `head` | Đầu cách sàn | cm | chỗ thấp nhất của đầu |
+| `hips` | Hông cách sàn | cm | tâm khớp háng |
+| `chin` | Cằm cao hơn chỗ nắm | cm | so với khớp đốt bàn tay, âm là cằm còn ở dưới xà |
+| `grip` | Độ rộng hai tay | lần | khoảng cách hai cổ tay chia cho khoảng cách hai khớp vai |
+| `feet` | Hai chân cách nhau theo chiều trước sau | cm | tính ở cổ chân |
+| `elbow` | Độ gập khuỷu | độ | 0 là tay thẳng |
+| `forearm` | Góc cẳng tay với mặt đất | độ | 90 là vuông góc với mặt đất, 0 là nằm ngang |
+| `upperarm` | Góc cánh tay với mặt đất | độ | 0 là nằm ngang, 90 là khuỷu ở trên vai, −90 là buông xuống |
+| `flare` | Khuỷu mở ra so với thân | độ | 0 là ép sát sườn, 90 là dang ngang vai |
+| `raise` | Độ giơ cánh tay so với thân | độ | 0 là buông xuôi, 180 là thẳng qua đầu |
+| `reach` | Bàn tay cách vai theo chiều ngang | cm | 0 là tay ở ngay trên hoặc ngay dưới vai |
+| `hand` | Cổ tay cao hơn vai | cm | âm là tay ở dưới vai |
+| `hip` | Độ gập háng | độ | 0 là hông mở thẳng |
+| `knee` | Độ gập gối | độ | 0 là chân thẳng |
+| `thigh` | Góc đùi với mặt đất | độ | 0 là nằm ngang, dương là gối cao hơn hông, −90 là đứng thẳng |
+| `shin` | Góc cẳng chân với mặt đất | độ | 90 là vuông góc với mặt đất |
+| `heel` | Cổ chân nâng khỏi sàn | cm | 0 là cả bàn chân áp sàn |
+| `kneeAhead` | Gối vượt trước cổ chân | cm | theo hướng mũi chân |
+
+## 3. Dùng trong app
+
+```js
+import { checkTechnique, readMotion, techniqueOf } from './nguoi-mau-3d.min.js';
+
+const { phases, results } = checkTechnique(figure.rig, readMotion(dữLiệu), 'chong-day');
+results.filter(({ ok }) => !ok);  // yêu cầu chưa đạt: at, measure, value, min, max, side, time, why
+techniqueOf('chong-day').rules;   // danh sách yêu cầu, để in ra cho người tập
+```
+
+Không cần cho biết giây nào là điểm thấp nhất: mỗi thời điểm được tìm bằng một số đo, ví dụ điểm thấp nhất của chống đẩy là lúc ngực gần sàn nhất (`"by": "chest", "take": "min"`). `by` có `.*` thì tìm riêng cho từng bên.
+
+Thêm bài mới: thêm một mục vào `moves`. `like` lấy sẵn yêu cầu của một nhóm trong `families`, `drop` bỏ những số đo của nhóm không hợp với bài, `rules` thêm yêu cầu riêng. Không đổi mã bài đã có.
+
+## 4. Yêu cầu của từng nhóm
+
+### Chống đẩy
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ lệch khỏi đường thẳng vai, hông, cổ chân | −12 đến 12 độ | Đầu, hông, gót là một đường thẳng: hông không võng, mông không nhô suốt cả lần tập. | [7] |
+| Tay thẳng | Độ gập khuỷu | không quá 12 độ | Đẩy hết tầm, tay thẳng. | [7] |
+| Điểm thấp nhất | Góc cẳng tay với mặt đất | từ 78 độ trở lên | Cẳng tay vuông góc với mặt đất, khuỷu nằm ngay trên cổ tay. | [1] |
+| Điểm thấp nhất | Độ gập khuỷu | 80 đến 125 độ | Khuỷu gập khoảng vuông góc. | [1] |
+| Điểm thấp nhất | Khuỷu mở ra so với thân | không quá 70 độ | Khuỷu chếch ra sau, không bè ngang vai. | [1] |
+| Điểm thấp nhất | Ngực cách sàn | không quá 12 cm | Ngực xuống sát sàn. | [7] |
+| Suốt bài | Độ rộng hai tay | 1,2 đến 2,4 lần | Tay rộng hơn vai một chút. | [7] |
+
+### Dip
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Tay thẳng | Độ gập khuỷu | không quá 15 độ | Lên hết, tay thẳng, vai ấn xuống. | [9] |
+| Điểm thấp nhất | Góc cẳng tay với mặt đất | từ 75 độ trở lên | Cẳng tay giữ thẳng đứng, khuỷu nằm ngay trên cổ tay. | [2] |
+| Điểm thấp nhất | Độ gập khuỷu | 80 đến 110 độ | Khuỷu gập khoảng 90 độ. | [2] |
+| Điểm thấp nhất | Góc cánh tay với mặt đất | −15 đến 20 độ | Cánh tay xuống tới ngang mặt đất. | [2] |
+| Điểm thấp nhất | Khuỷu mở ra so với thân | không quá 45 độ | Khuỷu chỉ ra sau, không bung sang hai bên. | [9] |
+
+### Giữ thế chống
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Thế giữ | Độ gập khuỷu | không quá 12 độ | Khoá thẳng khuỷu. | [5] |
+| Thế giữ | Góc cẳng tay với mặt đất | từ 75 độ trở lên | Tay thẳng đứng, vai ở ngay trên bàn tay. | ước lượng |
+
+### Kéo xà
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Treo | Độ gập khuỷu | không quá 15 độ | Bắt đầu từ tay duỗi thẳng. | [8] |
+| Điểm cao nhất | Cằm cao hơn chỗ nắm | từ 0 cm trở lên | Cằm vượt qua thanh xà. | [8] |
+| Điểm cao nhất | Góc cẳng tay với mặt đất | từ 50 độ trở lên | Cẳng tay gần dựng đứng, khuỷu kéo xuống hai bên sườn. | ước lượng |
+| Suốt bài | Độ nghiêng của thân | không quá 25 độ | Không đu người, không ngửa quá nhiều. | [8] |
+
+### Bài bụng khi treo xà
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập khuỷu | không quá 25 độ | Tay luôn thẳng, không kéo người lên. | ước lượng |
+| Treo | Độ nghiêng của thân | không quá 12 độ | Hạ hết chân, thân thẳng đứng, không đu đưa. | ước lượng |
+
+### Kéo người dưới xà hoặc vòng
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ lệch khỏi đường thẳng vai, hông, cổ chân | −12 đến 12 độ | Người thẳng từ vai tới gót như tấm ván ngửa. | ước lượng |
+| Tay thẳng | Độ gập khuỷu | không quá 15 độ | Duỗi hết tay ở dưới. | [10] |
+
+### Squat
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Đứng | Độ gập gối | không quá 20 độ | Đứng thẳng lại sau mỗi lần. | [11] |
+| Điểm thấp nhất | Góc đùi với mặt đất | từ −10 độ trở lên | Đùi xuống tới ngang mặt đất hoặc thấp hơn. | [6] |
+| Điểm thấp nhất | Độ nghiêng của thân | không quá 50 độ | Ngực mở, thân không đổ gập xuống. | ước lượng |
+| Điểm thấp nhất | Cổ chân nâng khỏi sàn | −2 đến 2 cm | Cả bàn chân bám sàn, gót không nhấc. | [6] |
+
+### Gập hông
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập của lưng | −20 đến 20 độ | Lưng thẳng, không gù. | [13] |
+| Gập sâu nhất | Độ nghiêng của thân | 55 đến 95 độ | Đẩy hông ra sau tới khi thân gần ngang. | [13] |
+| Gập sâu nhất | Độ gập gối | 8 đến 45 độ | Gối chỉ hơi chùng và giữ nguyên, không ngồi xuống như squat. | [13] |
+| Gập sâu nhất | Cổ chân nâng khỏi sàn | −2 đến 2 cm | Bàn chân bám sàn. | ước lượng |
+
+## 5. Yêu cầu của từng bài
+
+### Chống đẩy (`chong-day`)
+
+Theo nhóm **Chống đẩy**.
+
+### Chống đẩy quỳ gối (`chong-day-goi`)
+
+Theo nhóm **Chống đẩy**, trừ: độ lệch khỏi đường thẳng vai, hông, cổ chân.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Góc đùi với mặt đất | −75 đến −3 độ | Gối là điểm tì, đùi nối thẳng với thân. | ước lượng |
+| Suốt bài | Độ gập háng | không quá 20 độ | Hông mở, không gập lại dù đang quỳ. | ước lượng |
+
+### Chống đẩy tay trên ghế (`chong-day-doc`)
+
+Theo nhóm **Chống đẩy**, trừ: ngực cách sàn.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Điểm thấp nhất | Ngực cách sàn | không quá 70 cm | Ngực xuống sát mép ghế (ghế cao 45 cm). | ước lượng |
+
+### Chống đẩy chân trên ghế (`chong-day-chan-cao`)
+
+Theo nhóm **Chống đẩy**.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Điểm thấp nhất | Độ nghiêng của thân | 95 đến 110 độ | Chân cao hơn vai một chút, thân dốc về phía đầu. | ước lượng |
+
+### Chống đẩy tay rộng (`chong-day-rong`)
+
+Theo nhóm **Chống đẩy**, trừ: độ rộng hai tay; khuỷu mở ra so với thân.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ rộng hai tay | 2,2 đến 3,2 lần | Tay rộng khoảng gấp rưỡi vai. | [7] |
+| Điểm thấp nhất | Khuỷu mở ra so với thân | không quá 75 độ | Khuỷu ra ngang hơn thế thường nhưng vẫn dưới tầm vai. | ước lượng |
+
+### Chống đẩy tay hẹp (`chong-day-kim-cuong`)
+
+Theo nhóm **Chống đẩy**, trừ: độ rộng hai tay; khuỷu mở ra so với thân; góc cẳng tay với mặt đất; độ gập khuỷu.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ rộng hai tay | không quá 0,8 lần | Hai bàn tay sát nhau dưới ngực. | [7] |
+| Điểm thấp nhất | Khuỷu mở ra so với thân | không quá 45 độ | Khuỷu ép sát sườn. | [7] |
+| Điểm thấp nhất | Góc cẳng tay với mặt đất | từ 60 độ trở lên | Tay hẹp hơn vai nên cẳng tay phải ngả vào trong, giữ dưới 30 độ. | ước lượng |
+| Điểm thấp nhất | Độ gập khuỷu | 90 đến 135 độ | Khuỷu gập sâu. | ước lượng |
+
+### Chống đẩy lệch một bên (`chong-day-lech`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ lệch khỏi đường thẳng vai, hông, cổ chân | −12 đến 12 độ | Người vẫn là một đường thẳng khi dịch sang bên. | [7] |
+| Dồn sang một tay | Độ gập khuỷu bên làm chính | 80 đến 130 độ | Tay chịu lực gập khoảng vuông góc. | [1] |
+| Dồn sang một tay | Độ gập khuỷu bên kia | không quá 15 độ | Tay kia duỗi thẳng. | ước lượng |
+| Dồn sang một tay | Góc cẳng tay với mặt đất bên làm chính | từ 68 độ trở lên | Cẳng tay chịu lực gần thẳng đứng. | [1] |
+| Dồn sang một tay | Ngực cách sàn | không quá 15 cm | Ngực xuống sát sàn. | [7] |
+
+### Chống đẩy chữ V ngược (`chong-day-pike`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ lệch khỏi đường thẳng vai, hông, cổ chân | 55 đến 130 độ | Hông gấp và cao như chữ V ngược. | ước lượng |
+| Tay thẳng | Độ gập khuỷu | không quá 12 độ | Đẩy tới khi tay thẳng. | [7] |
+| Đầu gần sàn | Góc cẳng tay với mặt đất | từ 78 độ trở lên | Cẳng tay vuông góc với mặt đất. | [1] |
+| Đầu gần sàn | Độ gập khuỷu | 80 đến 125 độ | Khuỷu gập khoảng vuông góc. | [1] |
+| Đầu gần sàn | Đầu cách sàn | không quá 10 cm | Đầu xuống gần sàn, trước hai bàn tay. | ước lượng |
+| Suốt bài | Độ gập gối | không quá 30 độ | Chân gần thẳng. | ước lượng |
+
+### Chống đẩy trên rings (`chong-day-vong`)
+
+Theo nhóm **Chống đẩy**, trừ: ngực cách sàn; độ rộng hai tay.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ rộng hai tay | 0,8 đến 2,2 lần | Hai vòng rộng khoảng bằng vai. | ước lượng |
+| Điểm thấp nhất | Ngực cách sàn | không quá 45 cm | Ngực xuống ngang hai vòng. | ước lượng |
+
+### Ép ngực với rings (`ep-nguc-vong`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ lệch khỏi đường thẳng vai, hông, cổ chân | −12 đến 12 độ | Người là một đường thẳng. | [7] |
+| Suốt bài | Độ gập khuỷu | 5 đến 35 độ | Khuỷu hơi chùng và giữ nguyên góc, không biến thành chống đẩy. | ước lượng |
+| Mở rộng nhất | Khuỷu mở ra so với thân | 50 đến 95 độ | Tay mở ngang, không cao hơn vai. | ước lượng |
+
+### Nhún tay sau với ghế (`dip-ghe`)
+
+Theo nhóm **Dip**, trừ: khuỷu mở ra so với thân.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Bàn tay cách vai theo chiều ngang | không quá 45 cm | Lưng trượt sát mép ghế. | ước lượng |
+
+### Dip trên xà đơn (`dip-xa-don`)
+
+Theo nhóm **Dip**.
+
+### Dip trên xà kép (`dip-xa-kep`)
+
+Theo nhóm **Dip**.
+
+### Dip trên rings (`dip-vong`)
+
+Theo nhóm **Dip**.
+
+### Burpee (`burpee`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Đáy chống đẩy | Ngực cách sàn | không quá 12 cm | Sau khi bật chân ra sau phải hạ một lần chống đẩy, ngực sát sàn. | [3] |
+| Đáy chống đẩy | Độ lệch khỏi đường thẳng vai, hông, cổ chân | −12 đến 12 độ | Người thẳng từ đầu tới gót khi chống đẩy. | [3] |
+| Đáy chống đẩy | Góc cẳng tay với mặt đất | từ 78 độ trở lên | Cẳng tay vuông góc với mặt đất. | [1] |
+| Đáy chống đẩy | Độ gập khuỷu | 80 đến 125 độ | Khuỷu gập khoảng vuông góc. | [1] |
+| Bật nhảy | Cổ chân nâng khỏi sàn | từ 8 cm trở lên | Bật khỏi sàn. | [3] |
+| Bật nhảy | Cổ tay cao hơn vai | từ 20 cm trở lên | Hai tay vươn qua đầu. | [3] |
+
+### Giữ thế chống trên xà kép (`chong-xa-kep`)
+
+Theo nhóm **Giữ thế chống**.
+
+### Giữ thế chống trên rings (`chong-vong`)
+
+Theo nhóm **Giữ thế chống**.
+
+### Co gối trên xà kép (`co-goi-xa-kep`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập khuỷu | không quá 15 độ | Tay khoá thẳng suốt bài. | [5] |
+| Gối cao nhất | Góc đùi với mặt đất | từ −5 độ trở lên | Gối lên ngang hông. | ước lượng |
+
+### Giữ chữ L trên xà kép (`chu-l-xa-kep`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập khuỷu | không quá 15 độ | Tay khoá thẳng suốt bài. | [5] |
+| Chữ L | Góc đùi với mặt đất | từ −12 độ trở lên | Đùi ngang mặt đất. | ước lượng |
+| Chữ L | Độ gập gối | không quá 12 độ | Chân thẳng. | ước lượng |
+
+### Trồng chuối dựa tường (`trong-chuoi`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập khuỷu | không quá 15 độ | Tay khoá thẳng. | ước lượng |
+| Suốt bài | Góc cẳng tay với mặt đất | từ 70 độ trở lên | Tay thẳng đứng, vai trên cổ tay. | ước lượng |
+| Đẩy vai lên | Độ nghiêng của thân | từ 165 độ trở lên | Thân thẳng đứng, đầu xuống dưới. | ước lượng |
+| Đẩy vai lên | Độ lệch khỏi đường thẳng vai, hông, cổ chân | −20 đến 15 độ | Không ưỡn lưng thành hình quả chuối. | ước lượng |
+
+### Thăng bằng con quạ (`tu-the-qua`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Giữ thăng bằng | Góc cẳng tay với mặt đất | từ 55 độ trở lên | Cẳng tay gần thẳng đứng, vai đưa qua phía trước cổ tay. | ước lượng |
+| Giữ thăng bằng | Cổ chân nâng khỏi sàn | từ 20 cm trở lên | Hai chân nhấc khỏi sàn. | ước lượng |
+| Giữ thăng bằng | Độ gập khuỷu | 20 đến 110 độ | Khuỷu gập để làm giá đỡ cho gối. | ước lượng |
+
+### Treo người trên xà (`treo-nguoi`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập khuỷu | không quá 15 độ | Tay thẳng. | [8] |
+| Suốt bài | Độ nghiêng của thân | không quá 12 độ | Thân thẳng đứng, không đu đưa. | ước lượng |
+
+### Kéo bả vai trên xà (`keo-ba-vai`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập khuỷu | không quá 20 độ | Chỉ bả vai chuyển động, khuỷu luôn thẳng. | ước lượng |
+
+### Kéo xà (`keo-xa`)
+
+Theo nhóm **Kéo xà**.
+
+### Hít xà ngửa tay (`hit-ngua`)
+
+Theo nhóm **Kéo xà**.
+
+### Kéo người trên rings (`keo-vong`)
+
+Theo nhóm **Kéo xà**.
+
+### Hạ xà chậm (`ha-cham`)
+
+Theo nhóm **Kéo xà**.
+
+### Kéo xà tay rộng (`keo-rong`)
+
+Theo nhóm **Kéo xà**.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ rộng hai tay | 2,4 đến 3,6 lần | Tay nắm rộng, khoảng gấp rưỡi vai. | ước lượng |
+
+### Kéo xà chữ L (`keo-chu-l`)
+
+Theo nhóm **Kéo xà**.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Điểm cao nhất | Góc đùi với mặt đất | từ −20 độ trở lên | Đùi giữ ngang mặt đất khi kéo. | ước lượng |
+| Điểm cao nhất | Độ gập gối | không quá 15 độ | Chân thẳng. | ước lượng |
+
+### Kéo xà lệch một bên (`keo-cung-thu`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Treo | Độ gập khuỷu | không quá 15 độ | Bắt đầu từ tay duỗi thẳng. | [8] |
+| Kéo sang một bên | Cằm cao hơn chỗ nắm | từ 0 cm trở lên | Cằm vượt qua thanh xà, ở phía tay kéo. | [8] |
+| Kéo sang một bên | Độ gập khuỷu bên làm chính | từ 110 độ trở lên | Tay kéo gập hết. | ước lượng |
+| Kéo sang một bên | Độ gập khuỷu bên kia | không quá 75 độ | Tay kia duỗi ra dọc xà. | ước lượng |
+
+### Kéo người dưới xà thấp (`keo-nam`)
+
+Theo nhóm **Kéo người dưới xà hoặc vòng**.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Kéo hết | Góc cẳng tay với mặt đất | từ 70 độ trở lên | Cẳng tay gần vuông góc với mặt đất khi ngực chạm xà. | ước lượng |
+| Kéo hết | Độ gập khuỷu | từ 90 độ trở lên | Kéo tới khi ngực chạm xà. | [10] |
+
+### Kéo rings ngả người (`cheo-vong`)
+
+Theo nhóm **Kéo người dưới xà hoặc vòng**.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Kéo hết | Độ gập khuỷu | từ 85 độ trở lên | Kéo tới khi vòng chạm sườn. | [10] |
+| Kéo hết | Khuỷu mở ra so với thân | không quá 45 độ | Khuỷu đi sát sườn. | [18] |
+
+### Kéo rings về mặt (`keo-mat-vong`)
+
+Theo nhóm **Kéo người dưới xà hoặc vòng**.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Kéo hết | Góc cánh tay với mặt đất | −25 đến 30 độ | Khuỷu cao ngang vai. | ước lượng |
+| Kéo hết | Độ gập khuỷu | từ 75 độ trở lên | Vòng về sát trán. | ước lượng |
+
+### Cuốn tay trước với rings (`cuon-vong`)
+
+Theo nhóm **Kéo người dưới xà hoặc vòng**.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Kéo hết | Độ gập khuỷu | từ 100 độ trở lên | Cuốn hết tầm khuỷu. | ước lượng |
+| Kéo hết | Độ giơ cánh tay so với thân | 50 đến 120 độ | Khuỷu giữ cao ngang vai, không tụt xuống sườn. | ước lượng |
+
+### Nâng tay chữ Y với rings (`chu-y-vong`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ lệch khỏi đường thẳng vai, hông, cổ chân | −12 đến 12 độ | Người thẳng. | ước lượng |
+| Suốt bài | Độ gập khuỷu | không quá 25 độ | Tay gần thẳng. | ước lượng |
+| Chữ Y | Độ giơ cánh tay so với thân | từ 130 độ trở lên | Tay lên quá đầu thành chữ Y. | ước lượng |
+
+### Duỗi tay sau với rings (`duoi-tay-vong`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ lệch khỏi đường thẳng vai, hông, cổ chân | −12 đến 12 độ | Người thẳng. | ước lượng |
+| Tay thẳng | Độ gập khuỷu | không quá 15 độ | Duỗi hết tay. | ước lượng |
+| Tay gập hết | Độ gập khuỷu | từ 85 độ trở lên | Gập khuỷu tới khi vòng ngang trán. | ước lượng |
+
+### Lăn rings ra trước (`lan-vong`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập khuỷu | không quá 25 độ | Tay gần thẳng. | ước lượng |
+| Điểm xa nhất | Độ gập của lưng | −12 đến 25 độ | Lưng không võng. | ước lượng |
+| Điểm xa nhất | Độ giơ cánh tay so với thân | từ 110 độ trở lên | Tay vươn dài qua đầu. | ước lượng |
+
+### Squat một chân có rings đỡ (`squat-vong`)
+
+Theo nhóm **Squat**, trừ: cổ chân nâng khỏi sàn.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Điểm thấp nhất | Cổ chân nâng khỏi sàn bên trái | −2 đến 2 cm | Gót chân trụ bám sàn. | ước lượng |
+| Điểm thấp nhất | Độ gập gối bên phải | không quá 20 độ | Chân đưa ra trước duỗi thẳng. | ước lượng |
+
+### Co gối khi treo xà (`co-goi-treo`)
+
+Theo nhóm **Bài bụng khi treo xà**.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Điểm cao nhất | Góc đùi với mặt đất | từ −5 độ trở lên | Gối lên ngang hông trở lên. | ước lượng |
+| Điểm cao nhất | Độ gập gối | từ 70 độ trở lên | Gối gập. | ước lượng |
+
+### Co gối xoay khi treo xà (`co-goi-xoay`)
+
+Theo nhóm **Bài bụng khi treo xà**.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Điểm cao nhất | Góc đùi với mặt đất | từ −10 độ trở lên | Gối lên ngang hông. | ước lượng |
+| Điểm cao nhất | Độ vặn của thân | từ 8 độ trở lên | Xoay hông để siết sườn. | ước lượng |
+
+### Nâng chân thẳng trên xà (`nang-chan-treo`)
+
+Theo nhóm **Bài bụng khi treo xà**.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Điểm cao nhất | Góc đùi với mặt đất | từ −12 độ trở lên | Chân lên ngang mặt đất. | ước lượng |
+| Điểm cao nhất | Độ gập gối | không quá 20 độ | Chân thẳng. | ước lượng |
+
+### Nâng mũi chân chạm xà (`cham-xa`)
+
+Theo nhóm **Bài bụng khi treo xà**.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Điểm cao nhất | Góc đùi với mặt đất | từ 40 độ trở lên | Mũi chân lên tới xà. | ước lượng |
+| Điểm cao nhất | Độ gập gối | không quá 30 độ | Chân gần thẳng. | ước lượng |
+
+### Front lever co gối (`front-lever-goi`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập khuỷu | không quá 15 độ | Tay khoá thẳng. | ước lượng |
+| Giữ | Độ nghiêng của thân | 75 đến 105 độ | Lưng song song mặt đất. | ước lượng |
+| Giữ | Độ gập háng | từ 80 độ trở lên | Gối co sát ngực. | ước lượng |
+
+### Cuốn tạ tay trước (`cuon-ta`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Tay thẳng | Độ gập khuỷu | không quá 20 độ | Hạ hết tầm. | ước lượng |
+| Cuốn hết | Độ gập khuỷu | từ 110 độ trở lên | Cuốn hết tầm. | ước lượng |
+| Suốt bài | Góc cánh tay với mặt đất | không quá −60 độ | Cánh tay đứng yên sát sườn, chỉ cẳng tay chuyển động. | ước lượng |
+| Suốt bài | Độ nghiêng của thân | không quá 8 độ | Không ngả lưng lấy đà. | ước lượng |
+
+### Cuốn tạ kiểu búa (`cuon-bua`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Tay thẳng | Độ gập khuỷu | không quá 20 độ | Hạ hết tầm. | ước lượng |
+| Cuốn hết | Độ gập khuỷu | từ 110 độ trở lên | Cuốn hết tầm. | ước lượng |
+| Suốt bài | Góc cánh tay với mặt đất | không quá −60 độ | Cánh tay đứng yên sát sườn, chỉ cẳng tay chuyển động. | ước lượng |
+| Suốt bài | Độ nghiêng của thân | không quá 8 độ | Không ngả lưng lấy đà. | ước lượng |
+
+### Cuốn cổ tay (`cuon-co-tay`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Góc cẳng tay với mặt đất | không quá 25 độ | Cẳng tay đặt nằm trên đùi, chỉ cổ tay chuyển động. | ước lượng |
+| Suốt bài | Độ gập khuỷu | 60 đến 125 độ | Góc khuỷu giữ nguyên. | ước lượng |
+
+### Nâng tạ sang ngang (`nang-ngang`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Điểm cao nhất | Góc cánh tay với mặt đất | −15 đến 8 độ | Tay lên ngang vai thì dừng. | ước lượng |
+| Suốt bài | Độ gập khuỷu | không quá 30 độ | Khuỷu hơi chùng. | ước lượng |
+| Suốt bài | Độ nghiêng của thân | không quá 10 độ | Không lắc người. | ước lượng |
+
+### Nâng tạ vai sau (`vai-sau-ta`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ nghiêng của thân | 55 đến 95 độ | Thân gập gần ngang, giữ yên. | ước lượng |
+| Suốt bài | Độ gập của lưng | −20 đến 20 độ | Lưng thẳng. | [18] |
+| Suốt bài | Độ gập khuỷu | không quá 35 độ | Khuỷu hơi chùng, giữ nguyên góc. | ước lượng |
+| Điểm cao nhất | Góc cánh tay với mặt đất | −20 đến 15 độ | Tay mở tới ngang thân. | ước lượng |
+
+### Nhún vai với tạ (`nhun-vai-ta`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập khuỷu | không quá 15 độ | Tay thẳng như dây treo, chỉ vai nhấc lên. | ước lượng |
+| Suốt bài | Độ nghiêng của thân | không quá 8 độ | Đứng thẳng. | ước lượng |
+
+### Kéo tạ một tay (`cheo-mot-tay`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ nghiêng của thân | 60 đến 95 độ | Lưng gần song song mặt đất. | [18] |
+| Suốt bài | Độ gập của lưng | −20 đến 20 độ | Lưng giữ trung tính. | [18] |
+| Tay thẳng | Độ gập khuỷu bên phải | không quá 15 độ | Duỗi hết tay ở dưới. | [18] |
+| Kéo hết | Góc cánh tay với mặt đất bên phải | từ −10 độ trở lên | Khuỷu lên tới ngang lưng hoặc hơn. | [18] |
+| Kéo hết | Khuỷu mở ra so với thân bên phải | không quá 40 độ | Khuỷu đi sát thân. | [18] |
+| Suốt bài | Góc cẳng tay với mặt đất bên phải | từ 68 độ trở lên | Cẳng tay luôn thẳng đứng, chỉ khuỷu kéo lên. | ước lượng |
+| Suốt bài | Độ gập khuỷu bên trái | không quá 15 độ | Tay chống thẳng. | ước lượng |
+
+### Kéo tạ cúi người (`cheo-ta`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ nghiêng của thân | 50 đến 95 độ | Thân gập gần ngang và giữ yên. | [18] |
+| Suốt bài | Độ gập của lưng | −20 đến 20 độ | Lưng giữ trung tính. | [18] |
+| Tay thẳng | Độ gập khuỷu | không quá 15 độ | Duỗi hết tay ở dưới. | [18] |
+| Kéo hết | Góc cánh tay với mặt đất | từ −15 độ trở lên | Khuỷu lên tới ngang lưng. | [18] |
+| Suốt bài | Góc cẳng tay với mặt đất | từ 65 độ trở lên | Cẳng tay luôn gần thẳng đứng. | ước lượng |
+
+### Kéo tạ trong thế tấm ván (`cheo-plank`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ lệch khỏi đường thẳng vai, hông, cổ chân | −15 đến 15 độ | Người là một đường thẳng, hông không xoay. | [16] |
+| Kéo một tạ | Độ gập khuỷu bên làm chính | từ 80 độ trở lên | Khuỷu kéo lên ngang lưng. | [18] |
+| Kéo một tạ | Độ gập khuỷu bên kia | không quá 15 độ | Tay chống thẳng. | ước lượng |
+| Kéo một tạ | Góc cẳng tay với mặt đất bên kia | từ 75 độ trở lên | Tay chống vuông góc với mặt đất. | ước lượng |
+| Suốt bài | Độ vặn của thân | không quá 12 độ | Thân không vặn. | ước lượng |
+
+### Đẩy vai với tạ (`day-vai`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Tạ ngang vai | Góc cẳng tay với mặt đất | từ 75 độ trở lên | Cẳng tay vuông góc với mặt đất, khuỷu ngay dưới tạ. | ước lượng |
+| Tay thẳng | Độ gập khuỷu | không quá 15 độ | Đẩy tới khi tay thẳng. | [14] |
+| Tay thẳng | Góc cánh tay với mặt đất | từ 65 độ trở lên | Tạ ở trên đầu, tay gần thẳng đứng. | [14] |
+| Suốt bài | Độ gập của lưng | −15 đến 15 độ | Không ưỡn lưng để đẩy. | ước lượng |
+
+### Đẩy ngực nằm sàn (`ep-ta-san`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Bắp tay chạm sàn | Góc cẳng tay với mặt đất | từ 75 độ trở lên | Cẳng tay vuông góc với mặt đất, tạ ngay trên khuỷu. | ước lượng |
+| Bắp tay chạm sàn | Khuỷu mở ra so với thân | không quá 75 độ | Khuỷu không bè ngang vai. | ước lượng |
+| Tay thẳng | Độ gập khuỷu | không quá 15 độ | Đẩy tới khi tay thẳng. | ước lượng |
+| Tay thẳng | Góc cẳng tay với mặt đất | từ 70 độ trở lên | Tạ ở ngay trên vai. | ước lượng |
+
+### Duỗi tay sau nằm sàn (`duoi-tay-nam`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Góc cánh tay với mặt đất | từ 55 độ trở lên | Cánh tay đứng yên, gần thẳng đứng. | ước lượng |
+| Gập khuỷu | Độ gập khuỷu | từ 85 độ trở lên | Tạ xuống cạnh tai. | ước lượng |
+| Tay thẳng | Độ gập khuỷu | không quá 15 độ | Duỗi hết tay. | ước lượng |
+
+### Duỗi tay sau qua đầu (`tay-sau-dau`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Góc cánh tay với mặt đất | từ 60 độ trở lên | Cánh tay sát tai, chỉ cẳng tay chuyển động. | ước lượng |
+| Gập khuỷu | Độ gập khuỷu | từ 90 độ trở lên | Tạ xuống sau gáy. | ước lượng |
+| Tay thẳng | Độ gập khuỷu | không quá 25 độ | Duỗi hết tay. | ước lượng |
+
+### Kéo tạ qua đầu (`keo-qua-dau`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập khuỷu | 10 đến 45 độ | Khuỷu hơi chùng, giữ nguyên góc. | ước lượng |
+| Tạ trên ngực | Góc cẳng tay với mặt đất | từ 55 độ trở lên | Tạ ở ngay trên ngực. | ước lượng |
+| Tạ sau đầu | Góc cẳng tay với mặt đất | không quá 35 độ | Tay đưa ra sau tới gần ngang thân. | ước lượng |
+| Suốt bài | Độ gập của lưng | −20 đến 20 độ | Lưng không ưỡn lên theo tạ. | ước lượng |
+
+### Squat đẩy tạ qua đầu (`thruster`)
+
+Theo nhóm **Squat**.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Điểm thấp nhất | Góc cẳng tay với mặt đất | từ 65 độ trở lên | Khuỷu dưới tạ, cẳng tay gần thẳng đứng. | ước lượng |
+| Tạ trên đầu | Độ gập khuỷu | không quá 15 độ | Khoá thẳng tay trên đầu. | [14] |
+| Tạ trên đầu | Độ gập gối | không quá 20 độ | Hông và gối đã duỗi hết khi khoá tay. | ước lượng |
+
+### Squat ôm tạ (`goblet`)
+
+Theo nhóm **Squat**.
+
+### Xách tạ đi bộ (`xach-ta`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập khuỷu | không quá 15 độ | Tay thẳng, tạ sát đùi. | ước lượng |
+| Đang bước | Độ nghiêng của thân | không quá 8 độ | Thân thẳng đứng, không nghiêng. | ước lượng |
+
+### Nghiêng sườn với tạ (`nghieng-suon`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập gối | không quá 15 độ | Hai chân đứng yên. | ước lượng |
+| Suốt bài | Độ gập khuỷu bên phải | không quá 15 độ | Tay cầm tạ thẳng. | ước lượng |
+| Nghiêng sâu nhất | Độ nghiêng của thân | 6 đến 30 độ | Chỉ nghiêng sang bên trong tầm sườn. | ước lượng |
+
+### Gập hông với tạ (`rdl-ta`)
+
+Theo nhóm **Gập hông**.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Gập sâu nhất | Góc cẳng tay với mặt đất | từ 75 độ trở lên | Tay buông thẳng, tạ đi sát chân. | ước lượng |
+
+### Gập hông một chân (`rdl-mot-chan`)
+
+Theo nhóm **Gập hông**, trừ: độ gập gối; cổ chân nâng khỏi sàn.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Gập sâu nhất | Độ gập gối bên trái | 8 đến 45 độ | Gối chân trụ hơi chùng. | [13] |
+| Gập sâu nhất | Cổ chân nâng khỏi sàn bên trái | −2 đến 2 cm | Bàn chân trụ bám sàn. | ước lượng |
+| Gập sâu nhất | Góc đùi với mặt đất bên phải | −20 đến 20 độ | Chân sau duỗi thẳng hàng với thân. | ước lượng |
+| Gập sâu nhất | Độ gập gối bên phải | không quá 15 độ | Chân sau thẳng. | ước lượng |
+
+### Vung tạ (`vung-ta`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập khuỷu | không quá 15 độ | Tay thẳng, chỉ là dây nối; lực đến từ hông. | ước lượng |
+| Suốt bài | Độ gập của lưng | −20 đến 20 độ | Lưng thẳng. | [13] |
+| Tạ ra sau | Độ nghiêng của thân | 45 đến 90 độ | Gập hông, không ngồi xuống. | [17] |
+| Tạ ra sau | Độ gập gối | 15 đến 70 độ | Gối chùng vừa phải. | ước lượng |
+| Đứng thẳng | Góc cánh tay với mặt đất | −15 đến 10 độ | Tạ lên ngang ngực. | [17] |
+| Đứng thẳng | Độ lệch khỏi đường thẳng vai, hông, cổ chân | −15 đến 12 độ | Đứng thẳng hết hông. | [17] |
+
+### Bước lùi khuỵu gối (`lunge`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Hai gối vuông góc | Độ gập gối bên làm chính | 75 đến 120 độ | Gối trước gập khoảng vuông góc. | [6] |
+| Hai gối vuông góc | Góc đùi với mặt đất bên làm chính | từ −15 độ trở lên | Đùi trước gần ngang mặt đất. | [6] |
+| Hai gối vuông góc | Cổ chân nâng khỏi sàn bên làm chính | −2 đến 2 cm | Bàn chân trước bám sàn. | [6] |
+| Hai gối vuông góc | Gối vượt trước cổ chân bên làm chính | không quá 14 cm | Gối trước không vượt xa mũi chân. | [6] |
+| Hai gối vuông góc | Độ nghiêng của thân | không quá 25 độ | Thân gần thẳng đứng. | [6] |
+| Hai gối vuông góc | Độ gập gối bên kia | 70 đến 120 độ | Gối sau hạ sát sàn, gập khoảng vuông góc. | [6] |
+| Đứng | Độ gập gối | không quá 25 độ | Đứng thẳng lại. | [12] |
+
+### Bước lùi khuỵu gối với tạ (`lunge-ta`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Hai gối vuông góc | Độ gập gối bên làm chính | 75 đến 120 độ | Gối trước gập khoảng vuông góc. | [6] |
+| Hai gối vuông góc | Góc đùi với mặt đất bên làm chính | từ −15 độ trở lên | Đùi trước gần ngang mặt đất. | [6] |
+| Hai gối vuông góc | Cổ chân nâng khỏi sàn bên làm chính | −2 đến 2 cm | Bàn chân trước bám sàn. | [6] |
+| Hai gối vuông góc | Gối vượt trước cổ chân bên làm chính | không quá 14 cm | Gối trước không vượt xa mũi chân. | [6] |
+| Hai gối vuông góc | Độ nghiêng của thân | không quá 25 độ | Thân gần thẳng đứng. | [6] |
+| Hai gối vuông góc | Độ gập gối bên kia | 70 đến 120 độ | Gối sau hạ sát sàn, gập khoảng vuông góc. | [6] |
+| Đứng | Độ gập gối | không quá 25 độ | Đứng thẳng lại. | [12] |
+
+### Khuỵu gối, chân sau trên ghế (`bulgarian-ta`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Điểm thấp nhất | Độ gập gối bên trái | 75 đến 125 độ | Gối trước gập khoảng vuông góc. | [6] |
+| Điểm thấp nhất | Góc đùi với mặt đất bên trái | từ −15 độ trở lên | Đùi trước gần ngang mặt đất. | [6] |
+| Điểm thấp nhất | Cổ chân nâng khỏi sàn bên trái | −2 đến 2 cm | Bàn chân trước bám sàn. | [6] |
+| Điểm thấp nhất | Độ nghiêng của thân | không quá 35 độ | Thân hơi ngả, không đổ gập. | ước lượng |
+
+### Xoay thân cầm tạ (`xoay-nga`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ nghiêng của thân | 20 đến 60 độ | Ngả thân ra sau và giữ yên. | ước lượng |
+| Xoay hết | Độ vặn của thân | từ 15 độ trở lên | Xoay bằng thân, không chỉ đưa tay. | ước lượng |
+
+### Squat tay không (`squat`)
+
+Theo nhóm **Squat**.
+
+### Squat bật nhảy (`nhay-squat`)
+
+Theo nhóm **Squat**.
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Bật nhảy | Cổ chân nâng khỏi sàn | từ 10 cm trở lên | Bật khỏi sàn, chân duỗi. | ước lượng |
+
+### Squat một chân (`squat-mot-chan`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Điểm thấp nhất | Góc đùi với mặt đất bên trái | từ −10 độ trở lên | Đùi chân trụ xuống tới ngang mặt đất. | [11] |
+| Điểm thấp nhất | Cổ chân nâng khỏi sàn bên trái | −2 đến 2 cm | Gót chân trụ bám sàn. | ước lượng |
+| Điểm thấp nhất | Độ gập gối bên phải | không quá 20 độ | Chân đưa ra trước duỗi thẳng. | ước lượng |
+
+### Squat sang bên (`squat-ben`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Ngồi sang một bên | Góc đùi với mặt đất bên làm chính | từ −15 độ trở lên | Ngồi sâu trên chân gập. | [15] |
+| Ngồi sang một bên | Độ gập gối bên kia | không quá 15 độ | Chân kia duỗi thẳng. | [15] |
+| Ngồi sang một bên | Cổ chân nâng khỏi sàn bên làm chính | −2 đến 2 cm | Bàn chân bên gập áp sàn. | [15] |
+| Ngồi sang một bên | Độ nghiêng của thân | không quá 45 độ | Ngực mở, thân không đổ. | [15] |
+
+### Bước lên ghế (`buoc-len-ghe`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Đứng trên ghế | Độ gập gối bên trái | không quá 20 độ | Đứng thẳng hẳn trên ghế. | ước lượng |
+| Suốt bài | Độ nghiêng của thân | không quá 40 độ | Thân hơi ngả, không gập. | ước lượng |
+
+### Nhón gót (`nhon-got-dung`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Nhón cao nhất | Cổ chân nâng khỏi sàn | từ 5 cm trở lên | Cổ chân nâng ít nhất 5 cm (gót nâng khoảng 9 cm). | ước lượng |
+| Suốt bài | Độ gập gối | không quá 20 độ | Gối thẳng, không nhún. | ước lượng |
+
+### Ngồi tựa tường (`ngoi-tua-tuong`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Giữ | Độ gập gối | 80 đến 100 độ | Gối vuông góc. | ước lượng |
+| Giữ | Góc đùi với mặt đất | −12 đến 12 độ | Đùi ngang mặt đất. | ước lượng |
+| Giữ | Góc cẳng chân với mặt đất | từ 78 độ trở lên | Cẳng chân thẳng đứng. | ước lượng |
+| Suốt bài | Độ nghiêng của thân | không quá 8 độ | Lưng áp tường. | ước lượng |
+
+### Cầu mông (`cau-mong`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Hông cao nhất | Độ gập háng | không quá 15 độ | Hông mở hết, vai, hông, gối thẳng hàng. | ước lượng |
+| Hông cao nhất | Góc cẳng chân với mặt đất | từ 70 độ trở lên | Cẳng chân thẳng đứng, gót dưới gối. | ước lượng |
+| Hông cao nhất | Độ gập của lưng | −15 đến 15 độ | Không ưỡn thắt lưng. | ước lượng |
+
+### Cầu mông một chân (`cau-mong-mot-chan`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Hông cao nhất | Độ gập háng bên trái | không quá 15 độ | Hông mở hết. | ước lượng |
+| Hông cao nhất | Góc cẳng chân với mặt đất bên trái | từ 68 độ trở lên | Cẳng chân trụ thẳng đứng. | ước lượng |
+| Hông cao nhất | Độ gập gối bên phải | không quá 20 độ | Chân kia duỗi thẳng. | ước lượng |
+| Hông cao nhất | Độ gập của lưng | −15 đến 15 độ | Không ưỡn thắt lưng. | ước lượng |
+
+### Plank khuỷu tay (`plank`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Giữ | Độ lệch khỏi đường thẳng vai, hông, cổ chân | −10 đến 10 độ | Một đường thẳng từ đầu tới gót. | [16] |
+| Giữ | Góc cánh tay với mặt đất | không quá −72 độ | Khuỷu ngay dưới vai. | [16] |
+
+### Plank nghiêng (`plank-nghieng`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Nâng hông | Độ lệch khỏi đường thẳng vai, hông, cổ chân | −12 đến 12 độ | Hông không gập, không ngả ra sau. | [16] |
+| Nâng hông | Độ gập gối | không quá 15 độ | Chân thẳng. | ước lượng |
+
+### Leo núi (`leo-nui`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập khuỷu | không quá 15 độ | Tay thẳng. | [16] |
+| Suốt bài | Góc cẳng tay với mặt đất | từ 72 độ trở lên | Vai ở trên cổ tay. | [16] |
+| Gối dưới ngực | Độ gập háng bên làm chính | từ 80 độ trở lên | Kéo gối lên dưới ngực. | ước lượng |
+| Gối dưới ngực | Độ lệch khỏi đường thẳng vai, hông, cổ chân bên kia | −15 đến 25 độ | Chân kia thẳng với thân, mông không nhô. | [16] |
+
+### Sâu đo (`sau-do`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Tấm ván | Độ lệch khỏi đường thẳng vai, hông, cổ chân | −12 đến 12 độ | Ra tới tấm ván thẳng người. | [16] |
+| Tấm ván | Độ gập khuỷu | không quá 15 độ | Tay thẳng. | [16] |
+| Tấm ván | Góc cẳng tay với mặt đất | từ 75 độ trở lên | Vai ở trên cổ tay. | [16] |
+| Cúi chạm sàn | Độ gập gối | không quá 35 độ | Chân gần thẳng khi cúi. | ước lượng |
+
+### Chim chó (`chim-cho`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Duỗi tay và chân đối diện | Góc đùi với mặt đất bên làm chính | −20 đến 20 độ | Chân duỗi ngang thân, không đá quá cao. | [4] |
+| Duỗi tay và chân đối diện | Độ gập gối bên làm chính | không quá 20 độ | Chân duỗi thẳng. | ước lượng |
+| Duỗi tay và chân đối diện | Độ gập khuỷu bên làm chính | không quá 15 độ | Tay chống thẳng. | ước lượng |
+| Duỗi tay và chân đối diện | Độ gập của lưng | −15 đến 15 độ | Lưng phẳng, không võng. | [4] |
+
+### Nâng tay chân nằm sấp (`sieu-nhan`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Nâng cao nhất | Độ gập gối | không quá 20 độ | Chân thẳng. | ước lượng |
+| Nâng cao nhất | Góc đùi với mặt đất | từ 0 độ trở lên | Đùi nhấc khỏi sàn. | ước lượng |
+| Nâng cao nhất | Độ gập của lưng | −45 đến −5 độ | Lưng ưỡn vừa phải. | ước lượng |
+
+### Gập bụng (`gap-bung`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Cuộn vai lên | Độ gập của lưng | từ 15 độ trở lên | Cuộn cột sống, không nhấc cả lưng. | ước lượng |
+| Cuộn vai lên | Độ nghiêng của thân | từ 55 độ trở lên | Thắt lưng vẫn sát sàn. | ước lượng |
+
+### Nâng chân nằm ngửa (`nang-chan-nam`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Chân cao | Góc đùi với mặt đất | từ 70 độ trở lên | Chân lên gần thẳng đứng. | ước lượng |
+| Suốt bài | Độ gập gối | không quá 20 độ | Chân thẳng. | ước lượng |
+| Suốt bài | Độ gập của lưng | −10 đến 20 độ | Lưng ép sàn, không ưỡn. | ước lượng |
+
+### Nằm rỗng người (`nam-rong`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Giữ hình lòng thuyền | Góc đùi với mặt đất | 5 đến 40 độ | Chân nhấc thấp khỏi sàn. | ước lượng |
+| Giữ hình lòng thuyền | Độ gập gối | không quá 15 độ | Chân thẳng. | ước lượng |
+| Giữ hình lòng thuyền | Độ gập của lưng | từ 5 độ trở lên | Lưng dưới ép sàn, thân hơi cuộn. | ước lượng |
+
+### Duỗi tay chân khi nằm ngửa (`bo-lat`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Duỗi tay và chân đối diện | Độ gập gối bên làm chính | không quá 25 độ | Chân duỗi dài. | ước lượng |
+| Duỗi tay và chân đối diện | Góc đùi với mặt đất bên làm chính | không quá 30 độ | Chân xuống gần sàn. | ước lượng |
+| Duỗi tay và chân đối diện | Độ gập gối bên kia | từ 65 độ trở lên | Chân kia giữ gập. | ước lượng |
+| Suốt bài | Độ gập của lưng | −10 đến 25 độ | Lưng dính sàn. | ước lượng |
+
+### Gập bụng đạp xe (`dap-xe`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Xoay hết | Độ vặn của thân | từ 10 độ trở lên | Xoay cả vai về phía gối, không chỉ đưa khuỷu. | ước lượng |
+| Xoay hết | Độ gập gối bên kia | không quá 30 độ | Chân kia duỗi dài. | ước lượng |
+| Suốt bài | Độ gập của lưng | từ 5 độ trở lên | Vai luôn nhấc khỏi sàn. | ước lượng |
+
+### Gập người chữ V (`gap-chu-v`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Chữ V | Góc đùi với mặt đất | từ 35 độ trở lên | Chân thẳng nhấc cao. | ước lượng |
+| Suốt bài | Độ gập gối | không quá 20 độ | Chân thẳng. | ước lượng |
+| Chữ V | Độ nghiêng của thân | 25 đến 60 độ | Thân nhấc lên gặp chân. | ước lượng |
+
+## 6. Nguồn
+
+1. https://pushup.quest/blog/pushup-hand-placement
+2. https://e3rehab.com/how-to-perform-dips/
+3. https://www.healthline.com/health/how-to-do-a-burpee
+4. https://www.healthline.com/health/bird-dog-exercise
+5. https://www.crossfit.com/essentials/crossfit-ring-training-part-2
+6. https://www.tn.gov/wfhtn/resources/physical-activity/how-to-properly-squat-and-lunge.html
+7. https://www.strengthlog.com/push-up/
+8. https://www.strengthlog.com/pull-up/
+9. https://www.strengthlog.com/bar-dip/
+10. https://www.strengthlog.com/inverted-row/
+11. https://www.strengthlog.com/air-squat/
+12. https://www.strengthlog.com/reverse-dumbbell-lunge/
+13. https://www.strengthlog.com/dumbbell-romanian-deadlift/
+14. https://www.strengthlog.com/dumbbell-shoulder-press/
+15. https://www.strengthlog.com/cossack-squat/
+16. https://www.strengthlog.com/plank/
+17. https://www.strengthlog.com/best-kettlebell-exercises/
+18. https://www.strengthlog.com/dumbbell-row/

@@ -10,6 +10,8 @@ Có thêm lớp da xám như tượng bọc ngoài khối cơ và đầu ngườ
 
 **Quy chuẩn chuyển động:** tầm khớp, khớp kéo theo khớp, cơ và gân chạy theo khớp, trọng tâm, lực. Đọc [QUY-CHUAN.md](QUY-CHUAN.md), xem trực tiếp ở https://tienyuu.github.io/nguoi-mau-3d/quy-chuan.html, số liệu ở [chuan/chuan.json](chuan/chuan.json).
 
+**Quy chuẩn kỹ thuật động tác:** 89 bài calisthenics, mỗi bài có các yêu cầu đo được (ví dụ cẳng tay vuông góc với mặt đất ở đáy chống đẩy) và hàm `checkTechnique` để soi. Đọc [KY-THUAT.md](KY-THUAT.md), số liệu ở [chuan/ky-thuat.json](chuan/ky-thuat.json).
+
 ## Dùng trong app khác
 
 ### Cách 1: trang web thuần, không cần cài gì
@@ -96,7 +98,8 @@ npm test
 | Tệp | Việc |
 |---|---|
 | `chuan/chuan.json` | số liệu quy chuẩn chuyển động, có nguồn cho từng số |
-| `src/standard/` | mã quy chuẩn: đo và giới hạn khớp, dựng tư thế, cơ và gân, vật lý, soi lỗi |
+| `chuan/ky-thuat.json` | quy chuẩn kỹ thuật từng động tác. Sửa xong chạy `npm run ky-thuat` để viết lại `KY-THUAT.md` |
+| `src/standard/` | mã quy chuẩn: đo và giới hạn khớp, dựng tư thế, cơ và gân, vật lý, soi lỗi, soi kỹ thuật động tác (`technique.js`) |
 | `src/overlay.js` | vẽ trọng tâm và vùng tì lên hình |
 | `quy-chuan.html`, `xem-thu/quy-chuan.js` | trang xem thử quy chuẩn |
 | `dung-hinh/khoi_co.py` | đặt từng khối cơ vào khung xương, thớ cơ, đường đo chiều dài, hướng phồng |

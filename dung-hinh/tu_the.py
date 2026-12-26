@@ -48,6 +48,7 @@ def di_theo(A,B,f):
     w=logm(A.T@B)*f; n=np.linalg.norm(w); return A if n<1e-9 else A@rot(w,np.degrees(n))
 NGUA={'L':-1,'R':1}   # dấu của góc xoắn cẳng tay khi ngửa
 TAM_CO_TAY=((-65,72),(-32,22))   # gập cổ tay: duỗi 65, gập 72; nghiêng: về ngón út 32, về ngón cái 22 (độ)
+TAM_CO_TAY_TAI=((-88,72),(-32,22))   # bàn tay tì phẳng trên mặt đỡ: cổ tay bị đè nên duỗi được gần 90 độ (mục chịu tải trong chuan.json)
 class Khung:
     """Bộ xương gọn đọc từ khung.json: đủ để giải tư thế, không cần dữ liệu giải phẫu gốc."""
     TEP=os.path.join(os.path.dirname(os.path.abspath(__file__)),'khung.json')
@@ -139,10 +140,10 @@ class Rig:
         a=H.T@l; b=-r['p']*np.sin(np.radians(m[0]))-r['a']*np.sin(np.radians(m[1])); return H@minrot(b+r['f']*np.sqrt(max(1-b@b,.05)),a)
     def tim_khuyu(s,r,q,Gv,sh,wr,sd):
         """Khuỷu nên quay quanh trục vai, cổ tay bao nhiêu độ để cẳng tay và cổ tay ở trong tầm mà lệch ít nhất so với hướng khuỷu đã đặt."""
-        H=frame(q['f'],q['p'])@frame(r['f'],r['p']).T; k0=np.asarray(q['pole'],float); d=U(wr-sh); ref=q.get('tw0',0); qua=lambda x,t:max(x-t[1],0)+max(t[0]-x,0)
+        H=frame(q['f'],q['p'])@frame(r['f'],r['p']).T; k0=np.asarray(q['pole'],float); d=U(wr-sh); ref=q.get('tw0',0); qua=lambda x,t:max(x-t[1],0)+max(t[0]-x,0); tam=TAM_CO_TAY_TAI if q.get('tai') else TAM_CO_TAY
         def gia(a):
             k=rot(d,a)@k0; e=s.ik(sh,wr,r['L1'],r['L2'],k)[0]; _,l,_,_,GL=s.canh_tay(r,{**q,'pole':k},Gv,sh,e,wr); tw=twist(GL.T@H,r['l']); tw=ref+(tw-ref+180)%360-180; g=s.goc_co_tay(r,l,H)
-            return (a/30)**2+(s.qua_sap(tw,sd)/10)**2+(qua(g[0],TAM_CO_TAY[0])/12)**2+(qua(g[1],TAM_CO_TAY[1])/7)**2+(4 if l@(H@r['f'])<0 else 0)
+            return (a/30)**2+(s.qua_sap(tw,sd)/10)**2+(qua(g[0],tam[0])/12)**2+(qua(g[1],tam[1])/7)**2+(4 if l@(H@r['f'])<0 else 0)
         A=np.arange(-64,65,8.); a=A[np.argmin([gia(x) for x in A])]
         for b in (4,2,1): a=min((a-b,a,a+b),key=gia)
         return a
@@ -155,7 +156,7 @@ class Rig:
             if ds is LUNG: Gh=B@Gc.T@Gh; Gc=B
         G['nguc']=Gc; s.pos(G,P,'nguc'); return Gc
     def solve(s,c):
-        """c: pelvis (vị trí khớp gốc), Gp, Gc, Gh (đầu), L/R: {wr hoặc (u,l), pole, f, p, tay, vai, an, chan, goi}. Mỗi tay có thể thêm co (bàn tay tính theo cẳng tay), xk (quay khuỷu thêm quanh trục vai, cổ tay), tim=1 (tự tìm xk), ham=1 (cổ tay dừng ở hết tầm; có co thì luôn vậy)."""
+        """c: pelvis (vị trí khớp gốc), Gp, Gc, Gh (đầu), L/R: {wr hoặc (u,l), pole, f, p, tay, vai, an, chan, goi}. Mỗi tay có thể thêm co (bàn tay tính theo cẳng tay), xk (quay khuỷu thêm quanh trục vai, cổ tay), tim=1 (tự tìm xk), tai=1 (bàn tay tì phẳng, chịu tải), ham=1 (cổ tay dừng ở hết tầm; có co thì luôn vậy)."""
         G,P={},{}; G['root']=c['Gp']; P['root']=np.asarray(c['pelvis'],float)
         Gc=s.cot_song(G,P,c['Gp'],c['Gc'],c['Gh'])
         for sd,sg in (('L',1),('R',-1)):
