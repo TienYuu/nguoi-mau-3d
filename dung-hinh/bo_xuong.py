@@ -93,7 +93,7 @@ class BoXuong:
             tail[f'finger{i}-3.L'] = cho; tail[f'finger{i}-3.R'] = cho * lat
         for b, (h, g, a) in L.items(): head[b + '.L'], goc[b + '.L'], A[b + '.L'] = h, g, a; head[b + '.R'], goc[b + '.R'], A[b + '.R'] = h * lat, g * lat, S @ a @ S
         s.head = head; s.tail = tail; s.A = np.stack([A[b] for b in s.bones]); s.g = np.stack([head[b] for b in s.bones]); s.e = np.stack([goc[b] for b in s.bones])
-        s.mui = {'L': J['mui'], 'R': J['mui'] * lat}
+        s.mui = {'L': J['mui'], 'R': J['mui'] * lat}; m = e['foot'] + Fc.T @ (J['mui'] - e['foot']); s.mui_nghi = {'L': m, 'R': m * lat}   # đầu ngón cái ở tư thế gốc, và ở tư thế nghỉ
 
     # ---- trọng số ----
     def doan(s):

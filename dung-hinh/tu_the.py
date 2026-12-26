@@ -36,15 +36,23 @@ TAY={'mo':dict(f=[(-16,-12,-8),(-18,-12,-8),(-18,-12,-8),(-16,-12,-8)],s=3.5,c=(
  'nam_xa':dict(f=[(46,56,36),(48,58,36),(50,58,36),(50,58,36)],s=0,c=(30,30))}
 def tron(a,b,t):
     A,B=TAY[a],TAY[b]; L=lambda x,y:(1-t)*np.asarray(x,float)+t*np.asarray(y,float); return dict(f=L(A['f'],B['f']),s=L(A['s'],B['s']),c=L(A['c'],B['c']))
-# Tầm cử động tiêu biểu của từng đốt so với đốt dưới (độ): gập cộng ngửa, xoay một bên, nghiêng một bên. Theo White và Panjabi (1990).
-TAM_DOT={'L5':(17,1,3),'L4':(16,2,6),'L3':(15,2,8),'L2':(14,2,6),'L1':(12,2,6),'T12':(12,2,8),'T11':(12,2,9),'T10':(9,2,7),'T9':(6,4,6),'T8':(6,6,6),'T7':(6,7,6),'T6':(5,7,6),'T5':(4,8,6),'T4':(4,8,6),'T3':(4,8,5),'T2':(4,8,6),'T1':(4,9,5),
- 'C7':(9,2,4),'C6':(17,6,7),'C5':(20,7,8),'C4':(20,7,11),'C3':(15,7,11),'C2':(10,3,10),'C1':(20,40,5),'head':(25,5,5)}
-def chia_dot(ds):
-    """Phần góc cộng dồn tới từng đốt, theo ba trục (gập, xoay, nghiêng)."""
-    T=np.cumsum([TAM_DOT[d] for d in ds],0).astype(float); return dict(zip(ds,T/T[-1]))
+# Tầm của từng đốt sống so với đốt dưới (độ): gập, ngửa, xoay một bên, nghiêng một bên. Tổng mỗi cột là tầm của cả vùng.
+# Thắt lưng: gập cộng ngửa chừng 14 độ mỗi đốt, nghiêng 10, 10, 10, 6, 3 độ cả hai bên (Pearcy 1985, chụp X quang trên người sống); cách chia gập và ngửa ghi theo trí nhớ. Xoay: MRI trên người sống, PMC2223353.
+# Lưng: gập cộng ngửa từng đốt theo CT trên người sống của Morita 2013 (tổng 31,7 độ), chia 60/40; xoay và nghiêng theo tỉ lệ White và Panjabi, tổng chỉnh theo người sống. Cổ: tỉ lệ White và Panjabi, tổng 50, 60, 80, 45 độ.
+def _bang():
+    T={f'L{k}':v for k,v in zip((5,4,3,2,1),((9,5,1.6,1.5),(13,2,1.7,3),(12,1,1.7,5),(10,3,1.4,5),(8,5,1.3,5)))}
+    lung=dict(T12=(4.2,2,8),T11=(3.8,2,9),T10=(3.6,2,7),T9=(3.3,4,6),T8=(2.7,6,6),T7=(1.9,7,6),T6=(2.1,7,6),T5=(1.5,8,6),T4=(.9,8,6),T3=(1.2,8,5),T2=(2.6,8,6),T1=(3.9,9,5)); X,N=(sum(v[i] for v in lung.values()) for i in (1,2))
+    T.update({b:(g*.6,g*.4,x*36/X,n*15/N) for b,(g,x,n) in lung.items()})
+    co=dict(C7=(9,2,4),C6=(17,6,7),C5=(20,7,8),C4=(20,7,11),C3=(15,7,11),C2=(10,3,10),C1=(20,40,5),head=(25,5,5)); S=[sum(v[i] for v in co.values()) for i in range(3)]
+    T.update({b:(g*50/S[0],g*60/S[0],x*80/S[1],n*45/S[2]) for b,(g,x,n) in co.items()}); return T
+TAM_DOT=_bang()
+def chia_dot(ds,ngua):
+    """Phần góc cộng dồn tới từng đốt, theo ba trục (gập hoặc ngửa, xoay, nghiêng), và tầm của cả vùng."""
+    T=np.cumsum([[TAM_DOT[d][i] for i in (int(ngua),2,3)] for d in ds],0); return dict(zip(ds,T/T[-1])),T[-1]
 def di_theo(A,B,f):
     """Hướng nằm giữa A và B khi mỗi trục đã đi được phần f."""
     w=logm(A.T@B)*f; n=np.linalg.norm(w); return A if n<1e-9 else A@rot(w,np.degrees(n))
+NGUA={'L':-1,'R':1}   # dấu của góc xoắn cẳng tay khi ngửa
 class Rig:
     def __init__(s,n):
         s.n=n; s.h=n.head; s.par=n.par; s.b=n.bones; s.R={}
@@ -66,8 +74,9 @@ class Rig:
     def pos(s,G,P,b):
         q=s.par[b]; P[b]=P[q]+G[q]@(s.h[b]-s.h[q]); return P[b]
     @staticmethod
-    def ik(a,t,l1,l2,k):
-        d=t-a; D=np.linalg.norm(d); D2=min(D,(l1+l2)*.9995); e=U(d); t=a+e*D2
+    def ik(a,t,l1,l2,k,het=155):
+        """Khớp giữa của chuỗi hai xương. het: góc gập tối đa của khuỷu, gối."""
+        d=t-a; D=np.linalg.norm(d); D2=np.clip(D,np.sqrt(l1*l1+l2*l2+2*l1*l2*np.cos(np.radians(het))),(l1+l2)*.9995); e=U(d); t=a+e*D2
         x=(l1*l1-l2*l2+D2*D2)/(2*D2); y=np.sqrt(max(l1*l1-x*x,0)); k=U(k-e*(k@e)); return a+e*x+k*y,t
     @staticmethod
     def _xoe(r,d,deg):
@@ -95,32 +104,39 @@ class Rig:
         u,l=U(el-sh),U(wr-el); cr=np.cross(u,l); w=np.clip((np.linalg.norm(cr)-.08)/.25,0,1); sw=minrot(Gv@r['u'],u)@Gv
         nn=U(cr)*w+(U(np.cross(U(wr-sh),-np.asarray(q['pole'],float))) if 'wr' in q else sw@r['n'])*(1-w)
         return u,l,sw,frame(u,nn)@frame(r['u'],r['n']).T,frame(l,nn)@frame(r['l'],r['n']).T
-    def bot_xoan(s,r,q,Gv,sh,el,wr,het=95):
-        """Cẳng tay chỉ sấp ngửa được chừng 95 độ mỗi chiều. Quá mức đó thì xoay cả cánh tay ở vai, khuỷu đi theo; tay càng thẳng càng xoay được nhiều."""
+    @staticmethod
+    def qua_sap(tw,sd):
+        """Góc xoắn vượt tầm sấp ngửa (0: trong tầm). Tư thế nghỉ là ngón cái hướng ra trước, tức ở giữa."""
+        k=NGUA[sd]; x=k*tw-3; return k*(max(x-85,0)+min(x+77,0))
+    def bot_xoan(s,r,q,Gv,sh,el,wr,sd):
+        """Cẳng tay chỉ sấp được 77 độ, ngửa 85 độ. Quá mức đó thì xoay cả cánh tay ở vai, khuỷu đi theo; tay càng thẳng càng xoay được nhiều."""
         H=frame(q['f'],q['p'])@frame(r['f'],r['p']).T; k0=np.asarray(q['pole'],float); d=U(wr-sh); ref=q.get('tw0',0)
         def thu(a):
             q['pole']=rot(d,a)@k0; e=s.ik(sh,wr,r['L1'],r['L2'],q['pole'])[0]; GL=s.canh_tay(r,q,Gv,sh,e,wr)[4]; tw=twist(GL.T@H,r['l']); return ref+(tw-ref+180)%360-180,e
         t0,_=thu(0)
-        if abs(t0)<=het: return el
-        gap=np.degrees(np.arccos(np.clip(U(el-sh)@U(wr-el),-1,1))); m=np.clip((70-gap)/45,0,1); xa=35+70*m*m*(3-2*m); g=1 if abs(thu(5)[0])<abs(t0) else -1; a=0
-        for _ in range(4): a=np.clip(a+max(abs(thu(g*a)[0])-het,-a),0,xa)
+        if not s.qua_sap(t0,sd): return el
+        gap=np.degrees(np.arccos(np.clip(U(el-sh)@U(wr-el),-1,1))); m=np.clip((70-gap)/45,0,1); xa=35+70*m*m*(3-2*m); qua=lambda a: abs(s.qua_sap(thu(a)[0],sd)); g=1 if qua(5)<qua(0) else -1; a=0
+        for _ in range(4): a=np.clip(a+qua(g*a),0,xa)
         return thu(g*a)[1]
     def cot_song(s,G,P,Gp,Gc,Gh):
         """Chia góc từ xương chậu tới ngực, từ ngực tới đầu cho từng đốt sống theo tầm thật của đốt đó."""
         from bo_xuong import LUNG,CO
-        for A,B,ds in ((Gp,Gc,LUNG),(Gc,Gh,CO+['head'])):
-            for b,f in chia_dot(ds).items(): G[b]=di_theo(A,B,f); s.pos(G,P,b)
-        G['nguc']=Gc; s.pos(G,P,'nguc')
+        for ds in (LUNG,CO+['head']):
+            A,B=(Gp,Gc) if ds is LUNG else (Gc,Gh); w=np.degrees(logm(A.T@B)); f,tam=chia_dot(ds,w[0]<0); v=np.clip(w,-tam,tam)
+            if np.abs(v-w).max()>.01: B=A@rot(v,np.linalg.norm(v))   # quá tầm cột sống thì dừng ở hết tầm
+            for b in ds: G[b]=di_theo(A,B,f[b]); s.pos(G,P,b)
+            if ds is LUNG: Gh=B@Gc.T@Gh; Gc=B
+        G['nguc']=Gc; s.pos(G,P,'nguc'); return Gc
     def solve(s,c):
         """c: pelvis (vị trí khớp gốc), Gp, Gc, Gh (đầu), L/R: {wr hoặc (u,l), pole, f, p, tay, vai, an, chan, goi}"""
         G,P={},{}; G['root']=c['Gp']; P['root']=np.asarray(c['pelvis'],float)
-        s.cot_song(G,P,c['Gp'],c['Gc'],c['Gh'])
+        Gc=s.cot_song(G,P,c['Gp'],c['Gc'],c['Gh'])
         for sd,sg in (('L',1),('R',-1)):
-            r=s.R[sd]; q=c[sd]; Gc=c['Gc']
+            r=s.R[sd]; q=c[sd]
             el,wr,sh=s.tay(G,P,sd,q,Gc,(0,0,0)); 
             for _ in range(2): el,wr,sh=s.tay(G,P,sd,q,Gc,s.nhip_vai(Gc.T@U(el-sh)*[sg,1,1]))
             Gv=G['shoulder01.'+sd]
-            if 'wr' in q and 'co' not in q: el=s.bot_xoan(r,q,Gv,sh,el,wr)
+            if 'wr' in q and 'co' not in q: el=s.bot_xoan(r,q,Gv,sh,el,wr,sd)
             u,l,sw,GU,GL=s.canh_tay(r,q,Gv,sh,el,wr)
             G['upperarm02.'+sd]=GU; G['upperarm01.'+sd]=slerp(sw,GU,.5); P['upperarm02.'+sd]=sh+u*np.linalg.norm(s.h['upperarm02.'+sd]-r['sh'])
             q['GL']=GL
@@ -128,8 +144,9 @@ class Rig:
             else:
                 H=frame(q['f'],q['p'])@frame(r['f'],r['p']).T; tw=twist(GL.T@H,r['l'])
                 ref=q.get('tw0',0); tw=ref+(tw-ref+180)%360-180; q['tw']=tw
-                if 'wr' not in q and abs(tw)>95:   # tay gần thẳng: phần sấp ngửa quá tầm cẳng tay do vai xoay, cả cánh tay lăn quanh trục
-                    gap=np.degrees(np.arccos(np.clip(u@l,-1,1))); m=np.clip((70-gap)/45,0,1); a=np.sign(tw)*min(abs(tw)-95,105*m*m*(3-2*m)); tw-=a; GU,GL=rot(u,a)@GU,rot(l,a)@GL; G['upperarm02.'+sd]=GU; G['upperarm01.'+sd]=slerp(sw,GU,.5); q['GL']=GL
+                du=s.qua_sap(tw,sd)
+                if 'wr' not in q and du:   # tay gần thẳng: phần sấp ngửa quá tầm cẳng tay do vai xoay, cả cánh tay lăn quanh trục
+                    gap=np.degrees(np.arccos(np.clip(u@l,-1,1))); m=np.clip((70-gap)/45,0,1); a=np.sign(du)*min(abs(du),105*m*m*(3-2*m)); tw-=a; GU,GL=rot(u,a)@GU,rot(l,a)@GL; G['upperarm02.'+sd]=GU; G['upperarm01.'+sd]=slerp(sw,GU,.5); q['GL']=GL
             # sấp ngửa: chỏm quay xoay tại chỗ ở khuỷu, đầu dưới xương quay mang bàn tay lượn quanh xương trụ
             quay=el+GL@(s.h['lowerarm02.'+sd]-r['el']); GQ=rot(wr-quay,tw)@GL; tru=s.n.tru[sd]; GT=minrot(GL@(tru-r['el']),wr+GQ@(tru-r['wr'])-el)@GL
             G['lowerarm01.'+sd]=GT; G['lowerarm02.'+sd]=GQ; G['wrist.'+sd]=H; P['lowerarm01.'+sd]=el; P['lowerarm02.'+sd]=quay; P['wrist.'+sd]=wr
@@ -154,7 +171,7 @@ class Rig:
         G['lowerleg01.'+sd]=GL@rot(r['tl'],.2*tw); G['lowerleg02.'+sd]=GL@rot(r['tl'],.6*tw); G['foot.'+sd]=F
         P['lowerleg01.'+sd]=kn; P['lowerleg02.'+sd]=kn+l*np.linalg.norm(s.h['lowerleg02.'+sd]-r['kn']); P['foot.'+sd]=an
         # nhón gót: ngón chân vẫn áp sàn, khớp ngón gập lên tới 65 độ
-        m=F@U((s.n.mui[sd]-s.h['toes.'+sd])*[1,0,1]); g=np.degrees(np.arcsin(np.clip(-m[1],-1,1))); s.pos({**G,'foot.'+sd:F},P,'toes.'+sd); g=np.clip(g,0,65)*np.clip((.09-P['toes.'+sd][1])/.04,0,1)
+        m=F@U((s.n.mui_nghi[sd]-s.h['toes.'+sd])*[1,0,1]); g=np.degrees(np.arcsin(np.clip(-m[1],-1,1))); s.pos({**G,'foot.'+sd:F},P,'toes.'+sd); g=np.clip(g,0,65)*np.clip((.09-P['toes.'+sd][1])/.04,0,1)
         G['toes.'+sd]=F@rot([1,0,0],-g)
     def fk(s,Q,R):
         """Từ góc xoay từng xương và vị trí khớp gốc ra hướng và vị trí toàn cục."""
