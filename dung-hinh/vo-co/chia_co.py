@@ -124,7 +124,9 @@ for (key,l),k in khoa.items():
 _,mt_=np.unique(np.round(P,7),axis=0,return_inverse=True); mt_=mt_.ravel(); Pm=np.zeros((mt_.max()+1,3)); Pm[mt_]=P; cm=np.zeros(len(Pm),bool); cm[mt_[cat]]=1; Lm=ke(mt_[F2],len(Pm)); dm=cr.query(Pm)[0]; wm=(bs(.007,.003,dm)*~cm)[:,None]
 for _ in range(6): Pm=Pm+.6*wm*(Lm@Pm-Pm)
 P=Pm[mt_]
-d,j=cr.query(P,workers=4); d[cat]=0; sau=h_[j]
+# đo tới chính đường ranh (rải điểm dày dọc từng đoạn), không chỉ tới các điểm cắt, để rãnh sâu đều không bị gợn như đường khâu
+v_=np.r_[F2[:,[0,1]],F2[:,[1,2]],F2[:,[2,0]]]; _,i_1,k_=np.unique(np.sort(v_,1),axis=0,return_index=True,return_counts=True); v_=v_[i_1[k_==1]]; v_=v_[cat[v_].all(1)]; hs=h_[cr.query(P)[1]]
+u_=np.linspace(0,1,7)[:,None]; mau=np.concatenate([P[v_[:,0]]*(1-u)+P[v_[:,1]]*u for u in u_]); hm=np.concatenate([hs[v_[:,0]]*(1-u)+hs[v_[:,1]]*u for u in u_]); d,j=cKDTree(mau).query(P,k=6,workers=4); sau=hm[j].mean(1); d=d[:,0]; d[cat]=0
 print('cắt',time.time()-T0,len(P),len(F2))
 # thuộc tính theo từng cơ
 t=np.zeros(len(P));gan=np.zeros(len(P));xa=np.zeros(len(P));S=np.zeros(len(P)); lf=LB[F2[:,0]]; assert (LB[F2]==lf[:,None]).all()

@@ -98,11 +98,13 @@ figure.addShell(await unpack(await (await fetch('vo-co.bin')).arrayBuffer()));
 viewer.show('shell'); // hoặc 'blocks'
 ```
 
+**Bản nhẹ cho điện thoại:** app chỉ cần lớp da và vỏ cơ liền khối thì dùng `model/khung.glb` (0,2 MB, chỉ có xương và số liệu cơ) thay cho `nguoi-mau.glb`, và `model/vo-co-nhe.bin` (khoảng 4 MB, 140 nghìn tam giác, không tách khối được) thay cho `vo-co.bin`. Với `khung.glb` thì các kiểu xem `'muscles'`, `'deep'`, `'core'`, `'both'`, `'bones'` không có gì để hiện. Tập Đúng dùng cách này.
+
 Hai phiên bản dùng chung bộ xương, tệp chuyển động, mã nhóm cơ và lệnh `paint`. Xem cạnh nhau với bài chống đẩy ở [thu-co.html](https://tienyuu.github.io/nguoi-mau-3d/thu-co.html).
 
 ## Giới hạn
 
-- Vỏ cơ có khoảng 474 nghìn tam giác (tính cả lõi tối chỉ vẽ khi tách khối). Chưa đo tốc độ trên điện thoại. Bàn tay, bàn chân chỉ là khối trơn.
+- Vỏ cơ có khoảng 475 nghìn tam giác (tính cả lõi tối chỉ vẽ khi tách khối), bản nhẹ có 140 nghìn. Chưa đo tốc độ trên điện thoại. Bàn tay, bàn chân chỉ là khối trơn.
 
 - Bản 3.8 dời khớp vai ra ngoài 18 mm mỗi bên, ra trước 22 mm, xuống 11 mm. Tệp chuyển động soạn cho bản cũ vẫn chạy, nhưng bài có tay chống sàn, nắm xà hay chạm vào người nên dựng lại để bàn tay đúng chỗ.
 - Quần áo được tính bằng vật lý ngay lúc chạy, thêm khoảng 7 đến 9 mili giây mỗi khung hình trên máy đã thử, chưa đo trên điện thoại. Hai lớp vải ép sát nhau (nách, giữa hai đùi) có lúc lồng nhẹ vào nhau.
@@ -120,6 +122,7 @@ Chỉ cần khi muốn đổi hình. Cần Python với `numpy scipy pillow trim
 python -I dung-hinh/xuat.py     # khoảng 1,5 phút, ghi model/nguoi-mau.glb và dung-hinh/khung.json
 python dung-hinh/xuat_da.py     # khoảng 3 phút, ghi model/lop-da.bin, chỉ cần khi hình cơ thay đổi
 python dung-hinh/xuat_vo.py     # khoảng 2 phút, ghi model/vo-co.bin, chạy sau xuat_da.py
+node dung-hinh/lam_nhe.mjs     # vài giây, ghi model/vo-co-nhe.bin và model/khung.glb, chạy sau xuat.py và xuat_vo.py (cần npm install trước)
 npm install && npm run build    # ghi dist/
 npm test
 ```
@@ -135,6 +138,7 @@ npm test
 | `dung-hinh/ban_tay.py` | nắn bàn tay MakeHuman theo đúng khớp ngón của bộ xương thật |
 | `dung-hinh/xuat_da.py`, `dung-hinh/lop-da/` | dựng lớp da, bàn tay chi tiết và đầu người |
 | `dung-hinh/xuat_vo.py`, `dung-hinh/vo-co/` | dựng vỏ cơ từ mặt ngoài của lớp da |
+| `dung-hinh/lam_nhe.mjs` | bản nhẹ của vỏ cơ và tệp chỉ có khung xương, cho điện thoại |
 | `src/shell.js` | vỏ cơ trong app: thớ, rãnh, gân, tách khối |
 | `thu-co.html`, `xem-thu/thu-co.js` | trang so sánh hai phiên bản lớp cơ |
 | `src/skin.js` | lớp da trong app: đi theo xương, phồng theo cơ nằm dưới |

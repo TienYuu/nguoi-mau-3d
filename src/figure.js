@@ -88,7 +88,7 @@ export class Figure {
     this.show('skin');
   }
 
-  /** Thêm vỏ cơ (model/vo-co.bin), phiên bản lớp cơ thứ hai: show('shell') các cơ nằm khít nhau, show('blocks') tách khối. Lớp cơ thường vẫn giữ nguyên. */
+  /** Thêm vỏ cơ (model/vo-co.bin, hoặc bản nhẹ vo-co-nhe.bin chỉ có dáng liền khối), phiên bản lớp cơ thứ hai: show('shell') các cơ nằm khít nhau, show('blocks') tách khối. Lớp cơ thường vẫn giữ nguyên. */
   addShell(buffer) {
     this.shell = new Shell(this, buffer);
     return this.shell;

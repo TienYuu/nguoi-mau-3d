@@ -6,14 +6,26 @@ from doc_da import doc_da
 z=np.load('vo.npz'); P,N,F,LB,d,sau,gan,S=(z[k] for k in('P','N','F','LB','d','sau','gan','S')); ten=z['ten']; V0,F0,N0,nd,nh0,_,(A0,Pg,Ng,ndg,nbg,ns)=doc_da()
 xg=z['kieu']; vach=z['vach']; co_=(xg==0)*1.
 # rãnh giữa các cơ và bụng cơ phồng nhẹ
-r=(.0014*np.exp(-(d/.0028)**2)+.0022*np.exp(-(d/.0075)**2))*sau*(xg<4)*(xg!=3); r+=.0026*np.exp(-(vach/.0055)**2); P=P-N*r[:,None]+N*(.0016*(1-np.exp(-(d/.012)**2))*co_*(1-.6*gan))[:,None]
+r=(.0014*np.exp(-(d/.0028)**2)+.0022*np.exp(-(d/.0075)**2))*sau*(xg<4)*(xg!=3); _,mt=np.unique(np.round(P,7),axis=0,return_inverse=True); mt=mt.ravel(); nm=mt.max()+1; e=np.sort(mt[np.r_[F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]],1); e=np.unique(e,axis=0); e=e[e[:,0]!=e[:,1]]
+from scipy import sparse as sp
+Lm=sp.coo_matrix((np.ones(2*len(e)),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),shape=(nm,nm)).tocsr(); Lm=sp.diags(1/np.maximum(np.asarray(Lm.sum(1)).ravel(),1))@Lm; gop=lambda x:(np.bincount(mt,x,nm)/np.bincount(mt,minlength=nm)) if x.ndim==1 else np.c_[tuple(gop(x[:,k]) for k in range(x.shape[1]))]
+q=gop(r)
+for _ in range(2): q=.5*q+.5*(Lm@q)
+r=q[mt]*(1-.55*np.clip((P[:,1]-1.48)/.04,0,1))   # mặt có da mỏng, rãnh nông hơn
+# cổ là chỗ mặt đầu chờm lên mặt thân: gần mép chờm thì không khoét, không phồng, để hai mặt vẫn che kín nhau
+e=np.sort(mt[np.r_[F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]],1); e,n_=np.unique(e,axis=0,return_counts=True); q=np.unique(e[n_==1]); q=gop(P)[q]; q=q[(q[:,1]>1.36)&(q[:,1]<1.56)&(np.abs(q[:,0])<.09)&(q[:,2]<.12)]; vien=q; mep=np.clip((cKDTree(q).query(P)[0]-.004)/.018,0,1) if len(q) else np.ones(len(P)); mep=mep*mep*(3-2*mep); print('mép cổ',len(q)); r=r*mep
+r+=.0026*np.exp(-(vach/.0055)**2); P=P-N*r[:,None]+N*(.0016*(1-np.exp(-(d/.012)**2))*co_*(1-.6*gan)*mep)[:,None]
 NN=N.copy(); f=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]); s=(f*NN[F].sum(1)).sum(1)<0; F=F.copy(); F[s]=F[s][:,::-1]
 def phap(P,F):
     n=np.zeros_like(P); f=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]); f*=np.sign((f*NN[F].sum(1)).sum(1))[:,None]; [np.add.at(n,F[:,a],f) for a in range(3)]
     _,i=np.unique(np.round(z['P'],7),axis=0,return_inverse=True); i=i.ravel(); m=np.zeros((i.max()+1,3)); np.add.at(m,i,n); return (m/(np.linalg.norm(m,axis=1)[:,None]+1e-12))[i]
-N=phap(P,F)
+N=phap(P,F); q=gop(N); w=(np.exp(-(gop(d)/.007)**2)*(gop(xg*1.)<1))[:,None]   # hướng mặt cạnh rãnh lấy trung bình với xung quanh cho khỏi lổn nhổn
+for _ in range(4): q=q+.6*w*(Lm@q-q)
+q/=np.linalg.norm(q,axis=1)[:,None]+1e-12; N=q[mt]; N=N*mep[:,None]+NN*(1-mep[:,None]); N/=np.linalg.norm(N,axis=1)[:,None]+1e-12
 c=.8*(Pg[:,2]-.05)-.6*(Pg[:,1]-.045); f=A0['index'].reshape(-1,3).astype(int); f=f[(f<nbg).all(1)]; f=f[((np.abs(c)<.03)&(Pg[:,1]<.12)&(np.abs(Pg[:,0])<.3))[f].all(1)]; u,i=np.unique(f,return_inverse=True); k=len(P); n=len(u)   # lót dưới chỗ nối cổ chân
 P=np.r_[P,Pg[u]-Ng[u]*.0004]; N=np.r_[N,Ng[u]]; F=np.r_[F,i.reshape(-1,3)+k]; d=np.r_[d,np.full(n,.05)]; sau=np.r_[sau,np.zeros(n)]; gan=np.r_[gan,np.ones(n)]; S=np.r_[S,np.zeros(n)]; xg=np.r_[xg,np.full(n,3)]; LB=np.r_[LB,np.full(n,list(ten).index('ban'))]
+f=A0['index'].reshape(-1,3).astype(int); f=f[(f<ns).all(1)]; f=f[(cKDTree(vien).query(Pg)[0]<.016)[f].all(1)]; u,i=np.unique(f,return_inverse=True); k=len(P); n=len(u)   # lót tối dưới chỗ đầu nối vào cổ, nhìn như rãnh
+P=np.r_[P,Pg[u]-Ng[u]*.0045]; N=np.r_[N,Ng[u]]; F=np.r_[F,i.reshape(-1,3)+k]; d=np.r_[d,np.full(n,.05)]; sau=np.r_[sau,np.zeros(n)]; gan=np.r_[gan,np.zeros(n)]; S=np.r_[S,np.zeros(n)]; xg=np.r_[xg,np.full(n,9)]; LB=np.r_[LB,np.full(n,-1)]
 # lớp tách khối: mỗi cơ co mép vào trong, bo tròn xuống, chừa kẽ với cơ bên cạnh
 from scipy import sparse as sp
 n=len(P); e=np.r_[F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]; L=sp.coo_matrix((np.ones(2*len(e)),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),shape=(n,n)).tocsr(); L.data[:]=1; L=sp.diags(1/np.maximum(np.asarray(L.sum(1)).ravel(),1))@L

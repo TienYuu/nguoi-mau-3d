@@ -66,7 +66,8 @@ export class Shell {
     const geometry = new BufferGeometry();
     for (const [name, attribute] of Object.entries(attributes)) geometry.setAttribute(name, attribute);
     geometry.setIndex(index);
-    this.coreStart = core.array[0];
+    this.coreStart = core?.array[0] ?? Infinity;
+    this.canSplit = Boolean(core); // bản nhẹ (vo-co-nhe.bin) chỉ có dáng liền khối
     this.apart = { value: 0 };
     const { figure: texture, figureSize } = figure.uniforms;
     this.material = new MeshStandardMaterial({ roughness: 0.52 });
@@ -97,6 +98,7 @@ vSpot = position * figureSize.x;`],
 
   /** Figure.show gọi vào đây. isApart: tách khối. */
   show(isShown, isApart = false) {
+    if (isApart && !this.canSplit) throw new Error('Bản nhẹ của vỏ cơ không có dáng tách khối, hãy dùng vo-co.bin');
     this.mesh.visible = isShown;
     this.apart.value = isApart ? 1 : 0;
     this.mesh.geometry.setDrawRange(0, isApart ? Infinity : this.coreStart); // lõi tối chỉ thấy qua kẽ

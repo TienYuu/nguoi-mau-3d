@@ -6,14 +6,14 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 /** Chỉnh đèn theo lớp đang xem. Lớp da và vỏ cơ: ánh sáng phòng chụp tượng, một bên tối dần để khối nổi lên. Lớp cơ: sáng đều để thấy rõ thớ. */
 export function lightStage({ scene, sun, rim, fill }, view) {
-  const isSkin = ['skin', 'shell', 'blocks'].includes(view);
-  scene.environmentIntensity = isSkin ? 0.26 : 0.5;
+  const isSkin = ['skin', 'shell', 'blocks'].includes(view), isShell = isSkin && view !== 'skin'; // vỏ cơ có nhiều rãnh nên thêm chút sáng cho bên khuất
+  scene.environmentIntensity = isShell ? 0.36 : isSkin ? 0.26 : 0.5;
   sun.position.set(...(isSkin ? [1.5, 3.4, 2.1] : [1.7, 3.6, 2.7]));
   rim.position.set(...(isSkin ? [-3, 1.9, -1.6] : [-2.5, 2.4, -2.6]));
   rim.color.set(isSkin ? '#ffffff' : '#eef3ff');
   sun.intensity = isSkin ? 2.1 : 1.75;
   rim.intensity = isSkin ? 3.2 : 1.6;
-  fill.intensity = isSkin ? 0.28 : 0.6;
+  fill.intensity = isShell ? 0.5 : isSkin ? 0.28 : 0.6;
   Object.assign(sun.shadow, { bias: isSkin ? -0.0008 : -0.0004, normalBias: 0.035 });
 }
 
