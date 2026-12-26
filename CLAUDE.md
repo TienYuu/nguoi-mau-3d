@@ -2,7 +2,8 @@
 
 - Đọc `README.md` trước. Sửa `src/` xong phải chạy `npm run build` (vì `dist/` được commit) và `npm test`.
 - Vùng chậu là mảng nhẵn trung tính: giữ nguyên như vậy. Đầu người có ngũ quan nằm trong `model/lop-da.bin` (người dùng đã duyệt); `nguoi-mau.glb` một mình thì đầu trơn. Lớp da chỉ một màu xám tượng, không tô nhóm cơ.
-- Đổi hình cơ thì chạy lại cả `dung-hinh/xuat.py` lẫn `dung-hinh/xuat_da.py`.
+- Đổi hình cơ thì chạy lại `dung-hinh/xuat.py`, `dung-hinh/xuat_da.py` rồi `dung-hinh/xuat_ao.py` (quần áo gắn theo từng đỉnh của lớp da).
+- Quần áo: vải chạy vật lý trong `src/cloth.js` (không dùng three.js để thử được trong Node), hiển thị ở `src/outfit.js`. Chỉ hiện ở lớp da, không hiện ở lớp cơ.
 - Không đổi mã nhóm cơ đã có, vì các app dùng lại (Tập Đúng: kho `tap-dung`) trỏ tới. App chép tệp sang nên đổi ở đây chưa tự có trong app.
 - Người mẫu theo CC BY-SA 4.0, phải giữ dòng ghi nguồn.
 - Kỹ thuật động tác: số liệu gốc ở `chuan/ky-thuat.json`, sửa xong tăng `version`, chạy `npm run ky-thuat` để viết lại `KY-THUAT.md` (đừng sửa tay) rồi build. Không đổi mã động tác đã có vì trùng mã bài của Tập Đúng.

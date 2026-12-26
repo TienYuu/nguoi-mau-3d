@@ -19,10 +19,14 @@ function readMesh(buffer) {
 const VERTEX = `attribute vec4 _chu;
 attribute vec4 _phan;
 attribute vec3 _day;
+attribute float _che; // 1: nằm dưới quần áo
+uniform float dressed;
 ${pose(false)}`;
+const UNDER = '0.012'; // da dưới quần áo co vào bao nhiêu (m)
 const PUSH = `float share = dot(_phan, vec4(1.0)), swell = 0.0;
   for (int i = 0; i < 4; i++) swell += _phan[i] * texelFetch(figure, ivec2(int(_chu[i] + 0.5), 2), 0).x;
-  rest += _day * figureSize.y * swell / max(share, 0.01);`;
+  rest += _day * figureSize.y * swell / max(share, 0.01);
+  rest -= normal * _che * dressed * ${UNDER};`;
 
 /** Lớp da xám tượng bọc ngoài khối cơ, phồng lên theo cơ nằm dưới, và đầu người. Đầu dùng chung cho mọi cách xem. Lớp da không tô màu nhóm cơ. */
 export class Skin {
@@ -32,6 +36,8 @@ export class Skin {
     for (const [name, attribute] of Object.entries(attributes)) geometry.setAttribute(name, attribute);
     geometry.setIndex(index);
     this.figure = figure;
+    this.dressed = { value: 0 };
+    geometry.setAttribute('_che', new BufferAttribute(new Uint8Array(attributes.position.count), 1, true));
     this.headStart = dau.array[0];
     const { figure: texture, figureSize } = figure.uniforms;
     this.material = new MeshStandardMaterial({ color: STONE, roughness: 0.52 });
@@ -39,7 +45,7 @@ export class Skin {
     for (const one of [this.material, shade]) {
       const visible = one === this.material;
       one.onBeforeCompile = shader => {
-        Object.assign(shader.uniforms, { figure: texture, figureSize });
+        Object.assign(shader.uniforms, { figure: texture, figureSize, dressed: this.dressed });
         shader.vertexShader = swap(shader.vertexShader, [
           ['#include <common>', `${VERTEX.replace('facing = normal;', `facing = normal;\n  ${PUSH}`)}\nvarying float vOpen;`],
           ['#include <skinbase_vertex>', 'poseFigure(); vOpen = _co.z / 255.0;'],

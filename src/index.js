@@ -3,13 +3,15 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Figure } from './figure.js';
 
 export { Figure };
+export { Outfit } from './outfit.js';
+export { Cloth } from './cloth.js';
 export { lightStage, Viewer } from './viewer.js';
 export { createClip, readMotion } from './motion.js';
 export { PhysicsOverlay } from './overlay.js';
 export * from './standard/index.js';
 
 /** Tệp lớp da được nén gzip cho nhẹ, trình duyệt tự giải nén. */
-async function unpack(buffer) {
+export async function unpack(buffer) {
   const [first, second] = new Uint8Array(buffer, 0, 2);
   if (first !== 0x1f || second !== 0x8b) return buffer;
   return new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();

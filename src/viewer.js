@@ -80,9 +80,9 @@ export class Viewer {
     this.camera.updateProjectionMatrix();
   }
 
-  render() {
+  render(delta) {
     this.figure.object.updateMatrixWorld(true);
-    this.figure.update();
+    this.figure.update(delta);
     this.fill.position.copy(this.camera.position);
     this.renderer.render(this.scene, this.camera);
   }
@@ -95,7 +95,7 @@ export class Viewer {
     this.mixer.update(delta * this.speed);
     this.controls.update();
     this.onFrame();
-    this.render();
+    this.render(delta);
   }
 
   dispose() {

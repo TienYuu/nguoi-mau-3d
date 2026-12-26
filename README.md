@@ -4,7 +4,7 @@ Người mẫu giải phẫu chạy trên web bằng three.js. 247 cơ và tấm
 
 ![Người mẫu](xem-thu/anh.png)
 
-Có thêm lớp da xám như tượng bọc ngoài khối cơ và đầu người, bật tắt được.
+Có thêm lớp da xám như tượng bọc ngoài khối cơ và đầu người, bật tắt được. Ngoài lớp da có thể mặc một bộ quần áo luyện công bằng vải mềm, tự rũ và bay theo động tác.
 
 **Xem thử:** https://tienyuu.github.io/nguoi-mau-3d/
 
@@ -52,8 +52,10 @@ figure.update();
 | Lệnh | Việc |
 |---|---|
 | `object` | cây xương và lưới, đưa vào `scene`. Xương lấy bằng `getObjectByName('upperarm01L')`: tên trong tệp bỏ dấu chấm |
-| `update()` | tính lại độ co của mọi cơ. Gọi sau mỗi lần đổi tư thế |
+| `update(giây)` | tính lại độ co của mọi cơ và cho vải chạy thêm chừng ấy giây. Gọi sau mỗi lần đổi tư thế |
 | `addSkin(dữ liệu)` | gắn lớp da và đầu người, khi không truyền tệp da cho `loadFigure` hay `parseFigure` |
+| `addOutfit(dữ liệu, { color })` | mặc quần áo ngoài lớp da, trả về `Outfit` (đổi màu bằng `setColor`). Dữ liệu là `await unpack(...)` của `model/ao-luyen-cong.bin`. Chỉ hiện ở `show('skin')` |
+| `wear(có)` | mặc hay cởi |
 | `show(kiểu)` | `'skin'` lớp da (không tô màu nhóm cơ), `'muscles'` (mặc định) chỉ cơ, `'deep'` bóc lớp cơ ngoài, `'core'` chỉ còn cơ sâu, `'both'` xương với cơ mờ, `'bones'` chỉ bộ xương |
 | `viewFor(mã)` | kiểu xem để thấy được nhóm hay cơ đó: cơ trám bị cơ thang che kín nên trả về `'deep'` |
 | `paint(mã, { color, strength, tension })` | tô một nhóm hoặc một cơ. `tension` 0 đến 1 là độ gồng thêm, dùng cho bài giữ yên như plank |
@@ -78,6 +80,7 @@ Chỉnh độ mạnh khi co: `BULGE`, `THINNEST`, `THICKEST` ở đầu `src/fig
 
 ## Giới hạn
 
+- Quần áo được tính bằng vật lý ngay lúc chạy, thêm khoảng 7 đến 9 mili giây mỗi khung hình trên máy đã thử, chưa đo trên điện thoại. Hai lớp vải ép sát nhau (nách, giữa hai đùi) có lúc lồng nhẹ vào nhau.
 - Độ phồng tính từ chiều dài của cơ và được tô đậm khoảng 2,6 lần cho dễ thấy. Đây là hình minh hoạ, không phải số đo y học.
 - Lớp da nở đầy hơn khối cơ bên trong cho giống người tập thể hình, nên chuyển từ da sang cơ thì người gọn lại.
 - Bàn tay, bàn chân và đầu là một khối liền với thân, các cơ nhỏ ở đó không tách riêng.

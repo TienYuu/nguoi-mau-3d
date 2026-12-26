@@ -1,5 +1,6 @@
 import { Color, DoubleSide, FrontSide, DataTexture, FloatType, MeshDepthMaterial, NearestFilter, Quaternion, RGBADepthPacking, RGBAFormat, Vector3 } from 'three';
 import { dress, dressBones } from './shader.js';
+import { Outfit } from './outfit.js';
 import { Skin } from './skin.js';
 import { measureJoints } from './standard/joints.js';
 import { STANDARD } from './standard/data.js';
@@ -86,6 +87,20 @@ export class Figure {
     this.show('skin');
   }
 
+  /** Mặc quần áo (model/ao-luyen-cong.bin). Chỉ thấy khi xem lớp da. options: { color } màu vải. */
+  addOutfit(buffer, options) {
+    if (!this.skin) throw new Error('Quần áo mặc ngoài lớp da, hãy gọi addSkin trước');
+    this.outfit = new Outfit(this, buffer, options);
+    this.wear(true);
+    return this.outfit;
+  }
+
+  /** Mặc hay cởi. */
+  wear(isWorn) {
+    this.isWorn = isWorn;
+    if (this.outfit) this.outfit.visible = isWorn && this.isSkin;
+  }
+
   /** Chọn phần nhìn thấy: 'skin' lớp da (chỉ khi đã addSkin), 'muscles' cơ (xương lộ ra ở chỗ không có cơ che, trừ bàn tay và bàn chân), 'bones' chỉ xương và đầu, 'both' xương với cơ mờ, 'deep' bóc lớp cơ ngoài để thấy lớp giữa và lớp sâu, 'core' bóc cả hai, chỉ còn lớp sâu sát xương. */
   show(view) {
     const isSkin = view === 'skin';
@@ -93,6 +108,8 @@ export class Figure {
     const ghost = view === 'both', peeled = { deep: 1, core: 2 }[view] ?? 0;
     this.skeleton?.geometry.setDrawRange(0, view === 'muscles' ? this.skeleton.userData.than * 3 : Infinity);
     this.skin?.show(isSkin);
+    this.isSkin = isSkin;
+    this.wear(this.isWorn);
     this.body.visible = !isSkin;
     if (this.skeleton) this.skeleton.visible = !isSkin;
     this.flesh.visible = view !== 'bones' && !isSkin;
@@ -203,8 +220,8 @@ export class Figure {
     }));
   }
 
-  /** Gọi sau mỗi lần đổi tư thế, khi ma trận của xương đã cập nhật. */
-  update() {
+  /** Gọi sau mỗi lần đổi tư thế, khi ma trận của xương đã cập nhật. delta: số giây từ lần gọi trước, để vải rơi đúng nhịp. */
+  update(delta = 1 / 60) {
     const { data } = this;
     this.bones.forEach((item, i) => {
       const { bone, parent, turn, shift, head } = item;
@@ -236,5 +253,6 @@ export class Figure {
       data[(WIDTH * SWELL + i) * 4] = muscle.swell;
     });
     this.texture.needsUpdate = true;
+    this.outfit?.update(delta);
   }
 }
