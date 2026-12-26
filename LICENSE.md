@@ -7,6 +7,6 @@
 
 App nào dùng người mẫu cũng phải ghi nguồn. Chép nguyên đoạn này vào trang giới thiệu:
 
-> Người mẫu 3D: khối cơ từ Écorché (github.com/Charleeh/ecorche), CC BY-SA 4.0, đã chỉnh sửa. Based on BodyParts3D, © The Database Center for Life Science, CC BY 4.0, and Z-Anatomy by Gauthier Kervyn, CC BY-SA 4.0. Thân người và bộ xương: MakeHuman, CC0.
+> Người mẫu 3D: khối cơ và bộ xương từ Écorché (github.com/Charleeh/ecorche), CC BY-SA 4.0, đã chỉnh sửa. Based on BodyParts3D, © The Database Center for Life Science, CC BY 4.0, and Z-Anatomy by Gauthier Kervyn, CC BY-SA 4.0. Da, đầu, bàn tay và bàn chân: MakeHuman, CC0.
 
 `dist/` có kèm three.js (MIT, © three.js authors). Mẫu chuyển động trong `xem-thu/` do dự án Tập Đúng dựng tay.

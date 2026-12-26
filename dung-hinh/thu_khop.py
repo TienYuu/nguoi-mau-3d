@@ -1,14 +1,13 @@
 """Đưa từng khớp tới hết tầm, để kiểm tra bộ xương. Ghi tệp chuyển động cho từng khớp và goc.json: góc đo được ở từng khung hình cùng tầm chuẩn.
 
-Chạy: python -I dung-hinh/thu_khop.py <bo_xuong.pkl> <thư mục ra>. Báo lỗi nếu có khớp lệch tầm chuẩn quá 5 độ.
+Chạy: python -I dung-hinh/thu_khop.py <thư mục ra>. Báo lỗi nếu có khớp lệch tầm chuẩn quá 5 độ.
 """
 import json, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 
-from bo_xuong import CO, LUNG
 from do_goc import do
-from tu_the import Rig, U, rot
+from tu_the import CO, LUNG, Khung, Rig, U, rot
 
 GIAY, FPS = 4.0, 15
 X, Y, Z = np.eye(3)
@@ -103,7 +102,7 @@ def ghi(f, rig, Q, R, fps=FPS):
 
 if __name__ == '__main__':
     import pickle
-    rig = Rig(pickle.load(open(sys.argv[1], 'rb'))); ra = sys.argv[2]; os.makedirs(ra, exist_ok=True); so, sai = [], 0
+    rig = Rig(Khung()); ra = sys.argv[1]; os.makedirs(ra, exist_ok=True); so, sai = [], 0
     for k, (vung, nhan, f, do_gi) in cac_bai(rig).items():
         Q, R, V = [], [], []
         for t in np.arange(int(GIAY * FPS) + 1) / (GIAY * FPS): G, P = rig.solve(f(t)); Q.append(rig.local(G)); R.append(P['root']); V.append(do(rig, G, P))

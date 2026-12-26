@@ -6,14 +6,14 @@ const buffer = readFileSync(new URL('../model/nguoi-mau.glb', import.meta.url));
 const size = buffer.readUInt32LE(12);
 const gltf = JSON.parse(buffer.subarray(20, 20 + size));
 const binary = buffer.subarray(28 + size);
-const [body, flesh] = gltf.meshes;
+const [body, flesh, skeleton] = gltf.meshes;
 const read = (index, Type, width) => {
   const { bufferView, count } = gltf.accessors[index], { byteOffset, byteStride = width * Type.BYTES_PER_ELEMENT } = gltf.bufferViews[bufferView];
   return Array.from({ length: count }, (_, i) => new Type(binary.buffer.slice(binary.byteOffset + byteOffset + i * byteStride, binary.byteOffset + byteOffset + i * byteStride + width * Type.BYTES_PER_ELEMENT)));
 };
 
 test('có đủ thân, khối cơ, số liệu theo đỉnh', () => {
-  assert.deepEqual([body.name, flesh.name], ['than', 'co']);
+  assert.deepEqual([body.name, flesh.name, skeleton.name], ['than', 'co', 'xuong']);
   for (const mesh of [body, flesh]) for (const name of ['_TAM', '_CO', '_XUONG', '_NANG']) assert.ok(name in mesh.primitives[0].attributes, name);
   for (const name of ['_THO', '_PHONG', '_DOI']) assert.ok(name in flesh.primitives[0].attributes, name);
   assert.match(gltf.asset.copyright, /CC BY-SA 4\.0/);
@@ -45,4 +45,22 @@ test('mỗi cơ là khối có thể tích, không phải tấm phẳng', () => 
   muscles.forEach(({ ten: name }, i) => { if (!name.includes('oblique')) assert.ok(litres[i] > 0.0005, `${name}: ${litres[i]}`); });
   const total = litres.reduce((sum, value) => sum + value, 0);
   assert.ok(total > 8 && total < 30, `tổng ${total} lít`);
+});
+
+test('đủ 24 đốt sống nối nhau, tay hai bên đối xứng, chiều dài xương đúng người thật', () => {
+  const { nodes, skins: [{ joints }] } = gltf, chain = [];
+  for (let node = nodes[joints[0]]; node.name !== 'head'; node = nodes[node.children.find(i => /^([CTL]\d+|head)$/.test(nodes[i].name))]) chain.push(node.name);
+  assert.equal(chain.length, 25); // khớp gốc và 5 thắt lưng, 12 ngực, 7 cổ
+  const place = {}, walk = (i, from) => {
+    const { name, translation = [0, 0, 0], children = [] } = nodes[i], at = from.map((value, k) => value + translation[k]);
+    place[name] = at;
+    for (const child of children) walk(child, at);
+  };
+  walk(joints[0], [0, 0, 0]);
+  const long = (a, b) => Math.hypot(...place[a].map((value, k) => value - place[b][k]));
+  for (const side of ['.L', '.R']) {
+    assert.ok(Math.abs(long(`upperarm01${side}`, `lowerarm01${side}`) - 0.274) < 0.01);
+    assert.ok(Math.abs(long(`lowerarm01${side}`, `wrist${side}`) - 0.25) < 0.01);
+    assert.ok(Math.abs(long(`upperleg01${side}`, `foot${side}`) - 0.8155) < 0.01);
+  }
 });

@@ -12,6 +12,7 @@ from giai_phau_khop import Khop
 from glb import Glb
 from tam_xoay import nach, tam_xoay
 from ten_co import NHOM, viet
+from tu_the import Khung
 
 GHI_NGUON = ('Nguoi: MakeHuman (CC0). Co: Ecorche (github.com/Charleeh/ecorche), CC BY-SA 4.0, da chinh sua. Based on BodyParts3D, (c) The Database Center for Life Science, '
              'CC BY 4.0, and Z-Anatomy by Gauthier Kervyn, CC BY-SA 4.0. Tep nay: CC BY-SA 4.0')
@@ -55,4 +56,4 @@ def ghi(f, n, mau, pt, co, th, xt):
 
 if __name__ == '__main__':
     ra = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'model')
-    G = GiaiPhau(); mau, pt, _, _ = G.nuong(); n, co, th, xt = dung(G); os.makedirs(ra, exist_ok=True); ghi(ra + '/nguoi-mau.glb', n, mau, pt, co, th, xt)
+    G = GiaiPhau(); mau, pt, _, _ = G.nuong(); n, co, th, xt = dung(G); os.makedirs(ra, exist_ok=True); ghi(ra + '/nguoi-mau.glb', n, mau, pt, co, th, xt); Khung.ghi(n)

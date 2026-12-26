@@ -8,11 +8,9 @@ from scipy.spatial import cKDTree
 
 from giai_phau import U_
 from giai_phau_khop import NGON, khop_giai_phau
-from tu_the import U, frame, minrot, rot
+from tu_the import CO, LUNG, U, frame, minrot, rot
 
 THU_TU_SO = {'First': 1, 'Second': 2, 'Third': 3, 'Fourth': 4, 'Fifth': 5, 'Sixth': 6, 'Seventh': 7, 'Eighth': 8, 'Ninth': 9, 'Tenth': 10, 'Eleventh': 11, 'Twelfth': 12}
-LUNG = ['L5', 'L4', 'L3', 'L2', 'L1'] + [f'T{k}' for k in range(12, 0, -1)]
-CO = ['C7', 'C6', 'C5', 'C4', 'C3', 'C2', 'C1']
 DOT = LUNG + CO
 
 

@@ -1,8 +1,7 @@
 """Đo góc khớp theo quy ước lâm sàng, từ hướng và vị trí xương sau khi giải tư thế (không lấy từ lệnh điều khiển). Đơn vị: độ."""
 import numpy as np
 
-from bo_xuong import CO, LUNG
-from tu_the import U, logm
+from tu_the import CO, LUNG, U, logm
 
 def _ba_truc(A, B):
     """Góc của B so với A quanh ba trục của A: gập ra trước, xoay sang trái, nghiêng sang trái."""

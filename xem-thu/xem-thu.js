@@ -2,7 +2,8 @@ import { createClip, loadFigure, readMotion, Viewer } from '../dist/nguoi-mau-3d
 
 const MOTIONS = { 'cuon-ta': 'Cuốn tạ tay trước', squat: 'Squat', 'chong-day': 'Chống đẩy', 'gap-bung': 'Gập bụng', 'nhon-got-dung': 'Nhón gót', 'nang-ngang': 'Nâng tạ sang ngang' };
 const FIRST = { 'cuon-ta': 'tay_truoc', squat: 'dui_truoc', 'chong-day': 'nguc', 'gap-bung': 'bung', 'nhon-got-dung': 'bap_chan', 'nang-ngang': 'vai' };
-const [status, motion, speed, group, muscle, tension, readout] = ['status', 'motion', 'speed', 'group', 'muscle', 'tension', 'readout'].map(id => document.getElementById(id));
+const VIEWS = { muscles: 'Cơ', both: 'Xương với cơ mờ', bones: 'Bộ xương' };
+const [status, motion, speed, view, group, muscle, tension, readout] = ['status', 'motion', 'speed', 'view', 'group', 'muscle', 'tension', 'readout'].map(id => document.getElementById(id));
 const fill = (select, entries) => select.replaceChildren(...entries.map(([value, label]) => new Option(label, value)));
 
 try {
@@ -10,6 +11,7 @@ try {
   status.remove();
   const viewer = new Viewer(document.getElementById('stage'), figure);
   fill(motion, [['', 'Đứng yên'], ...Object.entries(MOTIONS)]);
+  fill(view, Object.entries(VIEWS));
   fill(group, [['', 'Không tô'], ...figure.groups.map(({ id, name }) => [id, name])]);
   fill(muscle, [['', 'Cả nhóm'], ...figure.muscles.map(({ name, label }) => [name, label]).sort((a, b) => a[1].localeCompare(b[1], 'vi'))]);
 
@@ -33,6 +35,7 @@ try {
   group.onchange = () => { muscle.value = ''; paint(); };
   muscle.onchange = tension.oninput = paint;
   speed.oninput = () => { viewer.speed = Number(speed.value); };
+  view.onchange = () => figure.show(view.value);
   speed.oninput();
   motion.value = 'cuon-ta';
   motion.onchange();

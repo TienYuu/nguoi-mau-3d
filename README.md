@@ -1,6 +1,6 @@
 # Người mẫu 3D
 
-Người mẫu giải phẫu chạy trên web bằng three.js. 167 cơ và tấm gân, mỗi cái là một khối 3D kín có bề dày thật, bám vào bộ xương. Khi người mẫu cử động, mỗi khối tự phồng lên lúc ngắn lại và dẹt đi lúc bị kéo dài.
+Người mẫu giải phẫu chạy trên web bằng three.js. 167 cơ và tấm gân, mỗi cái là một khối 3D kín có bề dày thật, bám vào bộ xương thật: đủ 24 đốt sống, xương sườn, bả vai, bàn tay, bàn chân. Khi người mẫu cử động, mỗi khối tự phồng lên lúc ngắn lại và dẹt đi lúc bị kéo dài.
 
 ![Người mẫu](xem-thu/anh.png)
 
@@ -46,12 +46,17 @@ figure.update();
 |---|---|
 | `object` | cây xương và lưới, đưa vào `scene`. Xương lấy bằng `getObjectByName('upperarm01L')`: tên trong tệp bỏ dấu chấm |
 | `update()` | tính lại độ co của mọi cơ. Gọi sau mỗi lần đổi tư thế |
+| `show(kiểu)` | `'muscles'` (mặc định) chỉ cơ, `'both'` xương với cơ mờ, `'bones'` chỉ bộ xương |
 | `paint(mã, { color, strength, tension })` | tô một nhóm hoặc một cơ. `tension` 0 đến 1 là độ gồng thêm, dùng cho bài giữ yên như plank |
 | `unpaint()` | bỏ mọi màu tô và độ gồng |
 | `find(mã)` | các cơ thuộc nhóm, hoặc cơ có tên đó |
 | `muscles` | `name` (tên gốc), `label` (tên tiếng Việt), `group`, `swell` (độ co lúc này, âm là đang bị kéo giãn) |
 | `lengthOf(cơ)` | chiều dài hiện tại (m), so với `cơ.rest` lúc nghỉ |
 | `groups` | mã và tên nhóm: `nguc xo thang vai_sau vai tay_truoc tay_sau cang_tay bung lien_suon lung_duoi mong dui_truoc dui_sau dui_trong bap_chan cang_chan co` |
+
+### Tên xương
+
+Thân: `root` (giữa hai khớp háng), `L5` đến `L1`, `T12` đến `T1`, `C7` đến `C1`, `head`; `nguc` là lồng ngực. Mỗi bên thêm `.L` hoặc `.R`: `clavicle shoulder01 upperarm01 upperarm02 lowerarm01 lowerarm02 wrist`, `metacarpal1..4`, `finger1-1..finger5-3` (1 là ngón cái), `upperleg01 upperleg02 lowerleg01 lowerleg02 foot toes`. Bản 1.x dùng `spine01..05`, `neck01..03`: tệp chuyển động cũ phải dựng lại cho bản 2.
 
 Hệ trục: x sang trái người mẫu, y lên, z ra trước mặt, đơn vị mét. Dạng tệp chuyển động `.bin` ghi ở đầu `src/motion.js`; app có `AnimationClip` riêng cho cùng tên xương thì dùng thẳng được.
 
@@ -61,14 +66,15 @@ Chỉnh độ mạnh khi co: `BULGE`, `THINNEST`, `THICKEST` ở đầu `src/fig
 
 - Độ phồng tính từ chiều dài của cơ và được tô đậm khoảng 2,6 lần cho dễ thấy. Đây là hình minh hoạ, không phải số đo y học.
 - Bàn tay, bàn chân và đầu trơn là một khối liền với thân, các cơ nhỏ ở đó không tách riêng.
-- Tệp người mẫu khoảng 7 MB, 213 nghìn tam giác. Chưa thử trên máy Android đời thấp.
+- Tầm xoay từng đốt sống và cách chia góc giữa các khớp nhỏ ở bàn chân, cổ tay lấy theo số trung bình trong sách, có chỗ là ước lượng.
+- Tệp người mẫu khoảng 8 MB, 254 nghìn tam giác (213 nghìn khi chỉ hiện cơ). Chưa thử trên máy Android đời thấp.
 
 ## Dựng lại người mẫu
 
 Chỉ cần khi muốn đổi hình. Cần Python với `numpy scipy pillow trimesh embreex fast-simplification` và hai bộ dữ liệu, chỉ đường bằng biến môi trường: `MAKEHUMAN` (kho makehumancommunity/makehuman) và `ECORCHE` (kho Charleeh/ecorche).
 
 ```
-python -I dung-hinh/xuat.py     # khoảng 1 phút, ghi model/nguoi-mau.glb
+python -I dung-hinh/xuat.py     # khoảng 1 phút, ghi model/nguoi-mau.glb và dung-hinh/khung.json
 npm install && npm run build    # ghi dist/
 npm test
 ```
@@ -79,7 +85,9 @@ npm test
 | `dung-hinh/than.py` | phần thân dưới cơ, độ tối ở khe giữa các cơ |
 | `dung-hinh/ten_co.py` | tên tiếng Việt và nhóm của từng cơ |
 | `dung-hinh/giai_phau*.py`, `nguoi.py` | khớp thân MakeHuman với mô hình giải phẫu, đầu trơn |
-| `dung-hinh/tu_the.py` | bộ xương để dựng tư thế bằng Python, dùng khi soạn chuyển động |
+| `dung-hinh/bo_xuong.py`, `xuong_that.py` | tâm khớp lấy từ xương thật; xương nhìn thấy được, gắn cứng vào khớp |
+| `dung-hinh/tu_the.py`, `khung.json` | bộ xương để dựng tư thế bằng Python, dùng khi soạn chuyển động. Đọc `khung.json` là đủ, không cần hai bộ dữ liệu trên. Có chia góc cho từng đốt sống, nhịp vai, tự chọn hướng khuỷu và giữ cổ tay trong tầm |
+| `dung-hinh/do_goc.py`, `thu_khop.py` | đo góc khớp của một tư thế; đưa từng khớp tới hết tầm và so với tầm chuẩn |
 | `src/shader.js`, `src/figure.js` | cho khối cơ đi theo xương và tự co giãn |
 
 Giấy phép và dòng ghi nguồn bắt buộc: [LICENSE.md](LICENSE.md).
