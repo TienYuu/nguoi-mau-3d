@@ -122,7 +122,7 @@ test('bả vai: đáy chống đẩy thì khép lại, đẩy lên thì mở ra,
   const still = pose({}), top = pose({ 'shoulder.raise': 62, 'shoulder.plane': 81, 'elbow.flex': 10, 'scapula.out': 7 }) /* chủ động đẩy sàn ra xa */, bottom = pose({ 'shoulder.raise': 38, 'shoulder.plane': -28, 'elbow.flex': 135 });
   near(still.back, 0, .5, 'đứng yên');
   assert.ok(top.back < -8 && bottom.back > 8, `${top.back} ${bottom.back}`);
-  assert.ok(top.gap - bottom.gap > .05, `hai vai gần lại ${top.gap - bottom.gap} m`);
+  assert.ok(top.gap - bottom.gap > .045 /* xương đòn nghỉ ở 19 độ như người đứng thì cùng góc khép, vai vào ít hơn */, `hai vai gần lại ${top.gap - bottom.gap} m`);
   const squeezed = pose({ 'scapula.out': -18 });
   near(squeezed.back, 18, 1, 'chủ động khép'); assert.ok(squeezed.gap < still.gap - .02);
 });

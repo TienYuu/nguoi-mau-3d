@@ -2,6 +2,7 @@
 
 - Đọc `README.md` trước. Sửa `src/` xong phải chạy `npm run build` (vì `dist/` được commit) và `npm test`.
 - Vùng chậu là mảng nhẵn trung tính: giữ nguyên như vậy. Đầu người có ngũ quan nằm trong `model/lop-da.bin` (người dùng đã duyệt); `nguoi-mau.glb` một mình thì đầu trơn. Lớp da chỉ một màu xám tượng, không tô nhóm cơ.
+- Khung xương: số người thật ở mục `skeleton` của `chuan/chuan.json`. Đổi vị trí hay cỡ xương thì chạy `dung-hinh/do_xuong.py` (không mục nào được lệch quá 2 độ lệch chuẩn) rồi dựng lại hết như dưới đây.
 - Đổi hình cơ thì chạy lại `dung-hinh/xuat.py`, `dung-hinh/xuat_da.py` rồi `dung-hinh/xuat_ao.py` (quần áo gắn theo từng đỉnh của lớp da).
 - Quần áo: đọc `QUAN-AO.md` trước. Số đo ở `chuan/quan-ao.json`, sửa xong tăng `version` rồi chạy `dung-hinh/xuat_ao.py`. Vải chạy vật lý trong `src/cloth.js` (không dùng three.js để thử được trong Node), hiển thị ở `src/outfit.js`. Chỉ hiện ở lớp da, không hiện ở lớp cơ.
 - Không đổi mã nhóm cơ đã có, vì các app dùng lại (Tập Đúng: kho `tap-dung`) trỏ tới. App chép tệp sang nên đổi ở đây chưa tự có trong app.

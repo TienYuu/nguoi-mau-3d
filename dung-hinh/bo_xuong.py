@@ -35,7 +35,6 @@ def khop_that(X):
     for n in X:
         if 'Intervertebral disk of' in n:
             q = n.replace('Intervertebral disk of ', ''); q = 'C2' if q == 'axis' else ten_dot(q[0].upper() + q[1:]); D = P(n); c = D.mean(0); v = np.linalg.eigh(np.cov((D - c).T))[1][:, 0]; v = v * np.sign(v[1]); dia[q] = np.r_[0, (c - v * np.ptp((D - c) @ v) * .4)[1:]] - [0, 0, .004]
-    dia['T12'] = (dia['T11'] + dia['L1']) / 2
     for d in DOT[:-1]: J[d] = dia[d]
     rang = P('Axis'); J['C1'] = np.r_[0, rang[:, 1].max() - .008, rang[rang[:, 1] > rang[:, 1].max() - .01][:, 2].mean()]   # đốt đội xoay quanh mỏm răng của đốt trục
     J['head'] = np.r_[0, P('Atlas')[:, 1].max(), P('Atlas')[:, 2].mean() + .004]; J['nguc'] = J['T4'].copy()

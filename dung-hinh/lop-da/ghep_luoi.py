@@ -5,7 +5,7 @@ def luoi(f,o,h,so_tam,mau=1.):
     q=((P-o)/h).T; N=np.stack([(nd.map_coordinates(f,q+np.eye(3)[a][:,None],order=1)-nd.map_coordinates(f,q-np.eye(3)[a][:,None],order=1))/(2*h) for a in range(3)],1); l=np.linalg.norm(N,axis=1)[:,None]; d=nd.map_coordinates(f,q,order=1); P=P-N/np.maximum(l,.3)**2*np.clip(d,-.001,.001)[:,None]; return P,np.asarray(m.faces),N/(l+1e-9)
 def bo(P,I,N,k): I=I[k]; u=np.unique(I); s=np.zeros(len(P),int); s[u]=np.arange(len(u)); return P[u],s[I],N[u],u
 def ct(P):
-    a=np.abs(P[:,0]); t=(a-.473)*.508-(P[:,1]-1.068)*.480+(P[:,2]-.173)*.716+.045; c=.8*(P[:,2]-.050)-.6*(P[:,1]-.045); return np.where((a>.36)&(P[:,1]>.6),t,np.where((P[:,1]<.12)&(a<.3),c,-9))
+    a=np.abs(P[:,0]); t=doc_co_tay(a,P[:,1],P[:,2])+.045; c=.8*(P[:,2]-.050)-.6*(P[:,1]-.045); return np.where((a>.36)&(P[:,1]>.6),t,np.where((P[:,1]<.12)&(a<.3),c,-9))
 P,I,N=luoi(np.load('muot_e.npy'),LO,H,120000); from ham import lap; from scipy.spatial import cKDTree
 HP,HI,zm,q=dau()
 P,I,N,_=bo(P,I,N,(ct(P)[I]<.014).any(1)&(tau(P)[I]<1.503).any(1))

@@ -61,7 +61,7 @@ def ghi(f, n, mau, pt, co, th, xt):
         _TAM=i2(Cc / g.ti_le), _CO=b(so, gom('gan') * 255, sang[len(P):] * 255, na * 255), _THO=g.acc_buoc(np.round(np.clip(tho, -1, 1) * 32767).astype('<i2'), 'VEC2', 4),
         _PHONG=i1(gom('v') / khoi_co.PHONG_TOI_DA), _DOI=i1(gom('dN') / 2)),
         dict(phong=khoi_co.PHONG_TOI_DA, lop_tren=int(lo.sum()), nhom=[dict(ma=a, ten=t) for a, t, _ in NHOM], co=[dict(ten=x['ten'], viet=viet(x['ten']), nhom=x['nhom'], tam=x['tam'], lop=x['lop'], diem=diem_do(x['ds']), bam=diem_neo(x, Cc, na, a)) for x, a in zip(co, dem)]))
-    J, w = tam_xuong(xt['W'], 4); g.mesh('xuong', dict(P=xt['P'], N=xt['N'], J=J, W=w, I=xt['I'].reshape(-1).astype('<u4')), g.mat('xuong', rough=.6, color=[.80, .74, .62, 1]), dict(_TAM=i2(xt['C'] / g.ti_le)), dict(than=xt['than']))
+    J, w = tam_xuong(xt['W'], 4); g.mesh('xuong', dict(P=xt['P'], N=xt['N'], J=J, W=w, I=xt['I'].reshape(-1).astype('<u4')), g.mat('xuong', rough=.6, color=[.80, .74, .62, 1]), dict(_TAM=i2(xt['C'] / g.ti_le)), dict(than=xt['than'], so=xt['so']))   # số tam giác: phần luôn hiện (đầu lưới), sọ (cuối lưới)
     g.save(f); print(f, os.path.getsize(f) // 1024, 'KB;', len(m['P']), 'đỉnh thân,', len(Pc), 'đỉnh cơ,', len(Ic) + len(m['I']) // 3, 'tam giác,', len(co), 'cơ')
 
 

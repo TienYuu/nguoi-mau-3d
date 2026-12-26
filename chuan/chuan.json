@@ -1,9 +1,27 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "units": "Góc: độ. Chiều dài: mét. Cánh tay đòn: milimét. Khối lượng: phần của cả cơ thể. Mô men: N·m. Tốc độ: độ mỗi giây.",
   "axes": "x sang trái người mẫu, y lên, z ra trước. Góc 0 là đứng thẳng, tay buông, khuỷu và gối thẳng, bàn chân vuông góc cẳng chân.",
   "levels": {"normal": "Tầm trung bình của nam khoẻ, dùng cho bài phổ thông", "reach": "Hết tầm của người dẻo hoặc khi có tải ép, vượt mức này là sai"},
   "body": {"stature": 1.717, "head": {"height": 0.225, "breadth": 0.159, "length": 0.203, "source": ["head", "headheight"]}},
+  "skeleton": {
+    "name": "Kích thước và vị trí xương so với nam trẻ cao khoảng 1,71 m. figure: người mẫu đang có. Được phép lệch tối đa 2 độ lệch chuẩn. Đo lại bằng dung-hinh/do_xuong.py",
+    "count": {"vertebrae": 24, "disks": 23, "ribPairs": 12, "costalCartilagePairs": 10},
+    "measures": [
+      {"id": "femur", "name": "Xương đùi, dài nhất (mm)", "mean": 448, "sd": 21, "figure": 467.5, "source": ["femurlength"]},
+      {"id": "trochanter", "name": "Mấu chuyển lớn cách sàn (mm)", "mean": 865, "sd": 36, "figure": 886.5, "source": ["aistbody"]},
+      {"id": "ankle", "name": "Chỗ nhô nhất của mắt cá trong cách sàn (mm)", "mean": 83, "sd": 5.1, "figure": 86.3, "source": ["aistbody"]},
+      {"id": "forearm", "name": "Xương quay, dài nhất (mm)", "mean": 241, "sd": 12, "figure": 238.6, "source": ["aistbody"]},
+      {"id": "upperarm", "name": "Mỏm vai tới chỏm xương quay (mm)", "mean": 308, "sd": 16, "figure": 306.8, "source": ["aistbody"]},
+      {"id": "clavicle", "name": "Xương đòn, đầu tới đầu (mm)", "mean": 156, "sd": 8, "figure": 157.6, "source": ["clavicle"]},
+      {"id": "clavicle.back", "name": "Xương đòn ngả ra sau khi đứng (độ)", "mean": 19.2, "sd": 6, "figure": 19.6, "source": ["ludewig", "estimate"]},
+      {"id": "clavicle.up", "name": "Xương đòn ngóc lên khi đứng (độ)", "mean": 5.9, "sd": 4, "figure": 7, "source": ["ludewig", "estimate"]},
+      {"id": "biacromial", "name": "Hai mỏm vai cách nhau, cộng 8 mm da (mm)", "mean": 397, "sd": 15, "figure": 381.7, "source": ["aistbody", "estimate"]},
+      {"id": "bicristal", "name": "Hai mào chậu cách nhau (mm)", "mean": 270, "sd": 13, "figure": 289.6, "source": ["aistbody"]},
+      {"id": "crest", "name": "Đỉnh mào chậu cách sàn (mm)", "mean": 996, "sd": 39, "figure": 1036.1, "source": ["aistbody"]},
+      {"id": "lumbar", "name": "Một đốt thắt lưng L2 đến L4 cộng đĩa đệm (mm)", "mean": 35.8, "sd": 3.4, "figure": 32.3, "source": ["lumbarsize"]}
+    ]
+  },
   "joints": [
     {
       "id": "lumbar.flex",
@@ -756,6 +774,10 @@
     "legmass": ["Khối lượng và cấu trúc 28 cơ chân (Ward 2009)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2650051"],
     "armvolume": ["Thể tích 32 cơ tay và vai đo bằng cộng hưởng từ (Holzbaur 2007)", "https://mobl.wordpress.ncsu.edu/files/2018/06/Holzbaur2007b.pdf"],
     "multifidus": ["Khối lượng cơ nhiều chân và các cơ lưng, bụng (Ward 2009)", "https://muscle.ucsd.edu/pubs/pdf/Ward_JBJSA_2009.pdf"],
+    "aistbody": ["AIST 1997-98, số đo cơ thể 110 nam trẻ Nhật (cao 1,706 m)", "https://www.airc.aist.go.jp/dhrt/97-98/stat-ym.pdf"],
+    "femurlength": ["Chiều dài xương đùi của 150 nam đo bằng cắt lớp (cao khoảng 1,70 m)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC9902306"],
+    "clavicle": ["Hình dạng xương đòn đo ba chiều trên xác", "https://visielab.uantwerpen.be/sites/default/files/ca.22288.pdf"],
+    "lumbarsize": ["Kích thước đốt sống và đĩa đệm thắt lưng đo bằng cắt lớp", "https://link.springer.com/content/pdf/10.1007/s00276-021-02865-9.pdf"],
     "trapvolume": ["Thể tích cơ thang: đo xác và đo cộng hưởng từ", "https://dergipark.org.tr/en/download/article-file/1406349"],
     "suprak": ["Suprak 2013, bả vai xoay thế nào khi chống đẩy", "https://nata.kglmeridian.com/view/journals/attr/48/6/article-p826.xml"],
     "oyama": ["Oyama 2010, xương đòn và bả vai trong các bài khép bả vai", "https://chs.uky.edu/sites/default/files/2023-12/Oyama_2010_Three-Dimensional%20Scapular%20and%20Clavicular%20Kinematics.pdf"],

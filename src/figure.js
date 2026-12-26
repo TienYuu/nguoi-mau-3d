@@ -101,16 +101,20 @@ export class Figure {
     if (this.outfit) this.outfit.visible = isWorn && this.isSkin;
   }
 
-  /** Chọn phần nhìn thấy: 'skin' lớp da (chỉ khi đã addSkin), 'muscles' cơ (xương lộ ra ở chỗ không có cơ che, trừ bàn tay và bàn chân), 'bones' chỉ xương và đầu, 'both' xương với cơ mờ, 'deep' bóc lớp cơ ngoài để thấy lớp giữa và lớp sâu, 'core' bóc cả hai, chỉ còn lớp sâu sát xương. */
+  /** Chọn phần nhìn thấy: 'skin' lớp da (chỉ khi đã addSkin), 'muscles' cơ (xương lộ ra ở chỗ không có cơ che, trừ bàn tay và bàn chân), 'bones' chỉ bộ xương, có cả hộp sọ, 'both' xương với cơ mờ, 'deep' bóc lớp cơ ngoài để thấy lớp giữa và lớp sâu, 'core' bóc cả hai, chỉ còn lớp sâu sát xương. */
   show(view) {
     const isSkin = view === 'skin';
     if (isSkin && !this.skin) throw new Error('Chưa có lớp da, hãy gọi addSkin trước');
     const ghost = view === 'both', peeled = { deep: 1, core: 2 }[view] ?? 0;
-    this.skeleton?.geometry.setDrawRange(0, view === 'muscles' ? this.skeleton.userData.than * 3 : Infinity);
-    this.skin?.show(isSkin);
+    if (this.skeleton) { // cuối lưới xương là hộp sọ: chỉ hiện khi xem riêng bộ xương, thay cho đầu trơn
+      const { geometry, userData: { than: core, so: skull = 0 } } = this.skeleton;
+      geometry.setDrawRange(0, view === 'muscles' ? core * 3 : view === 'bones' ? Infinity : geometry.index.count - skull * 3);
+    }
+    const isSkull = view === 'bones' && this.skeleton?.userData.so > 0;
+    this.skin?.show(isSkin, !isSkull);
     this.isSkin = isSkin;
     this.wear(this.isWorn);
-    this.body.visible = !isSkin;
+    this.body.visible = !isSkin && !isSkull;
     if (this.skeleton) this.skeleton.visible = !isSkin;
     this.flesh.visible = view !== 'bones' && !isSkin;
     this.flesh.geometry.setDrawRange(0, peeled ? Infinity : (this.flesh.userData.lop_tren ?? Infinity) * 3); // cơ sâu nằm cuối lưới, lúc bị che thì khỏi vẽ

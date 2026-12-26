@@ -28,7 +28,7 @@ def nong(e):
     v*=1-bs(.075,.045,A_)*bs(.98,.93,Y_)*bs(.70,.78,Y_)           # chậu và đáy chậu: mảng nhẵn, không đổi
     v*=1-.75*bs(-.015,.02,Z_)*bs(.80,.86,Y_)*bs(1.0,.95,Y_)*(A_<.2)       # vùng bẹn
     v*=1-.95*bs(.25,.75,-np.sign(P[:,0])*N[:,0])*bs(.40,.52,Y_)*bs(.86,.80,Y_)*(A_<.2)   # hai mặt trong đùi không chạm nhau
-    v*=1-.6*np.exp(-((A_-.175)**2+(Y_-1.31)**2)/.035**2)*(N[:,1]<-.2)       # đáy nách
+    v*=1-.6*np.exp(-((A_-.175-LX)**2+(Y_-1.31-LY)**2)/.035**2)*(N[:,1]<-.2)       # đáy nách
     t=ctt(P); v*=np.where((A_>.38),bs(-.055,-.120,t),1); v*=bs(.09,.15,Y_)*np.where(A_<.10,bs(1.515,1.46,Y_+.7*Z_*(Z_>0)),1)
     return P,N,v
 def dich(e,P,v):
@@ -37,7 +37,7 @@ def dich(e,P,v):
 def co_tay(e):
     """Cẳng tay gần cổ tay lấy theo mặt da liền với bàn tay."""
     z=np.load('tay_da.npz'); V,N=z['P'],z['N']; k=(np.abs(V[:,0])>.3)&(ctt(V)<.03); V,N=V[k],N[k]; e=e.copy()
-    k=np.flatnonzero((np.abs(X)*.508-.473*.508-(Y-1.068)*.480+(Z-.173)*.716>-.10).ravel()&((np.abs(X)>.36)&(Y>.8)&np.ones_like(Z,bool)).ravel()); ix=np.stack(np.unravel_index(k,e.shape),1); s=LO+ix*H; h,j=cKDTree(V).query(s,k=4,distance_upper_bound=.05,workers=4); ok=np.isfinite(h).all(1); k,s,h,j=k[ok],s[ok],h[ok],j[ok]
+    k=np.flatnonzero((doc_co_tay(A,Y,Z)>-.10).ravel()&((np.abs(X)>.36)&(Y>.8)&np.ones_like(Z,bool)).ravel()); ix=np.stack(np.unravel_index(k,e.shape),1); s=LO+ix*H; h,j=cKDTree(V).query(s,k=4,distance_upper_bound=.05,workers=4); ok=np.isfinite(h).all(1); k,s,h,j=k[ok],s[ok],h[ok],j[ok]
     d=((s[:,None]-V[j])*N[j]).sum(2).mean(1); d=np.where(np.abs(d)>.012,np.sign(d)*h[:,0],d); w=bs(-.095,-.060,ctt(s)); E=e.ravel(); E[k]=E[k]*(1-w)+d*w; return E.reshape(e.shape)
 if __name__=='__main__':
     po=mp.get_context('fork').Pool(4); e=lam(); print('mịn',time.time()-T0); P,N,v=nong(e); print('nở tối đa mm',v.max()*1e3,time.time()-T0); o=dich(e,P,v); d=edt(e>0,H,po)*-1; dd=np.where(e>0,edt(e>0,H,po),-edt(e<=0,H,po)); gn=np.abs(e)<.004; dd=np.where(gn,e,dd); r=nd.gaussian_filter(dd-o,1.7); a3,a6=[nd.gaussian_filter(r,q) for q in(3.,6.)]; bk=bs(.175,.135,A)*bs(.97,1.03,Y)*bs(1.44,1.37,Y)*bs(-.005,-.035,Z)*.8; bg=bs(.10,.08,A)*bs(.97,1.03,Y)*bs(1.25,1.19,Y)*bs(-.01,.02,Z); mm=.6*(1-bg)*(1-bk); r=r*(1-mm-bk)+a3*mm+a6*bk; r=r-.0006*(1-bg); kh=.006*bs(.80,.76,Y)+.004*bs(.80,.62,Y)-A; kh=np.where(Y<.80,kh,-1); r=np.where((Y<.80)&(Y>.40),np.maximum(r,kh),r); r=co_tay(r); np.savez('nong.npz',P=P,v=v); np.save('muot_e.npy',noi_co(r).astype('f4')); print(time.time()-T0)

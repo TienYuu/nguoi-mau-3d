@@ -1,9 +1,11 @@
 """Đọc mô hình giải phẫu Écorché (Charleeh/ecorche, CC BY-SA 4.0): từng cơ, từng xương là một lưới có tên."""
 import json,os,struct,numpy as np
+from bu_xuong import bu
+from dai_vai import dua_ra
 NGUON=os.environ.get('ECORCHE','../ecorche')+'/model/ecorche.glb'
 KIEU={5120:'i1',5121:'u1',5122:'<i2',5123:'<u2',5125:'<u4',5126:'<f4'}; SO={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4}; CHIA={5120:127,5121:255,5122:32767,5123:65535}
-def doc():
-    """Danh sách bộ phận: name, layer, side, P (mét, y lên, z ra trước), N, C (màu đỉnh 0..1), I (tam giác)."""
+def doc(goc=False):
+    """goc=True: đúng như tệp gốc, chưa bù xương thiếu và chưa chỉnh đai vai. Danh sách bộ phận: name, layer, side, P (mét, y lên, z ra trước), N, C (màu đỉnh 0..1), I (tam giác)."""
     b=open(NGUON,'rb').read(); n=struct.unpack('<I',b[12:16])[0]; j=json.loads(b[20:20+n]); B=b[28+n:]
     def acc(i):
         a=j['accessors'][i]; v=j['bufferViews'][a['bufferView']]; t=np.dtype(KIEU[a['componentType']]); k=SO[a['type']]; o=v.get('byteOffset',0)+a.get('byteOffset',0); s=v.get('byteStride',t.itemsize*k)
@@ -20,4 +22,4 @@ def doc():
             out.append(dict(name=e['name'],layer=e['layer'],side=e['side'],tissue=e.get('tissue'),P=P,N=N,C=acc(at['COLOR_0'])[:,:3],I=acc(p['indices']).astype(int).reshape(-1,3)))
         for c in q.get('children',[]): di(c,M)
     for r in j['scenes'][0]['nodes']: di(r,np.eye(4))
-    return out
+    return out if goc else dua_ra(bu(out))

@@ -66,6 +66,22 @@ test('đủ 24 đốt sống nối nhau, tay hai bên đối xứng, chiều dà
   }
 });
 
+test('khung xương: số đo nằm trong khoảng người thật, vai rộng đúng, có hộp sọ ở cuối lưới', () => {
+  const { skeleton: { measures, count: { vertebrae } } } = JSON.parse(readFileSync(new URL('../chuan/chuan.json', import.meta.url)));
+  for (const { name, figure, mean, sd } of measures) assert.ok(Math.abs(figure - mean) <= 2 * sd, `${name}: ${figure}, người thật ${mean} ± ${sd}`);
+  const names = gltf.skins[0].joints.map(i => gltf.nodes[i].name), { attributes, indices } = skeleton.primitives[0], { than: core, so: skull } = skeleton.extras;
+  assert.equal(names.filter(name => /^[CTL]\d+$/.test(name)).length, vertebrae);
+  const points = read(attributes.POSITION, Int16Array, 3).map(point => [...point].map(value => value * 2 / 32767)), held = read(attributes.JOINTS_0, Uint8Array, 4), weight = read(attributes.WEIGHTS_0, Uint8Array, 4);
+  const span = (bone, axis) => { const values = points.filter((_, i) => names[held[i][0]] === bone && weight[i][0] > 200).map(point => point[axis]); return [Math.min(...values), Math.max(...values)]; };
+  const wanted = Object.fromEntries(measures.map(({ id, figure }) => [id, figure / 1000]));
+  assert.ok(Math.abs(span('shoulder01.L', 0)[1] - span('shoulder01.R', 0)[0] + 0.008 - wanted.biacromial) < 0.006);
+  const [low, high] = span('upperleg02.L', 1);
+  assert.ok(Math.abs(high - low - wanted.femur) < 0.006);
+  const { count, componentType } = gltf.accessors[indices], corners = read(indices, componentType === 5123 ? Uint16Array : Uint32Array, 1);
+  assert.ok(core > 0 && skull > 5000 && core + skull < count / 3);
+  for (const [corner] of corners.slice(-skull * 3)) assert.equal(names[held[corner][0]], 'head');
+});
+
 test('lớp da: đủ mảng, đi theo đúng bộ xương, đỉnh nào cũng có trọng số', () => {
   const data = gunzipSync(readFileSync(new URL('../model/lop-da.bin', import.meta.url))), length = data.readUInt32LE(0);
   const parts = Object.fromEntries(JSON.parse(data.subarray(4, 4 + length)).map(part => [part.ten, part]));

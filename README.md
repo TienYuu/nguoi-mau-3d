@@ -14,6 +14,8 @@ Có thêm lớp da xám như tượng bọc ngoài khối cơ và đầu ngườ
 
 **Quy chuẩn kỹ thuật động tác:** 89 bài calisthenics và 16 bài Animal Flow, mỗi bài có các yêu cầu đo được (ví dụ cẳng tay vuông góc với mặt đất ở đáy chống đẩy) và hàm `checkTechnique` để soi. Đọc [KY-THUAT.md](KY-THUAT.md), số liệu ở [chuan/ky-thuat.json](chuan/ky-thuat.json).
 
+![Bộ xương](xem-thu/xuong.jpg)
+
 ## Dùng trong app khác
 
 ### Cách 1: trang web thuần, không cần cài gì
@@ -58,7 +60,7 @@ figure.update();
 | `addSkin(dữ liệu)` | gắn lớp da và đầu người, khi không truyền tệp da cho `loadFigure` hay `parseFigure` |
 | `addOutfit(dữ liệu, { color, trim })` | mặc quần áo ngoài lớp da, trả về `Outfit` (đổi màu vải và màu viền bằng `setColor(color, trim)`). Dữ liệu là `await unpack(...)` của `model/ao-luyen-cong.bin`. Chỉ hiện ở `show('skin')` |
 | `wear(có)` | mặc hay cởi |
-| `show(kiểu)` | `'skin'` lớp da (không tô màu nhóm cơ), `'muscles'` (mặc định) chỉ cơ, `'deep'` bóc lớp cơ ngoài, `'core'` chỉ còn cơ sâu, `'both'` xương với cơ mờ, `'bones'` chỉ bộ xương |
+| `show(kiểu)` | `'skin'` lớp da (không tô màu nhóm cơ), `'muscles'` (mặc định) chỉ cơ, `'deep'` bóc lớp cơ ngoài, `'core'` chỉ còn cơ sâu, `'both'` xương với cơ mờ, `'bones'` chỉ bộ xương, có cả hộp sọ |
 | `viewFor(mã)` | kiểu xem để thấy được nhóm hay cơ đó: cơ trám bị cơ thang che kín nên trả về `'deep'` |
 | `paint(mã, { color, strength, tension })` | tô một nhóm hoặc một cơ. `tension` 0 đến 1 là độ gồng thêm, dùng cho bài giữ yên như plank |
 | `unpaint()` | bỏ mọi màu tô và độ gồng |
@@ -82,6 +84,7 @@ Chỉnh độ mạnh khi co: `BULGE`, `THINNEST`, `THICKEST` ở đầu `src/fig
 
 ## Giới hạn
 
+- Bản 3.8 dời khớp vai ra ngoài 18 mm mỗi bên, ra trước 22 mm, xuống 11 mm. Tệp chuyển động soạn cho bản cũ vẫn chạy, nhưng bài có tay chống sàn, nắm xà hay chạm vào người nên dựng lại để bàn tay đúng chỗ.
 - Quần áo được tính bằng vật lý ngay lúc chạy, thêm khoảng 7 đến 9 mili giây mỗi khung hình trên máy đã thử, chưa đo trên điện thoại. Hai lớp vải ép sát nhau (nách, giữa hai đùi) có lúc lồng nhẹ vào nhau.
 - Độ phồng tính từ chiều dài của cơ và được tô đậm khoảng 2,6 lần cho dễ thấy. Đây là hình minh hoạ, không phải số đo y học.
 - Lớp da nở đầy hơn khối cơ bên trong cho giống người tập thể hình, nên chuyển từ da sang cơ thì người gọn lại.
@@ -117,6 +120,8 @@ npm test
 | `src/standard/press.js` | chỗ nào cơ ép vào nhau, mặt ngăn giữa hai khối |
 | `dung-hinh/ten_co.py` | tên tiếng Việt và nhóm của từng cơ |
 | `dung-hinh/giai_phau*.py`, `nguoi.py` | khớp thân MakeHuman với mô hình giải phẫu, đầu trơn |
+| `dung-hinh/dai_vai.py`, `bu_xuong.py` | đưa xương đòn, bả vai, cánh tay về tư thế người đứng; bù đĩa đệm và sụn sườn mà mô hình gốc thiếu |
+| `dung-hinh/do_xuong.py` | đo từng xương, so với người thật (mục `skeleton` của `chuan/chuan.json`) |
 | `dung-hinh/bo_xuong.py`, `xuong_that.py` | tâm khớp lấy từ xương thật; xương nhìn thấy được, gắn cứng vào khớp |
 | `dung-hinh/tu_the.py`, `khung.json` | bộ xương để dựng tư thế bằng Python, dùng khi soạn chuyển động. Đọc `khung.json` là đủ, không cần hai bộ dữ liệu trên. Có chia góc cho từng đốt sống, nhịp vai, tự chọn hướng khuỷu và giữ cổ tay trong tầm |
 | `dung-hinh/do_goc.py`, `thu_khop.py` | đo góc khớp của một tư thế; đưa từng khớp tới hết tầm và so với tầm chuẩn |

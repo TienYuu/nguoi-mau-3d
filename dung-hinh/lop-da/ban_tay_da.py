@@ -2,7 +2,7 @@
 import sys; from truc_tay import *; import trimesh, fast_simplification as fs; from scipy.spatial import cKDTree
 sys.path.insert(0,GOC+'/dung-hinh'); from tam_xoay import tam_xoay
 bs=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); g=lambda d,r:np.exp(-(d/r)**2); LAT=np.array([-1.,1,1])
-ct=lambda P:(np.abs(P[:,0])-.473)*.508-(P[:,1]-1.068)*.480+(P[:,2]-.173)*.716
+ct=lambda P:doc_co_tay(np.abs(P[:,0]),P[:,1],P[:,2])
 def phap(P,I):
     N=np.zeros_like(P); f=np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]); [np.add.at(N,I[:,a],f) for a in range(3)]; return N/(np.linalg.norm(N,axis=1)[:,None]+1e-15)
 def chia(P,I,A):

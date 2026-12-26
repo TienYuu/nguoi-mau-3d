@@ -19,6 +19,8 @@ def gan(B, ten, P, ca_so=False):
     if 'intervertebral disk' in t:
         q = ten.replace('Intervertebral disk of ', ''); tren = 'C2' if q == 'axis' else ten_dot(q[0].upper() + q[1:]); dat(tren, .5); dat(B.par[tren], .5); return W
     if t == 'sacrum' or 'hip bone' in t: dat('root'); return W
+    if 'costal cartilage' in t and t.split()[1] in ('eighth', 'ninth', 'tenth'):   # nối tiếp đầu trước của xương sườn cùng số nên phải đi cùng nhịp với nó
+        h = truoc(P)[1]; dat(f'T{THU_TU_SO[t.split()[1].capitalize()]}', 1 - h); dat('nguc', h); return W
     if t in ('body of sternum', 'manubrium', 'xiphoid process') or 'costal cartilage' in t: dat('nguc'); return W
     if t.endswith(' rib'):   # đầu sau theo đốt sống, đầu trước theo xương ức
         i = THU_TU_SO[t.split()[1].capitalize()]; x = np.clip((P[:, 2] - P[:, 2].min()) / max(np.ptp(P[:, 2]), 1e-6), 0, 1); a, h = truoc(P); x = np.maximum(x * x * (3 - 2 * x), a if 2 < i < 9 else 0) * (h if i <= 10 else 0); dat(f'T{i}', 1 - x); W[:, B.ix['nguc']] += x; return W
@@ -34,16 +36,19 @@ def gan(B, ten, P, ca_so=False):
     if ca_so and any(x in t for x in ('temporal bone', 'occipital bone', 'parietal bone', 'mandible')): dat('head'); return W
 
 
+SO = ('frontal bone', 'parietal bone', 'occipital bone', 'temporal bone', 'sphenoid', 'ethmoid', 'maxilla', 'mandible', 'zygomatic', 'nasal bone', 'lacrimal', 'palatine', 'vomer', 'inferior nasal concha', ' tooth')   # sọ và răng: chỉ hiện khi xem riêng bộ xương
+
+
 def dung(B):
-    ra = []; n0 = 0; chi = lambda t: any(x in t.lower() for x in ('phalanx', 'metacarpal', 'metatarsal', 'talus', 'calcaneus', 'cuboid', 'cuneiform', 'navicular', *CO_TAY)); than = 0
-    for ten, d in sorted(B.X.items(), key=lambda x: chi(x[0])):   # xương bàn tay, bàn chân để cuối, vì lúc xem cơ thì ẩn dưới da
+    la_so = lambda t: any(x in t.lower() for x in SO); so = 0; ra = []; n0 = 0; chi = lambda t: any(x in t.lower() for x in ('phalanx', 'metacarpal', 'metatarsal', 'talus', 'calcaneus', 'cuboid', 'cuneiform', 'navicular', *CO_TAY)); than = 0
+    for ten, d in sorted(B.X.items(), key=lambda x: (la_so(x[0]), chi(x[0]))):   # xương bàn tay, bàn chân để sau, vì lúc xem cơ thì ẩn dưới da; sọ để cuối cùng
         if d['layer'] != 'skeleton': continue
         P, _, I = han(d['P'], d['C'], d['I'])
-        if gan(B, ten, P[:1]) is None: continue
+        if not la_so(ten) and gan(B, ten, P[:1]) is None: continue
         dich = int(np.clip(dien_tich(P, I) * 1e4 * 3.2, 60, 1500))
         if len(I) > dich * 1.1: P, I = fast_simplification.simplify(P.astype('f4'), I.astype('i4'), target_count=dich, agg=3); P, I = P.astype(float), I.astype(int)
-        W = gan(B, ten, P); P = B.ve_nghi(P, W); C = P
+        W = np.eye(len(B.bones))[np.full(len(P), B.ix['head'])] if la_so(ten) else gan(B, ten, P); P = B.ve_nghi(P, W); C = P
         if 'patella' in ten: C = np.tile(B.head['lowerleg01' + ('.L' if 'Left' in ten else '.R')], (len(P), 1))   # bánh chè lăn quanh trục gối
         if 'Intervertebral' in ten: C = np.tile(B.head[B.bones[max(np.flatnonzero(W[0]))]], (len(P), 1))
-        ra.append((P, phap(P, I), W, I + n0, C)); n0 += len(P); than += 0 if chi(ten) else len(I)
-    P, N, W, I, C = map(np.concatenate, zip(*ra)); print(len(ra), 'xương', len(P), 'đỉnh', len(I), 'tam giác'); return dict(P=P, N=N, W=W, I=I, C=C, than=than)
+        ra.append((P, phap(P, I), W, I + n0, C)); n0 += len(P); than += 0 if chi(ten) or la_so(ten) else len(I); so += len(I) if la_so(ten) else 0
+    P, N, W, I, C = map(np.concatenate, zip(*ra)); print(len(ra), 'xương', len(P), 'đỉnh', len(I), 'tam giác'); return dict(P=P, N=N, W=W, I=I, C=C, than=than, so=so)

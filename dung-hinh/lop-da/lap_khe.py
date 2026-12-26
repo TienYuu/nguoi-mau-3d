@@ -9,10 +9,10 @@ def edt(b,h,pool,d=28):
 if __name__=='__main__':
     po=mp.get_context('fork').Pool(4); S=lambda b,h=H:edt(~b,h,po)-edt(b,h,po)
     f0=np.load('da_f.npy'); O=f0<0; w=edt(~O,H,po); r=.017; c=edt(w<r,H,po)-r   # c>0: trong khối đã lấp khe
-    ho=np.ones_like(f0)*.8; ho*=1-np.exp(-((A-.175)**2+(Y-1.33)**2)/.055**2)*.9   # nách để thoáng
+    ho=np.ones_like(f0)*.8; ho*=1-np.exp(-((A-.175-LX)**2+(Y-1.33-LY)**2)/.055**2)*.9   # nách để thoáng
     ho*=1-(bs(.055,.02,A)*bs(.70,.78,Y)*bs(.90,.86,Y))                              # đáy chậu, khe đùi giữ hình cũ
     ho*=1-bs(.05,.03,A)*bs(.84,.78,Y)
-    ct=(A-.473)*.508-(Y-1.068)*.480+(Z-.173)*.716; ban=np.maximum(bs(-.028,-.002,ct)*(A>.40),bs(-.028,-.002,.8*(Z-.050)-.6*(Y-.045))*(Y<.12)*(A<.3))
+    ct=doc_co_tay(A,Y,Z); ban=np.maximum(bs(-.028,-.002,ct)*(A>.40),bs(-.028,-.002,.8*(Z-.050)-.6*(Y-.045))*(Y<.12)*(A<.3))
     d0=S(O); d=np.minimum(d0,-c*1.)*ho+d0*(1-ho); print('khe',time.time()-T0)
     d=S(nd.gaussian_filter(d,1.2)<0); np.save('muot_d.npy',d);
     np.savez('muot_ban.npz',ban=ban.astype('f4'))

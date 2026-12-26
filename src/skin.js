@@ -78,7 +78,8 @@ export class Skin {
   }
 
   /** Figure.show gọi vào đây. Lớp cơ và lớp xương chỉ dùng phần đầu. */
-  show(isSkin) {
+  show(isSkin, hasHead = true) {
+    this.mesh.visible = isSkin || hasHead; // xem riêng bộ xương thì hộp sọ thay cho đầu
     this.mesh.geometry.setDrawRange(isSkin ? 0 : this.headStart, Infinity);
     this.material.color.set(isSkin ? STONE : BESIDE_MUSCLES);
   }

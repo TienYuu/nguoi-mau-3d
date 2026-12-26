@@ -24,5 +24,5 @@ khop=np.maximum.reduce([.9*G(Y,1.475,.045)*(A<.17)*np.ones_like(Z),G(Y,.10,.06)*
   .85*G(Y,1.19,.10)*bs(.095,.125,A)*(A<.20)*(Z<.10)*(Z>-.07),   # sườn, cơ răng cưa
   1.*bs(.055,.025,A)*bs(.81,.86,Y)*bs(1.04,.98,Y)*np.ones_like(Z),   # chậu: mảng nhẵn trung tính
   .5*G(Y,1.33,.10)*(Z<-.02)*(A<.2)])
-CT=(A-.473)*.508-(Y-1.068)*.480+(Z-.173)*.716; ban=np.maximum(bs(-.028,-.002,CT)*(A>.40),bs(-.028,-.002,.8*(Z-.050)-.6*(Y-.045))*(Y<.12)*(A<.3)); khop=khop*(1-ban)
+CT=doc_co_tay(A,Y,Z); ban=np.maximum(bs(-.028,-.002,CT)*(A>.40),bs(-.028,-.002,.8*(Z-.050)-.6*(Y-.045))*(Y<.12)*(A<.3)); khop=khop*(1-ban)
 f=-(D1*(1-khop)+D2*khop)*(1-ban)-D0*ban; f1=nd.gaussian_filter(f.astype('f4'),1.7); f2=nd.gaussian_filter(f.astype('f4'),.8); f=f1*(1-ban)+f2*ban-.0014*(1-ban); np.save('da_f.npy',f.astype('f4'))

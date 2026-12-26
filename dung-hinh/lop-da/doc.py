@@ -19,3 +19,12 @@ def glb(f=GOC+'/model/nguoi-mau.glb'):
         c=M['co']; c['I']=c['I'][:n]; k=c['I'].max()+1
         for a in ('P','N','J','W','C','CO'): c[a]=c[a][:k]
     return M,j
+def _khop(j,ten):
+    """Vị trí một khớp ở tư thế nghỉ."""
+    n=j['nodes']; cha={c:i for i,x in enumerate(n) for c in x.get('children',[])}; i=next(k for k,x in enumerate(n) if x.get('name')==ten); p=np.zeros(3)
+    while i is not None: p=p+np.array(n[i].get('translation',[0,0,0])); i=cha.get(i)
+    return p
+_J=glb()[1]; CX,CY,CZ=_khop(_J,'wrist.L'); LX,LY,_=_khop(_J,'upperarm01.L')-[.163,1.393,0]   # cổ tay trái; vai lệch so với lúc đặt các số ở vùng vai của lớp da
+def doc_co_tay(a,y,z):
+    """Toạ độ dọc cẳng tay tính từ cổ tay (m, dương về phía bàn tay). a: |x|."""
+    return (a-CX)*.508-(y-CY)*.480+(z-CZ)*.716
