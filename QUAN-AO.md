@@ -16,7 +16,7 @@ Rút ra từ bộ quần áo luyện công đã duyệt. Muốn thêm bộ mới
 |---|---|---|---|
 | 1 | Cắt ở thế dang chéo tay, chân mở nhẹ | tay giơ 52 độ, chân dang 11 độ | Ở giữa tầm cử động, nên giơ tay hay khép tay đều không dồn vải quá nhiều. Thế này nằm trong `dung-hinh/the_may_ao.mjs` |
 | 2 | Vải bám theo bao lồi của thân, không theo từng khối cơ | nhích ra 1,2 cm | Theo từng khối cơ thì ngực, bụng hằn cục |
-| 3 | Thân áo rộng dần xuống gấu | nửa bề ngang 17,4 cm ở ngực, 22,6 cm ở gấu | Phần dư ở gấu tự thành nếp dọc. Bản đầu để gấu 26,8 cm thì quá rộng; 21,2 cm thì ngồi xuống vạt áo bị hất lên |
+| 3 | Thân áo rộng dần xuống gấu | nửa bề ngang 17,4 cm ở ngực, 24,5 cm ở gấu | Phần dư ở gấu tự thành nếp dọc. Bản đầu để gấu 26,8 cm thì quá rộng; dưới 23 cm thì xuống tấn sâu vạt áo bị hất lên |
 | 4 | Ống tay, ống quần rộng khoảng gấp rưỡi tay, chân, rồi thu lại ở chỗ bo | tay 7,0 thu còn 3,6 cm; quần 10,0 thu còn 4,6 cm (bán kính) | Vải thừa phồng ngay trên chỗ bo |
 | 5 | Tam giác vải đều nhau | cạnh 2,7 cm | To hơn thì nếp gãy góc, nhỏ hơn thì vải nhàu và chạy chậm |
 | 6 | Mép cổ trước thấp hơn sau | dốc 0,30 | Cổ người nghiêng ra trước |
