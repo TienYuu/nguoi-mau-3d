@@ -6,7 +6,7 @@ const TYPES = { i1: Int8Array, u1: Uint8Array, i2: Int16Array, u4: Uint32Array }
 const STONE = '#8f9092', BESIDE_MUSCLES = '#a9aaa8'; // màu xám tượng; đầu sáng hơn một chút khi xem lớp cơ cho hợp màu cơ
 
 /** Đọc tệp lưới: u32 độ dài phần đầu, JSON mô tả từng mảng, rồi dữ liệu. */
-function readMesh(buffer) {
+export function readMesh(buffer) {
   const length = new DataView(buffer).getUint32(0, true), start = 4 + length;
   const arrays = {};
   for (const { ten, kieu, so, k, nm, o } of JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, length)))) {
@@ -16,14 +16,14 @@ function readMesh(buffer) {
 }
 
 // Da dời theo cơ nằm dưới: `_chu` bốn cơ gần nhất, `_phan` phần của từng cơ, `_day` độ dời khi co một đơn vị.
-const VERTEX = `attribute vec4 _chu;
+export const VERTEX = `attribute vec4 _chu;
 attribute vec4 _phan;
 attribute vec3 _day;
 attribute float _che; // 1: nằm dưới quần áo
 uniform float dressed;
 ${pose(false)}`;
 const UNDER = '0.012'; // da dưới quần áo co vào bao nhiêu (m)
-const PUSH = `float share = dot(_phan, vec4(1.0)), swell = 0.0;
+export const PUSH = `float share = dot(_phan, vec4(1.0)), swell = 0.0;
   for (int i = 0; i < 4; i++) swell += _phan[i] * texelFetch(figure, ivec2(int(_chu[i] + 0.5), 2), 0).x;
   rest += _day * figureSize.y * swell / max(share, 0.01);
   rest -= normal * _che * dressed * ${UNDER};`;

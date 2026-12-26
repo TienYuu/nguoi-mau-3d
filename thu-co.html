@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thử lớp cơ mới với bài chống đẩy</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="xem-thu/xem-thu.css">
+</head>
+<body>
+<main id="stage"><p id="status" role="status">Đang tải người mẫu…</p></main>
+<aside>
+  <h1>Chống đẩy: cơ mới và cơ cũ</h1>
+  <fieldset id="views">
+    <legend>Lớp cơ</legend>
+    <label><input type="radio" name="view" value="shell" checked> Mới, liền khối</label>
+    <label><input type="radio" name="view" value="blocks"> Mới, tách khối</label>
+    <label><input type="radio" name="view" value="muscles"> Cũ</label>
+  </fieldset>
+  <label class="check"><input id="tinted" type="checkbox" checked> Tô nhóm cơ của bài</label>
+  <label class="check"><input id="playing" type="checkbox" checked> Chạy động tác</label>
+  <label class="wide">Thời điểm trong động tác <input id="moment" type="range" min="0" max="1" step="0.005" value="0"></label>
+  <p id="readout"></p>
+  <p class="note">Đỏ là cơ chính (ngực, vai), cam nhạt là cơ phụ (tay sau, bụng). Kéo để xoay, chụm hoặc lăn để phóng to.</p>
+  <p class="note">Người mẫu 3D: khối cơ và bộ xương từ Écorché (github.com/Charleeh/ecorche), CC BY-SA 4.0, đã chỉnh sửa. Based on BodyParts3D, © The Database Center for Life Science, CC BY 4.0, and Z-Anatomy by Gauthier Kervyn, CC BY-SA 4.0. Da, đầu, bàn tay và bàn chân: MakeHuman, CC0.</p>
+</aside>
+<script type="module" src="xem-thu/thu-co.js"></script>
+</body>
+</html>

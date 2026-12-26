@@ -58,9 +58,10 @@ figure.update();
 | `object` | cây xương và lưới, đưa vào `scene`. Xương lấy bằng `getObjectByName('upperarm01L')`: tên trong tệp bỏ dấu chấm |
 | `update(giây)` | tính lại độ co của mọi cơ và cho vải chạy thêm chừng ấy giây. Gọi sau mỗi lần đổi tư thế |
 | `addSkin(dữ liệu)` | gắn lớp da và đầu người, khi không truyền tệp da cho `loadFigure` hay `parseFigure` |
+| `addShell(dữ liệu)` | gắn vỏ cơ, phiên bản lớp cơ thứ hai. Dữ liệu là `await unpack(...)` của `model/vo-co.bin` |
 | `addOutfit(dữ liệu, { color, trim })` | mặc quần áo ngoài lớp da, trả về `Outfit` (đổi màu vải và màu viền bằng `setColor(color, trim)`). Dữ liệu là `await unpack(...)` của `model/ao-luyen-cong.bin`. Chỉ hiện ở `show('skin')` |
 | `wear(có)` | mặc hay cởi |
-| `show(kiểu)` | `'skin'` lớp da (không tô màu nhóm cơ), `'muscles'` (mặc định) chỉ cơ, `'deep'` bóc lớp cơ ngoài, `'core'` chỉ còn cơ sâu, `'both'` xương với cơ mờ, `'bones'` chỉ bộ xương, có cả hộp sọ |
+| `show(kiểu)` | `'skin'` lớp da (không tô màu nhóm cơ), `'muscles'` (mặc định) chỉ cơ, `'deep'` bóc lớp cơ ngoài, `'core'` chỉ còn cơ sâu, `'both'` xương với cơ mờ, `'bones'` chỉ bộ xương, có cả hộp sọ. Đã `addShell` thì có thêm `'shell'` vỏ cơ liền khối và `'blocks'` vỏ cơ tách khối |
 | `viewFor(mã)` | kiểu xem để thấy được nhóm hay cơ đó: cơ trám bị cơ thang che kín nên trả về `'deep'` |
 | `paint(mã, { color, strength, tension })` | tô một nhóm hoặc một cơ. `tension` 0 đến 1 là độ gồng thêm, dùng cho bài giữ yên như plank |
 | `unpaint()` | bỏ mọi màu tô và độ gồng |
@@ -82,7 +83,26 @@ Hệ trục: x sang trái người mẫu, y lên, z ra trước mặt, đơn v�
 
 Chỉnh độ mạnh khi co: `BULGE`, `THINNEST`, `THICKEST` ở đầu `src/figure.js`.
 
+## Hai phiên bản lớp cơ
+
+| | Mặc định | Vỏ cơ (từ bản 3.9) |
+|---|---|---|
+| Tệp | có sẵn trong `nguoi-mau.glb` | thêm `model/vo-co.bin`, 11 MB |
+| Kiểu xem | `'muscles'`, `'deep'`, `'core'`, `'both'` | `'shell'` liền khối, `'blocks'` tách khối |
+| Hình | từng cơ là một khối riêng, cả cơ sâu | mặt ngoài chia thành các cơ nằm khít nhau, có rãnh, thớ, gân, đầu và cơ mặt |
+| Bóc được lớp ngoài | có | không, chỉ có cơ nhìn thấy từ ngoài |
+
+```js
+import { unpack } from './nguoi-mau-3d.min.js';
+figure.addShell(await unpack(await (await fetch('vo-co.bin')).arrayBuffer()));
+viewer.show('shell'); // hoặc 'blocks'
+```
+
+Hai phiên bản dùng chung bộ xương, tệp chuyển động, mã nhóm cơ và lệnh `paint`. Xem cạnh nhau với bài chống đẩy ở [thu-co.html](https://tienyuu.github.io/nguoi-mau-3d/thu-co.html).
+
 ## Giới hạn
+
+- Vỏ cơ có khoảng 474 nghìn tam giác (tính cả lõi tối chỉ vẽ khi tách khối). Chưa đo tốc độ trên điện thoại. Bàn tay, bàn chân chỉ là khối trơn.
 
 - Bản 3.8 dời khớp vai ra ngoài 18 mm mỗi bên, ra trước 22 mm, xuống 11 mm. Tệp chuyển động soạn cho bản cũ vẫn chạy, nhưng bài có tay chống sàn, nắm xà hay chạm vào người nên dựng lại để bàn tay đúng chỗ.
 - Quần áo được tính bằng vật lý ngay lúc chạy, thêm khoảng 7 đến 9 mili giây mỗi khung hình trên máy đã thử, chưa đo trên điện thoại. Hai lớp vải ép sát nhau (nách, giữa hai đùi) có lúc lồng nhẹ vào nhau.
@@ -99,6 +119,7 @@ Chỉ cần khi muốn đổi hình. Cần Python với `numpy scipy pillow trim
 ```
 python -I dung-hinh/xuat.py     # khoảng 1,5 phút, ghi model/nguoi-mau.glb và dung-hinh/khung.json
 python dung-hinh/xuat_da.py     # khoảng 3 phút, ghi model/lop-da.bin, chỉ cần khi hình cơ thay đổi
+python dung-hinh/xuat_vo.py     # khoảng 2 phút, ghi model/vo-co.bin, chạy sau xuat_da.py
 npm install && npm run build    # ghi dist/
 npm test
 ```
@@ -113,6 +134,9 @@ npm test
 | `dung-hinh/khoi_co.py` | đặt từng khối cơ vào khung xương, thớ cơ, đường đo chiều dài, hướng phồng |
 | `dung-hinh/ban_tay.py` | nắn bàn tay MakeHuman theo đúng khớp ngón của bộ xương thật |
 | `dung-hinh/xuat_da.py`, `dung-hinh/lop-da/` | dựng lớp da, bàn tay chi tiết và đầu người |
+| `dung-hinh/xuat_vo.py`, `dung-hinh/vo-co/` | dựng vỏ cơ từ mặt ngoài của lớp da |
+| `src/shell.js` | vỏ cơ trong app: thớ, rãnh, gân, tách khối |
+| `thu-co.html`, `xem-thu/thu-co.js` | trang so sánh hai phiên bản lớp cơ |
 | `src/skin.js` | lớp da trong app: đi theo xương, phồng theo cơ nằm dưới |
 | `dung-hinh/can_doi.py` | chỉnh cỡ từng cơ về gần số đo người thật, dựng cơ nhiều chân thắt lưng |
 | `dung-hinh/cho_bam.py` | bảng nguyên uỷ và bám tận: đầu nào của cơ dính vào xương nào |

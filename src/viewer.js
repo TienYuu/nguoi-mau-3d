@@ -4,9 +4,9 @@ import {
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-/** Chỉnh đèn theo lớp đang xem. Lớp da: ánh sáng phòng chụp tượng, một bên tối dần để khối nổi lên. Lớp cơ: sáng đều để thấy rõ thớ. */
+/** Chỉnh đèn theo lớp đang xem. Lớp da và vỏ cơ: ánh sáng phòng chụp tượng, một bên tối dần để khối nổi lên. Lớp cơ: sáng đều để thấy rõ thớ. */
 export function lightStage({ scene, sun, rim, fill }, view) {
-  const isSkin = view === 'skin';
+  const isSkin = ['skin', 'shell', 'blocks'].includes(view);
   scene.environmentIntensity = isSkin ? 0.26 : 0.5;
   sun.position.set(...(isSkin ? [1.5, 3.4, 2.1] : [1.7, 3.6, 2.7]));
   rim.position.set(...(isSkin ? [-3, 1.9, -1.6] : [-2.5, 2.4, -2.6]));
