@@ -2,7 +2,7 @@
 
 Bộ quy tắc và số liệu để một người mẫu 3D cử động như người thật: khớp nào đi được tới đâu, khớp nào kéo theo khớp nào, cơ và gân dài ngắn ra sao theo góc khớp, đứng thế nào thì không ngã. Dùng được cho mọi app sau này, kể cả khi app vẽ hình bằng công cụ khác.
 
-- **Số liệu gốc:** [`chuan/chuan.json`](chuan/chuan.json), bản 1.0.0. Ngôn ngữ nào cũng đọc được. Bảng trong tài liệu này chép từ đó; nếu khác nhau thì tệp JSON đúng.
+- **Số liệu gốc:** [`chuan/chuan.json`](chuan/chuan.json), bản 1.1.0. Ngôn ngữ nào cũng đọc được. Bảng trong tài liệu này chép từ đó; nếu khác nhau thì tệp JSON đúng.
 - **Mã chạy sẵn:** `src/standard/`, có trong `dist/nguoi-mau-3d.min.js`.
 - **Xem thử:** https://tienyuu.github.io/nguoi-mau-3d/quy-chuan.html
 
@@ -32,6 +32,8 @@ Quy ước trục dựa theo khuyến nghị của Hội Cơ sinh học quốc t
 | `neck.turn` | Xoay cổ sang trái / Xoay cổ sang phải | −80 đến 80 | −90 đến 90 | 500 | [2] |
 | `neck.lean` | Nghiêng cổ sang trái / Nghiêng cổ sang phải | −45 đến 45 | −50 đến 50 | 400 | [2] |
 | `shoulder.raise` | Giơ cánh tay / không có | 0 đến 169 | 0 đến 180 | 1000 | [3] |
+| `scapula.out` | Đưa bả vai ra trước (mở) / Kéo bả vai ra sau (khép) | −18 đến 15 | −25 đến 25 | 300 | [36] ước lượng |
+| `scapula.lift` | Nâng bả vai (nhún vai) / Hạ bả vai | −4 đến 33 | −10 đến 42 | 300 | [37] [36] ước lượng |
 | `shoulder.turn` | Xoay ngoài cánh tay / Xoay trong cánh tay | −73 đến 107 | −90 đến 125 | 2000 | [4] |
 | `elbow.flex` | Gập khuỷu / Duỗi khuỷu | 0 đến 145 | −6 đến 155 | 1450 | [3] [5] |
 | `forearm.turn` | Ngửa bàn tay / Sấp bàn tay | −77 đến 85 | −88 đến 95 | 2000 | [3] |
@@ -44,7 +46,7 @@ Quy ước trục dựa theo khuyến nghị của Hội Cơ sinh học quốc t
 | `ankle.flex` | Kéo mũi chân lên / Duỗi mũi chân | −55 đến 20 | −65 đến 28 (chịu tải −65 đến 46) | 610 | [3] [6] [5] |
 | `toe.flex` | Gập ngón chân lên (nhón gót) / Gập ngón chân xuống | −30 đến 65 | −40 đến 75 | 600 | ước lượng |
 
-Vai có thêm `shoulder.plane`, là hướng giơ tay: 0 là sang bên, 90 là ra trước, số âm là ra sau. Khung chậu có `pelvis.flex`, `pelvis.lean`, `pelvis.turn` để nghiêng cả người, không có giới hạn khớp.
+Vai có thêm `shoulder.plane`, là hướng giơ tay: 0 là sang bên, 90 là ra trước, số âm là ra sau. Hai góc bả vai là phần chủ động, cộng thêm vào nhịp vai tự có; `scapula.back` đo cả hai phần gộp lại. Khung chậu có `pelvis.flex`, `pelvis.lean`, `pelvis.turn` để nghiêng cả người, không có giới hạn khớp.
 
 Nguồn chung về tốc độ [5]. Tầm từng đốt sống ở mục `spine` của tệp JSON: thắt lưng gập nhiều nhưng xoay rất ít, lưng trên xoay nhiều, đốt cổ C1 một mình lo hơn 40 độ xoay đầu.
 
@@ -61,6 +63,7 @@ Cơ bắc qua hai khớp thì khớp này duỗi, khớp kia bị giữ lại. �
 ## 4. Khớp kéo theo khớp
 
 - **Nhịp vai.** Giơ tay không chỉ là việc của khớp vai. Từ khoảng 25 độ trở đi, bả vai xoay lên tới 48 độ và xương đòn tự xoay 31 độ. [11] ước lượng
+- **Khép bả vai.** Khuỷu lùi về ngang hoặc ra sau thân (đáy chống đẩy, cuối nhịp chèo tạ, dip) thì hai bả vai tự trượt lại gần nhau, thêm tới 15 độ ở xương đòn, và phiến bả vai xoay ngoài gấp 1,4 lần để ôm sát xương sườn. Đẩy tay ra xa thì bả vai mở ra trước. Trong bài chống đẩy mẫu, từ lúc đẩy hết lên tới đáy hai mỏm vai gần lại khoảng 7 cm. [35] [36] ước lượng
 - **Cúi người.** 30 độ đầu thắt lưng gập nhiều hơn háng (tỉ lệ 1,9), đoạn giữa gần bằng nhau (0,9), 30 độ cuối chủ yếu là háng (0,4). [12]
 - **Cột sống.** Xoay thì tự kéo theo nghiêng: cổ giữa và lưng nghiêng cùng bên, thắt lưng nghiêng ngược bên. [1] [13] [14]
 - **Khoá gối.** Trong 20 độ duỗi cuối, cẳng chân tự xoay ra ngoài chừng 15 độ. [15]
@@ -74,6 +77,48 @@ Cơ bắc qua hai khớp thì khớp này duỗi, khớp kia bị giữ lại. �
 4. **Cơ căng quá thì khớp dừng.** Với chân thẳng, lực căng thụ động của cơ bán màng ở đùi sau vượt sức co lớn nhất của chính nó trong khoảng 75 đến 90 độ gập háng, khớp với tầm nâng chân thẳng đo trên người thật.
 
 Có số liệu cho 20 mẫu tên cơ hoặc nhóm cơ, gồm các cơ chính ở chân, vai và khuỷu. Nguồn cánh tay đòn: [16] [8] [21] [22] [23] [24] [25]. Các cơ còn lại tính theo hình học của người mẫu 3D.
+
+**Danh mục cơ.** Mục `anatomy` của tệp JSON ghi 124 tên cơ (tính một bên): thuộc nhóm nào, nằm lớp nào (1 ngoài, 2 giữa, 3 sâu) và tạo ra chuyển động nào. Bản 1.1 bổ sung 40 cơ mỗi bên và hai nhóm mới `giua_vai`, `gap_hong`. [39] ước lượng
+
+| Mã | Nhóm | Số cơ mỗi bên | Cơ bổ sung ở bản 1.1 |
+|---|---|---|---|
+| `cang_chan` | Cẳng chân | 9 | không |
+| `nguc` | Ngực | 5 | ngực bé, dưới đòn |
+| `xo` | Lưng xô | 2 | không |
+| `thang` | Cơ thang | 3 | không |
+| `vai_sau` | Vai sau | 5 | dưới vai |
+| `vai` | Vai trước và giữa | 2 | không |
+| `tay_truoc` | Tay trước | 4 | không |
+| `tay_sau` | Tay sau | 4 | không |
+| `cang_tay` | Cẳng tay | 23 | ngửa, sấp vuông, duỗi ngón trỏ |
+| `bung` | Bụng | 1 | không |
+| `lien_suon` | Liên sườn | 4 | chéo bụng trong, ngang bụng |
+| `lung_duoi` | Lưng dưới | 10 | chậu sườn thắt lưng, chậu sườn ngực, dài ngực, bán gai ngực, gai ngực, nhiều chân thắt lưng, nhiều chân ngực, vuông thắt lưng, răng sau dưới |
+| `mong` | Mông | 10 | mông bé, hình lê, sinh đôi dưới, sinh đôi trên, bịt ngoài, bịt trong, vuông đùi |
+| `dui_truoc` | Đùi trước | 5 | rộng giữa |
+| `dui_sau` | Đùi sau | 4 | không |
+| `dui_trong` | Đùi trong | 6 | khép ngắn, khép bé |
+| `bap_chan` | Bắp chân | 6 | khoeo, gan chân gầy |
+| `co` | Cổ | 14 | chậu sườn cổ, dài đầu, dài cổ, bán gai đầu, bán gai cổ, gối cổ |
+| `giua_vai` | Giữa hai bả vai | 3 | trám lớn, trám bé, răng sau trên |
+| `gap_hong` | Cơ gập háng sâu | 2 | thắt lưng lớn, chậu |
+
+Chưa có trong người mẫu: cơ hoành và cơ sàn chậu (không có trong nguồn dữ liệu); cơ liên sườn; cơ mặt và cơ nhai; các cơ nhỏ dưới chẩm, cơ nhiều chân ở cổ, cơ xoay đốt sống, cơ ức giáp; các cơ nhỏ trong bàn tay và bàn chân.
+
+## 5b. Cơ ép vào nhau
+
+Hai khối thịt không đi xuyên qua nhau. Khi khớp gập sâu, phần bị kẹp dẹt xuống và phình sang hai bên.
+
+| Chỗ ép | Bắt đầu chạm | Ép hết mức | Nguồn |
+|---|---|---|---|
+| Cẳng tay và bắp tay | khuỷu gập 115° | 145° | ước lượng |
+| Bắp chân và đùi sau | gối gập 130° | 152° | [38] |
+| Đùi và bụng dưới | háng gập 100° | 130° | ước lượng |
+| Giữa hai bả vai (cơ trám, cơ thang giữa) | bả vai khép 5° | 25° | [36] [35] ước lượng |
+
+- Ở khuỷu, gối và háng, một mặt phẳng đi qua khớp chia đôi góc giữa hai đoạn chi. Mỗi khối phải ở yên phía của mình; phần lấn sang bị đẩy về và 45% độ lấn chuyển thành phình ngang (ước lượng).
+- Giữa hai bả vai thì cơ trám và cơ thang giữa ngắn lại nên tự dồn lên thành gờ dọc hai bên cột sống.
+- `pressedAreas(angles)` cho biết chỗ nào đang ép, mạnh tới đâu. App vẽ bằng công cụ khác có thể dùng `creasePlane` để tự ngăn hai khối.
 
 ## 6. Tác động vật lý
 
@@ -130,6 +175,7 @@ console.log(efforts(body, pose).groups);
 
 | Hàm | Việc |
 |---|---|
+| `pressedAreas(angles)`, `creasePlane(area, pose, side)` | chỗ cơ ép vào nhau; mặt ngăn giữa hai khối |
 | `Skeleton.fromGltf(json)` | lấy bộ xương từ tệp GLB, không cần vẽ hình (chạy được trong Node) |
 | `measureJoints(body, pose)` | đo mọi góc khớp của một tư thế |
 | `jointLimits(angles)`, `limitJoints(angles)` | tầm của từng khớp khi xét cả các khớp khác; kéo góc quá tầm về trong tầm |
@@ -148,6 +194,8 @@ console.log(efforts(body, pose).groups);
 
 - Chỗ nào ghi `estimate` trong tệp JSON (ở đây là "ước lượng") là số tự chọn cho hợp lý, chưa có nghiên cứu đứng sau.
 - Hai chuyển động kèm được làm nhẹ còn 40%: xoay cẳng chân khi khoá gối và nghiêng kèm khi xoay cổ.
+- Ép cơ mới tính ở khuỷu, gối, háng và giữa hai bả vai. Nách, bàn tay chạm vai và hai đùi chạm nhau chưa tính. Bộ này chưa tính lực ép.
+- Tầm mở bả vai ra trước là ước lượng; tầm khép suy từ các bài tập khép bả vai [36].
 - Chưa có: nghiêng bàn chân vào trong và ra ngoài, ngón tay tự co khi ngửa cổ tay, lực ngang ở sàn, lực đạp khi nhảy.
 - Sức gắng tính cho lúc giữ yên tư thế, chia theo nhóm cơ chứ không từng cơ. Bám xà, vòng hay ghế thì phần thăng bằng không được soi.
 - Cổ tay gập và nghiêng cùng lúc tới sát giới hạn thì đo lại có thể lệch tới khoảng 6 độ; các khớp khác dưới 1,5 độ.
@@ -194,3 +242,8 @@ console.log(efforts(body, pose).groups);
 32. [Flash và Hogan 1985, quỹ đạo giật ít nhất](https://pmc.ncbi.nlm.nih.gov/articles/PMC6565116)
 33. [Số đo đầu mặt người châu Á (nam cao 1,725 m)](https://pmc.ncbi.nlm.nih.gov/articles/PMC3897424/table/pone-0085299-t002)
 34. [Chiều cao đầu so với chiều cao người, nam Nhật](https://www.jstage.jst.go.jp/article/jshhe1931/23/2/23_2_55/_article)
+35. [Suprak 2013, bả vai xoay thế nào khi chống đẩy](https://nata.kglmeridian.com/view/journals/attr/48/6/article-p826.xml)
+36. [Oyama 2010, xương đòn và bả vai trong các bài khép bả vai](https://chs.uky.edu/sites/default/files/2023-12/Oyama_2010_Three-Dimensional%20Scapular%20and%20Clavicular%20Kinematics.pdf)
+37. [Tầm nâng và hạ bả vai của 907 nam khoẻ](https://jointdrs.org/abstract/517)
+38. [Zelle 2007, đùi và bắp chân chạm nhau khi gập gối sâu](https://www.pubmed.gov/17512647/)
+39. [OpenStax, Giải phẫu và sinh lý, chương hệ cơ](https://openstax.org/books/anatomy-and-physiology/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs)

@@ -1,4 +1,4 @@
-import { balance, bendRhythm, buildMotion, buildPose, checkPose, createClip, efforts, jointLimits, JOINTS, loadFigure, PhysicsOverlay, readMotion, stand, Viewer } from '../dist/nguoi-mau-3d.min.js';
+import { balance, bendRhythm, buildMotion, buildPose, checkPose, createClip, efforts, jointLimits, JOINTS, loadFigure, PhysicsOverlay, pressedAreas, readMotion, stand, Viewer } from '../dist/nguoi-mau-3d.min.js';
 
 const $ = id => document.getElementById(id);
 const fill = (select, entries) => select.replaceChildren(...entries.map(([value, label]) => new Option(label, value)));
@@ -14,15 +14,16 @@ const BUILT = {
   side: ['Dang tay lên cao', there(both({ 'shoulder.raise': 168, 'shoulder.plane': 8, 'shoulder.turn': 70 }), 2.4)],
   front: ['Đưa tay ra trước lên cao', there(both({ 'shoulder.raise': 165, 'shoulder.plane': 88, 'shoulder.turn': 60 }), 2.4)],
   curl: ['Gập khuỷu, ngửa bàn tay', there(both({ 'elbow.flex': 142, 'forearm.turn': 80, 'shoulder.raise': 6, 'shoulder.plane': 60 }), 1.6)],
+  blades: ['Khép, mở và nhún bả vai', [{ time: 0, angles: {} }, { time: 1.4, angles: both({ 'scapula.out': -18 }) }, { time: 2, angles: both({ 'scapula.out': -18 }) }, { time: 4, angles: both({ 'scapula.out': 15 }) }, { time: 5.4, angles: {} }, { time: 6.4, angles: both({ 'scapula.lift': 26 }) }, { time: 7.6, angles: {} }]],
   kick: ['Nâng chân thẳng', there({ 'hip.flex.L': 88, 'knee.flex.L': 0, 'ankle.flex.L': 0, 'hip.flex.R': 0, 'knee.flex.R': 6, ...both({ 'shoulder.raise': 35, 'shoulder.plane': 0 }) }, 2.4)],
   twist: ['Xoay thân và cổ', [{ time: 0, angles: {} }, { time: 1.6, angles: { 'lumbar.turn': 7, 'thorax.turn': 34, 'neck.turn': 55 } }, { time: 4.6, angles: { 'lumbar.turn': -7, 'thorax.turn': -34, 'neck.turn': -55 } }, { time: 6.2, angles: {} }]],
 };
 const FILES = { 'cuon-ta': 'Cuốn tạ tay trước', 'chong-day': 'Chống đẩy', 'nang-ngang': 'Nâng tạ sang ngang' };
-const REGIONS = { hip: 'Háng', knee: 'Gối', ankle: 'Cổ chân', lumbar: 'Thắt lưng', thorax: 'Lưng trên', neck: 'Cổ', shoulder: 'Vai', elbow: 'Khuỷu', forearm: 'Cẳng tay', wrist: 'Cổ tay', pelvis: 'Khung chậu' };
+const REGIONS = { hip: 'Háng', knee: 'Gối', ankle: 'Cổ chân', lumbar: 'Thắt lưng', thorax: 'Lưng trên', neck: 'Cổ', shoulder: 'Vai', scapula: 'Bả vai', elbow: 'Khuỷu', forearm: 'Cẳng tay', wrist: 'Cổ tay', pelvis: 'Khung chậu' };
 const EXTRA = [['pelvis.flex', 'Nghiêng khung chậu ra trước', -90, 90], ['shoulder.plane', 'Hướng giơ tay: 0 sang bên, 90 ra trước', -90, 130]];
 const COLOURS = { fibre: 'Độ dài của thớ cơ', effort: 'Sức gắng để giữ tư thế', none: 'Không tô' };
 const LEGENDS = { fibre: 'Đỏ: đang co ngắn. Xanh: đang bị kéo dài. Xám: gần độ dài khoẻ nhất.', effort: 'Càng đỏ thì cơ càng phải gắng sức chống lại trọng lực (người 70 kg, tay không).', none: '' };
-const VIEWS = { muscles: 'Cơ', both: 'Xương với cơ mờ', bones: 'Bộ xương' };
+const VIEWS = { muscles: 'Cơ', deep: 'Bóc lớp cơ ngoài', core: 'Chỉ cơ sâu', both: 'Xương với cơ mờ', bones: 'Bộ xương' };
 const GROUPS = {};
 
 const tidy = value => String(Math.round(value)).replace('-', '−');
@@ -90,11 +91,13 @@ try {
     if (count++ % 12) return;
     const { faults, angles: measured } = checkPose(rig, now, { contacts: state.contacts }), best = {};
     for (const [key, share] of Object.entries(work.groups)) { const group = key.slice(0, -2); best[group] = Math.max(best[group] ?? 0, share); }
+    const pressed = [...new Set(pressedAreas(measured).filter(({ amount }) => amount > .1).map(({ name }) => name.toLowerCase()))];
     const hard = Object.entries(best).filter(([, share]) => share > .08).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([group, share]) => `${GROUPS[group]} ${Math.round(share * 100)}%`);
     $('report').replaceChildren(...lines([
       [state.contacts.length ? (state.margin >= 0 ? `Thăng bằng: trọng tâm cách mép vùng tì ${Math.round(state.margin * 100)} cm` : `Mất thăng bằng: trọng tâm ra ngoài vùng tì ${Math.round(-state.margin * 100)} cm`) : 'Không chạm sàn', state.margin < 0 ? 'bad' : 'good'],
       [hard.length ? `Gắng sức nhiều nhất: ${hard.join(', ')}` : 'Gần như không phải gắng sức'],
-      [`Háng ${tidy(measured['hip.flex.L'])}°, gối ${tidy(measured['knee.flex.L'])}°, cổ chân ${tidy(measured['ankle.flex.L'])}°, vai ${tidy(measured['shoulder.raise.L'])}°, khuỷu ${tidy(measured['elbow.flex.L'])}°`],
+      [`Háng ${tidy(measured['hip.flex.L'])}°, gối ${tidy(measured['knee.flex.L'])}°, cổ chân ${tidy(measured['ankle.flex.L'])}°, vai ${tidy(measured['shoulder.raise.L'])}°, bả vai ${measured['scapula.back.L'] < 0 ? 'mở' : 'khép'} ${tidy(Math.abs(measured['scapula.back.L']))}°, khuỷu ${tidy(measured['elbow.flex.L'])}°`],
+      ...(pressed.length ? [[`Đang ép vào nhau: ${pressed.join(', ')}`]] : []),
       ...faults.slice(0, 4).map(({ name, level, value, kind: type }) => [`${level === 'error' ? 'Sai' : 'Sát giới hạn'}: ${name}${type === 'range' ? ` ${tidy(value)}°` : ''}`, level === 'error' ? 'bad' : 'near']),
     ]));
   };

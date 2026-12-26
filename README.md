@@ -1,6 +1,6 @@
 # Người mẫu 3D
 
-Người mẫu giải phẫu chạy trên web bằng three.js. 167 cơ và tấm gân, mỗi cái là một khối 3D kín có bề dày thật, bám vào bộ xương thật: đủ 24 đốt sống, xương sườn, bả vai, bàn tay, bàn chân. Khi người mẫu cử động, mỗi khối tự phồng lên lúc ngắn lại và dẹt đi lúc bị kéo dài.
+Người mẫu giải phẫu chạy trên web bằng three.js. 247 cơ và tấm gân, chia ba lớp ngoài, giữa, sâu, mỗi cái là một khối 3D kín có bề dày thật, bám vào bộ xương thật: đủ 24 đốt sống, xương sườn, bả vai, bàn tay, bàn chân. Khi người mẫu cử động, mỗi khối tự phồng lên lúc ngắn lại và dẹt đi lúc bị kéo dài. Hai khối bị kẹp vào nhau thì dẹt xuống và phình sang bên, không đi xuyên qua nhau.
 
 ![Người mẫu](xem-thu/anh.png)
 
@@ -48,18 +48,19 @@ figure.update();
 |---|---|
 | `object` | cây xương và lưới, đưa vào `scene`. Xương lấy bằng `getObjectByName('upperarm01L')`: tên trong tệp bỏ dấu chấm |
 | `update()` | tính lại độ co của mọi cơ. Gọi sau mỗi lần đổi tư thế |
-| `show(kiểu)` | `'muscles'` (mặc định) chỉ cơ, `'both'` xương với cơ mờ, `'bones'` chỉ bộ xương |
+| `show(kiểu)` | `'muscles'` (mặc định) chỉ cơ, `'deep'` bóc lớp cơ ngoài, `'core'` chỉ còn cơ sâu, `'both'` xương với cơ mờ, `'bones'` chỉ bộ xương |
+| `viewFor(mã)` | kiểu xem để thấy được nhóm hay cơ đó: cơ trám bị cơ thang che kín nên trả về `'deep'` |
 | `paint(mã, { color, strength, tension })` | tô một nhóm hoặc một cơ. `tension` 0 đến 1 là độ gồng thêm, dùng cho bài giữ yên như plank |
 | `unpaint()` | bỏ mọi màu tô và độ gồng |
 | `find(mã)` | các cơ thuộc nhóm, hoặc cơ có tên đó |
-| `muscles` | `name` (tên gốc), `label` (tên tiếng Việt), `group`, `swell` (độ co lúc này, âm là đang bị kéo giãn) |
+| `muscles` | `name` (tên gốc), `label` (tên tiếng Việt), `group`, `layer` (1 ngoài, 2 giữa, 3 sâu), `swell` (độ co lúc này, âm là đang bị kéo giãn) |
 | `lengthOf(cơ)` | chiều dài hiện tại (m), so với `cơ.rest` lúc nghỉ. Cơ có trong quy chuẩn thì tính từ góc khớp, cơ khác thì đo theo hình |
 | `rig` | bộ xương (`Skeleton`) để đưa vào các hàm quy chuẩn: `stand`, `buildMotion`, `checkMotion`... |
 | `setTurns(turns, root)` | đặt người mẫu vào tư thế do `buildPose` hoặc `stand` tạo ra |
 | `angles`, `pose` | góc khớp và tư thế lúc này |
 | `drive({ nhóm: sức })` | cho nhóm cơ gồng theo sức gắng 0 đến 1, gân giãn và thớ ngắn lại theo |
 | `tint(hàm)` | tô từng cơ theo một hàm, ví dụ theo độ dài thớ |
-| `groups` | mã và tên nhóm: `nguc xo thang vai_sau vai tay_truoc tay_sau cang_tay bung lien_suon lung_duoi mong dui_truoc dui_sau dui_trong bap_chan cang_chan co` |
+| `groups` | mã và tên nhóm: `nguc xo thang vai_sau vai tay_truoc tay_sau cang_tay bung lien_suon lung_duoi mong dui_truoc dui_sau dui_trong bap_chan cang_chan co giua_vai gap_hong` (hai nhóm cuối nằm khuất, có từ bản 3.1) |
 
 ### Tên xương
 
@@ -74,7 +75,7 @@ Chỉnh độ mạnh khi co: `BULGE`, `THINNEST`, `THICKEST` ở đầu `src/fig
 - Độ phồng tính từ chiều dài của cơ và được tô đậm khoảng 2,6 lần cho dễ thấy. Đây là hình minh hoạ, không phải số đo y học.
 - Bàn tay, bàn chân và đầu trơn là một khối liền với thân, các cơ nhỏ ở đó không tách riêng.
 - Tầm xoay từng đốt sống và cách chia góc giữa các khớp nhỏ ở bàn chân, cổ tay lấy theo số trung bình trong sách, có chỗ là ước lượng.
-- Tệp người mẫu khoảng 8 MB, 254 nghìn tam giác (213 nghìn khi chỉ hiện cơ). Chưa thử trên máy Android đời thấp.
+- Tệp người mẫu khoảng 9,5 MB. Cơ sâu nằm cuối lưới và chỉ vẽ khi bóc lớp, nên lúc xem bình thường không nặng thêm. Chưa thử trên máy Android đời thấp.
 
 ## Dựng lại người mẫu
 
@@ -94,6 +95,7 @@ npm test
 | `quy-chuan.html`, `xem-thu/quy-chuan.js` | trang xem thử quy chuẩn |
 | `dung-hinh/khoi_co.py` | đặt từng khối cơ vào khung xương, thớ cơ, đường đo chiều dài, hướng phồng |
 | `dung-hinh/than.py` | phần thân dưới cơ, độ tối ở khe giữa các cơ |
+| `src/standard/press.js` | chỗ nào cơ ép vào nhau, mặt ngăn giữa hai khối |
 | `dung-hinh/ten_co.py` | tên tiếng Việt và nhóm của từng cơ |
 | `dung-hinh/giai_phau*.py`, `nguoi.py` | khớp thân MakeHuman với mô hình giải phẫu, đầu trơn |
 | `dung-hinh/bo_xuong.py`, `xuong_that.py` | tâm khớp lấy từ xương thật; xương nhìn thấy được, gắn cứng vào khớp |

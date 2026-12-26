@@ -1,7 +1,9 @@
 import { Color, DoubleSide, FrontSide, DataTexture, FloatType, MeshDepthMaterial, NearestFilter, Quaternion, RGBADepthPacking, RGBAFormat, Vector3 } from 'three';
 import { dress } from './shader.js';
 import { measureJoints } from './standard/joints.js';
+import { STANDARD } from './standard/data.js';
 import { balanceFibre, muscleData, stretchOf } from './standard/muscles.js';
+import { creasePlane, CREASES } from './standard/press.js';
 import { Skeleton } from './standard/skeleton.js';
 
 const BELLY = 0.6; // phần dài co giãn được của một cơ, còn lại là gân
@@ -9,8 +11,8 @@ const BULGE = 2.6; // tô đậm độ phồng so với thật cho dễ thấy
 const WORK = 0.35; // độ phồng thêm khi cơ gồng hết sức mà không đổi chiều dài
 const THINNEST = -0.4, THICKEST = 0.95;
 const STILL = new Quaternion();
-const WIDTH = 256; // hàng 0: góc xoay xương, 1: dời chỗ, 2: độ co của cơ, 3: màu tô của cơ
-const TURN = 0, SHIFT = 1, SWELL = 2, PAINT = 3, ROWS = 4;
+const WIDTH = 256; // hàng 0: góc xoay xương, 1: dời chỗ, 2: độ co của cơ, cơ có đang ẩn không, có đang bóc lớp không, 3: màu tô của cơ, 4: xương thuộc khối nào ở từng nếp gấp, 5: mặt ngăn ở từng nếp gấp
+const TURN = 0, SHIFT = 1, SWELL = 2, PAINT = 3, CREASE = 4, PLANE = 5, ROWS = 6;
 
 /** Tên xương trong tệp có dấu chấm trước L, R; three.js bỏ dấu chấm đi. */
 const fileName = name => name.replace(/(?<=\w)([LR])$/, '.$1');
@@ -25,9 +27,9 @@ export class Figure {
     Object.assign(this, { body, flesh, skeleton: scene.getObjectByName('xuong') });
     if (this.skeleton) {
       Object.assign(this.skeleton, { castShadow: true, receiveShadow: true, frustumCulled: false });
-      this.show('muscles');
     }
     const { phong: reach, nhom: groups, co: muscles } = flesh.userData;
+    this.muscles = [];
     this.groups = groups.map(({ ma: id, ten: name }) => ({ id, name }));
     this.bones = bones.map((bone, i) => ({
       bone, parent: bones.indexOf(bone.parent), turn: new Quaternion(), shift: new Vector3(),
@@ -35,8 +37,8 @@ export class Figure {
     }));
     this.rig = new Skeleton(this.bones.map(({ bone, parent, head }) => ({ name: fileName(bone.name), parent: parent < 0 ? null : fileName(bones[parent].name), head: head.toArray() })));
     this.angles = measureJoints(this.rig, this.rig.place());
-    this.muscles = muscles.map(({ ten: name, viet: label, nhom, tam: isSheet, diem }) => ({
-      name, label, group: groups[nhom]?.ma ?? null, isSheet, tension: 0, work: 0, swell: 0, data: muscleData(name),
+    this.muscles = muscles.map(({ ten: name, viet: label, nhom, tam: isSheet, lop: layer = 1, diem }) => ({
+      name, label, group: groups[nhom]?.ma ?? null, isSheet, layer, tension: 0, work: 0, swell: 0, data: muscleData(name),
       points: diem.map(([x, y, z, ...pull]) => {
         const holds = [];
         for (let i = 0; i < pull.length; i += 2) holds.push([this.bones[pull[i]], pull[i + 1]]);
@@ -50,6 +52,10 @@ export class Figure {
       if (data?.fibre) data.restAlong = balanceFibre(data, data.atRest).along;
     }
     this.data = new Float32Array(WIDTH * ROWS * 4);
+    this.bones.forEach((_, i) => {
+      const name = this.rig.names[i].replace(/\.[LR]$/, '');
+      this.data.set(CREASES.map(({ upper, lower }) => (upper.includes(name) ? 1 : lower.includes(name) ? -1 : 0)), (WIDTH * CREASE + i) * 4);
+    });
     this.texture = new DataTexture(this.data, WIDTH, ROWS, RGBAFormat, FloatType);
     this.texture.minFilter = this.texture.magFilter = NearestFilter;
     const uniforms = { view: this.view, figure: { value: this.texture }, figureSize: { value: { x: boneInverses[0].elements[0], y: reach } } };
@@ -61,16 +67,20 @@ export class Figure {
       mesh.customDepthMaterial = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
       dress(mesh.customDepthMaterial, uniforms, { isMuscle, visible: false });
     }
+    this.show('muscles');
   }
 
-  /** Chọn phần nhìn thấy: 'muscles' cơ (xương lộ ra ở chỗ không có cơ che, trừ bàn tay và bàn chân), 'bones' chỉ xương và đầu, 'both' xương với cơ mờ. */
+  /** Chọn phần nhìn thấy: 'muscles' cơ (xương lộ ra ở chỗ không có cơ che, trừ bàn tay và bàn chân), 'bones' chỉ xương và đầu, 'both' xương với cơ mờ, 'deep' bóc lớp cơ ngoài để thấy lớp giữa và lớp sâu, 'core' bóc cả hai, chỉ còn lớp sâu sát xương. */
   show(view) {
-    const ghost = view === 'both';
-    this.skeleton.geometry.setDrawRange(0, view === 'muscles' ? this.skeleton.userData.than * 3 : Infinity);
+    const ghost = view === 'both', peeled = { deep: 1, core: 2 }[view] ?? 0;
+    this.skeleton?.geometry.setDrawRange(0, view === 'muscles' ? this.skeleton.userData.than * 3 : Infinity);
     this.flesh.visible = view !== 'bones';
-    this.view.value = { muscles: 0, bones: 1, both: 2 }[view];
+    this.flesh.geometry.setDrawRange(0, peeled ? Infinity : (this.flesh.userData.lop_tren ?? Infinity) * 3); // cơ sâu nằm cuối lưới, lúc bị che thì khỏi vẽ
+    this.muscles.forEach(({ layer }, i) => { this.data.set([layer <= peeled ? 1 : 0, peeled ? 1 : 0], (WIDTH * SWELL + i) * 4 + 1); });
+    this.texture.needsUpdate = true;
+    this.view.value = { muscles: 0, bones: 1, both: 2, deep: 1, core: 1 }[view];
     this.flesh.castShadow = this.body.castShadow = !ghost;
-    this.body.material.side = view === 'bones' ? DoubleSide : FrontSide;
+    this.body.material.side = view === 'bones' || peeled ? DoubleSide : FrontSide;
     this.body.material.needsUpdate = true;
     Object.assign(this.flesh.material, { transparent: ghost, opacity: ghost ? 0.22 : 1, depthWrite: !ghost });
     this.flesh.material.needsUpdate = true;
@@ -79,14 +89,23 @@ export class Figure {
   /** Các cơ khớp với mã nhóm (vd 'nguc') hoặc tên cơ (vd 'Left soleus'). */
   find(id) { return this.muscles.filter(muscle => muscle.group === id || muscle.name === id); }
 
+  /** Kiểu xem để thấy được nhóm hoặc cơ này: 'muscles' nếu nằm ngoài, 'deep' hoặc 'core' nếu bị cơ khác che kín. */
+  viewFor(id) { return ['muscles', 'deep', 'core'][Math.min(...this.find(id).map(({ layer }) => layer)) - 1] ?? 'muscles'; }
+
   /** Tô màu một nhóm hoặc một cơ. strength 0..1; tension: độ gồng thêm khi cơ không đổi chiều dài, 0..1. */
   paint(id, { color, strength = 1, tension = 0 }) {
     const { r, g, b } = new Color(color);
     this.muscles.forEach((muscle, i) => {
       if (muscle.group !== id && muscle.name !== id) return;
       muscle.tension = tension;
-      this.data.set([r, g, b, strength], (WIDTH * PAINT + i) * 4);
+      this.data.set([r, g, b, muscle.isSheet && muscle.group === 'lung_duoi' ? 1 + strength : strength], (WIDTH * PAINT + i) * 4);
     });
+    if (id === 'lung_duoi') { // cơ dựng sống bị mạc và phần gân cơ lưng rộng phủ kín: tô lên hai tấm đó (số âm: chỉ tô gân), không thì chẳng thấy gì
+      this.muscles.forEach(({ name }, i) => {
+        const at = (WIDTH * PAINT + i) * 4;
+        if (/latissimus/.test(name) && this.data[at + 3] <= 0) this.data.set([r, g, b, -strength], at);
+      });
+    }
     this.texture.needsUpdate = true;
   }
 
@@ -98,7 +117,7 @@ export class Figure {
 
   /** Bỏ mọi màu tô và độ gồng. */
   unpaint() {
-    this.data.fill(0, WIDTH * PAINT * 4);
+    this.data.fill(0, WIDTH * PAINT * 4, WIDTH * (PAINT + 1) * 4);
     for (const muscle of this.muscles) muscle.tension = muscle.work = 0;
     this.texture.needsUpdate = true;
   }
@@ -147,6 +166,15 @@ export class Figure {
     if (root) this.bones[0].bone.position.copy(root);
   }
 
+  /** Cơ ép vào nhau ở khuỷu, gối, háng: ghi mặt ngăn cho shader, để hai khối không đi xuyên qua nhau mà phình sang bên. */
+  press(pose) {
+    const { spread, soft } = STANDARD.press;
+    CREASES.forEach((area, k) => ['L', 'R'].forEach((side, s) => {
+      const { pivot, normal, inner, strength } = creasePlane(area, pose, side), at = (WIDTH * PLANE + (k * 2 + s) * 3) * 4;
+      this.data.set([...normal, strength, ...pivot, spread, ...inner, soft], at);
+    }));
+  }
+
   /** Gọi sau mỗi lần đổi tư thế, khi ma trận của xương đã cập nhật. */
   update() {
     const { data } = this;
@@ -159,7 +187,9 @@ export class Figure {
       turn.toArray(data, (WIDTH * TURN + i) * 4);
       shift.toArray(data, (WIDTH * SHIFT + i) * 4);
     });
-    this.angles = measureJoints(this.rig, this.pose);
+    const { pose } = this;
+    this.press(pose);
+    this.angles = measureJoints(this.rig, pose);
     this.muscles.forEach((muscle, i) => {
       if (muscle.isSheet) return;
       const { data: known, rest, work } = muscle;

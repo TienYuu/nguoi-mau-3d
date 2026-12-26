@@ -4,14 +4,16 @@ from giai_phau import hop
 # (mã, tên, các mẩu tên trong mô hình giải phẫu). Cơ thuộc nhóm đầu tiên khớp tên.
 NHOM = [
     ('cang_chan', 'Cẳng chân', ['tibialis', 'extensor digitorum longus', 'extensor hallucis', 'fibularis', 'flexor digitorum longus', 'flexor hallucis']),
-    ('nguc', 'Ngực', ['pectoralis major']), ('xo', 'Lưng xô', ['latissimus dorsi', 'teres major']), ('thang', 'Cơ thang', ['trapezius']),
-    ('vai_sau', 'Vai sau', ['Spinal part of # deltoid', 'infraspinatus', 'supraspinatus', 'teres minor']), ('vai', 'Vai trước và giữa', ['deltoid']),
+    ('nguc', 'Ngực', ['pectoralis', 'subclavius']), ('xo', 'Lưng xô', ['latissimus dorsi', 'teres major']), ('thang', 'Cơ thang', ['trapezius']),
+    ('vai_sau', 'Vai sau', ['Spinal part of # deltoid', 'infraspinatus', 'supraspinatus', 'teres minor', 'subscapularis']), ('vai', 'Vai trước và giữa', ['deltoid']),
     ('tay_truoc', 'Tay trước', ['biceps brachii', 'brachialis', 'coracobrachialis']), ('tay_sau', 'Tay sau', ['triceps brachii', 'anconeus']),
-    ('cang_tay', 'Cẳng tay', ['brachioradialis', 'carpi', 'palmaris', 'extensor digitorum', 'extensor digiti', 'digitorum superficialis', 'digitorum profundus', 'pronator teres', 'pollicis']),
-    ('bung', 'Bụng', ['rectus abdominis']), ('lien_suon', 'Liên sườn', ['external oblique', 'serratus anterior']), ('lung_duoi', 'Lưng dưới', ['thoracolumbar']),
-    ('mong', 'Mông', ['gluteus', 'tensor fasciae']), ('dui_truoc', 'Đùi trước', ['rectus femoris', 'vastus', 'sartorius']),
+    ('cang_tay', 'Cẳng tay', ['brachioradialis', 'carpi', 'palmaris', 'extensor digitorum', 'extensor digiti', 'digitorum superficialis', 'digitorum profundus', 'pronator', 'pollicis', 'supinator', 'extensor indicis']),
+    ('bung', 'Bụng', ['rectus abdominis']), ('lien_suon', 'Liên sườn', ['oblique', 'serratus anterior', 'transversus abdominis']), ('lung_duoi', 'Lưng dưới', ['thoracolumbar', 'iliocostalis lumborum', 'iliocostalis thoracis', 'longissimus thoracis', 'spinalis thoracis', 'multifidus', 'quadratus lumborum', 'serratus posterior inferior']),
+    ('mong', 'Mông', ['gluteus', 'tensor fasciae', 'piriformis', 'gemellus', 'obturator', 'quadratus femoris']), ('dui_truoc', 'Đùi trước', ['rectus femoris', 'vastus', 'sartorius']),
     ('dui_sau', 'Đùi sau', ['biceps femoris', 'semimembranosus', 'semitendinosus']), ('dui_trong', 'Đùi trong', ['adductor', 'pectineus', 'gracilis']),
-    ('bap_chan', 'Bắp chân', ['gastrocnemius', 'soleus', 'calcaneal']), ('co', 'Cổ', ['sternocleidomastoid', 'splenius', 'levator scapulae', 'sternohyoid', 'omohyoid', 'scalenus']),
+    ('bap_chan', 'Bắp chân', ['gastrocnemius', 'soleus', 'calcaneal', 'popliteus', 'plantaris']), ('co', 'Cổ', ['sternocleidomastoid', 'splenius', 'levator scapulae', 'sternohyoid', 'omohyoid', 'scalenus', 'iliocostalis cervicis', 'longissimus', 'semispinalis']),
+    # nhóm thêm sau để cuối, vì app dùng lại nhớ số thứ tự
+    ('giua_vai', 'Giữa hai bả vai', ['rhomboid', 'serratus posterior superior']), ('gap_hong', 'Cơ gập háng sâu', ['psoas major', 'iliacus']),
 ]
 VIET = {
     'flexor digitorum longus': 'Cơ gấp các ngón chân dài', 'flexor digitorum profundus': 'Cơ gấp các ngón tay sâu', 'flexor hallucis longus': 'Cơ gấp ngón chân cái dài',
@@ -37,6 +39,14 @@ VIET = {
     'semimembranosus': 'Cơ bán màng', 'semitendinosus': 'Cơ bán gân', 'serratus anterior': 'Cơ răng trước', 'soleus': 'Cơ dép', 'splenius capitis': 'Cơ gối đầu', 'sternocleidomastoid': 'Cơ ức đòn chũm',
     'sternohyoid': 'Cơ ức móng', 'tensor fasciae': 'Cơ căng mạc đùi', 'teres major': 'Cơ tròn lớn', 'teres minor': 'Cơ tròn bé', 'tibialis anterior': 'Cơ chày trước', 'vastus lateralis': 'Cơ rộng ngoài',
     'vastus medialis': 'Cơ rộng trong', 'Linea alba': 'Đường trắng',
+    'rhomboid major': 'Cơ trám lớn', 'rhomboid minor': 'Cơ trám bé', 'subscapularis': 'Cơ dưới vai', 'pectoralis minor': 'Cơ ngực bé', 'subclavius': 'Cơ dưới đòn',
+    'iliocostalis lumborum': 'Cơ chậu sườn thắt lưng', 'iliocostalis thoracis': 'Cơ chậu sườn ngực', 'iliocostalis cervicis': 'Cơ chậu sườn cổ',
+    'longissimus thoracis': 'Cơ dài ngực', 'longissimus cervicis': 'Cơ dài cổ', 'longissimus capitis': 'Cơ dài đầu', 'semispinalis thoracis': 'Cơ bán gai ngực', 'semispinalis cervicis': 'Cơ bán gai cổ',
+    'semispinalis capitis': 'Cơ bán gai đầu', 'spinalis thoracis': 'Cơ gai ngực', 'multifidus lumborum': 'Cơ nhiều chân thắt lưng', 'multifidus thoracis': 'Cơ nhiều chân ngực', 'quadratus lumborum': 'Cơ vuông thắt lưng',
+    'splenius cervicis': 'Cơ gối cổ', 'serratus posterior superior': 'Cơ răng sau trên', 'serratus posterior inferior': 'Cơ răng sau dưới', 'internal oblique': 'Cơ chéo bụng trong', 'transversus abdominis': 'Cơ ngang bụng',
+    'psoas major': 'Cơ thắt lưng lớn', 'iliacus': 'Cơ chậu', 'gluteus minimus': 'Cơ mông bé', 'piriformis': 'Cơ hình lê', 'gemellus superior': 'Cơ sinh đôi trên', 'gemellus inferior': 'Cơ sinh đôi dưới',
+    'obturator internus': 'Cơ bịt trong', 'obturator externus': 'Cơ bịt ngoài', 'quadratus femoris': 'Cơ vuông đùi', 'adductor brevis': 'Cơ khép ngắn', 'adductor minimus': 'Cơ khép bé', 'vastus intermedius': 'Cơ rộng giữa',
+    'popliteus': 'Cơ khoeo', 'plantaris': 'Cơ gan chân gầy', 'supinator': 'Cơ ngửa', 'pronator quadratus': 'Cơ sấp vuông', 'extensor indicis': 'Cơ duỗi ngón trỏ',
 }
 
 

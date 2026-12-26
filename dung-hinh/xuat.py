@@ -33,14 +33,15 @@ def diem_do(ds):
 
 def dung(G):
     B = BoXuong(G.n, G.D); dv = khoi_co.DatVao(G, B); Y, NY = than.canh_bam(G, dv); co = khoi_co.dung(G, dv, (Y, NY, B.doi_trong_so(G.goc[5], G.n.bones, G.goc[1])))
-    return B, co, than.dung(G, Y, NY, co, B, Khop(G.n, G.D)), xuong_that.dung(B)
+    return B, co, than.dung(G, Y, NY, [x for x in co if not x['sau']], B, Khop(G.n, G.D)), xuong_that.dung(B)
 
 
 def ghi(f, n, mau, pt, co, th, xt):
     P, F, W, uv, FT, N, T, giu, dau = th; g = Glb(); g.j['asset'].update(copyright=GHI_NGUON, generator='nguoi-mau-3d'); g.skeleton(n, 2.)
     C = tam_xoay(P, T, W); m = luoi_uv(P, F, W, uv, FT, N); v = m['src']
     dem = np.cumsum([0] + [len(x['P']) for x in co]); gom = lambda k: np.concatenate([x[k] for x in co]); Pc, Nc, Wc = gom('P'), gom('N'), gom('W'); Ic = np.concatenate([x['I'] + a for x, a in zip(co, dem)])
-    V, I = np.concatenate([P, Pc]), np.concatenate([T, Ic + len(P)]); sang = than.che_khuat(V, np.concatenate([N, Nc]), V, I); chi = W[:, [a for a, b in enumerate(n.bones) if b.startswith(('wrist', 'finger', 'metacarpal', 'foot', 'toes'))]].sum(1); sang[:len(P)] = np.maximum(sang[:len(P)], .75 * np.clip((chi - .5) / .3, 0, 1))
+    tren = sum(not x['sau'] for x in co); m0, i0 = dem[tren], sum(len(x['I']) for x in co[:tren])   # cơ sâu để cuối lưới, và không tính vào độ tối của lớp ngoài
+    V, I = np.concatenate([P, Pc[:m0]]), np.concatenate([T, Ic[:i0] + len(P)]); sang = np.concatenate([than.che_khuat(V, np.concatenate([N, Nc[:m0]]), V, I), than.che_khuat(Pc[m0:], Nc[m0:], Pc, Ic[i0:])]); chi = W[:, [a for a, b in enumerate(n.bones) if b.startswith(('wrist', 'finger', 'metacarpal', 'foot', 'toes'))]].sum(1); sang[:len(P)] = np.maximum(sang[:len(P)], .75 * np.clip((chi - .5) / .3, 0, 1))
     i2 = lambda a: g.acc_buoc(np.round(np.clip(a, -1, 1) * 32767).astype('<i2'), 'VEC3', 8); i1 = lambda a: g.acc_buoc(np.round(np.clip(a, -1, 1) * 127).astype('i1'), 'VEC3', 4); b = lambda *a: g.acc_byte(np.round(np.clip(np.stack(a, 1), 0, 255)))
     anh, noi = Image.fromarray((mau * 255).round().astype('u1')).convert('RGB'), Image.fromarray(((pt * .5 + .5) * 255).round().astype('u1'))
     g.mesh('than', m, g.mat('than', g.tex(anh, 'WEBP', 82), g.tex(noi, 'WEBP', 86), rough=.62), dict(_TAM=i2(C[v] / g.ti_le), _CO=b(255 * (1 - dau[v]), giu[v] * 255, sang[:len(P)][v] * 255, nach(n, P)[v] * 255)))
@@ -49,7 +50,7 @@ def ghi(f, n, mau, pt, co, th, xt):
     g.mesh('co', dict(P=Pc, N=Nc, J=J, W=w, I=Ic.reshape(-1).astype('<u4')), g.mat('co', rough=.55), dict(
         _TAM=i2(Cc / g.ti_le), _CO=b(so, gom('gan') * 255, sang[len(P):] * 255, nach(n, Pc) * 255), _THO=g.acc_buoc(np.round(np.clip(tho, -1, 1) * 32767).astype('<i2'), 'VEC2', 4),
         _PHONG=i1(gom('v') / khoi_co.PHONG_TOI_DA), _DOI=i1(gom('dN') / 2)),
-        dict(phong=khoi_co.PHONG_TOI_DA, nhom=[dict(ma=a, ten=t) for a, t, _ in NHOM], co=[dict(ten=x['ten'], viet=viet(x['ten']), nhom=x['nhom'], tam=x['tam'], diem=diem_do(x['ds'])) for x in co]))
+        dict(phong=khoi_co.PHONG_TOI_DA, lop_tren=int(i0), nhom=[dict(ma=a, ten=t) for a, t, _ in NHOM], co=[dict(ten=x['ten'], viet=viet(x['ten']), nhom=x['nhom'], tam=x['tam'], lop=x['lop'], diem=diem_do(x['ds'])) for x in co]))
     J, w = tam_xuong(xt['W'], 4); g.mesh('xuong', dict(P=xt['P'], N=xt['N'], J=J, W=w, I=xt['I'].reshape(-1).astype('<u4')), g.mat('xuong', rough=.6, color=[.80, .74, .62, 1]), None, dict(than=xt['than']))
     g.save(f); print(f, os.path.getsize(f) // 1024, 'KB;', len(m['P']), 'đỉnh thân,', len(Pc), 'đỉnh cơ,', len(Ic) + len(m['I']) // 3, 'tam giác,', len(co), 'cơ')
 

@@ -2,6 +2,7 @@
 export { JOINTS, STANDARD } from './data.js';
 export { Skeleton } from './skeleton.js';
 export { jointLimits, limitJoints, measureJoints } from './joints.js';
+export { creasePlane, CREASES, pressedAreas } from './press.js';
 export { anglesAt, bendRhythm, buildPose, shortestTime, smooth } from './pose.js';
 export { buildMotion, stand } from './build.js';
 export { balanceFibre, muscleData, strainedTendons, stretchOf } from './muscles.js';

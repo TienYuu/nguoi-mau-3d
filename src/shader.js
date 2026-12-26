@@ -14,6 +14,22 @@ vec4 figureTurn;
 vec3 figurePlace, figureNormal;
 ${isMuscle ? 'attribute vec3 _phong; attribute vec3 _doi;' : ''}
 vec3 turnBy(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+// Cơ ép vào nhau: mỗi khối ở lại phía của mình so với mặt chia đôi góc khớp, phần bị ép tràn sang hai bên. crease: thuộc khối trên (1) hay dưới (-1) ở khuỷu, gối, háng.
+vec3 pressApart(vec3 place, vec3 crease) {
+  for (int k = 0; k < 3; k++) {
+    float share = smoothstep(0.3, 0.8, abs(crease[k])), way = sign(crease[k]);
+    int at = (k * 2 + (position.x > 0.0 ? 0 : 1)) * 3;
+    vec4 plane = texelFetch(figure, ivec2(at, 5), 0);
+    if (share * plane.w <= 0.0) continue;
+    vec4 pivot = texelFetch(figure, ivec2(at + 1, 5), 0), inner = texelFetch(figure, ivec2(at + 2, 5), 0);
+    vec3 from = place - pivot.xyz, side = cross(plane.xyz, inner.xyz);
+    float over = clamp(inner.w - dot(from, plane.xyz) * way, 0.0, 0.08), push = over * over / (over + inner.w);
+    push *= share * plane.w * smoothstep(0.0, k == 2 ? 0.09 : 0.03, dot(from, inner.xyz));
+    if (k == 2 && way > 0.0) push *= smoothstep(0.0, 0.04, abs(position.x) * figureSize.x); // thân: giữa bụng không thuộc bên nào
+    place += push * (plane.xyz * way + side * pivot.w * clamp(dot(from, side) / 0.03, -1.0, 1.0));
+  }
+  return place;
+}
 void poseFigure() {
   float inner = dot(_nang, vec4(1.0)) / 255.0;
   vec4 far = _nang / 255.0 / max(1.0 - inner, 0.01);
@@ -22,7 +38,7 @@ void poseFigure() {
   ${isMuscle ? `float swell = texelFetch(figure, ivec2(int(_co.x + 0.5), 2), 0).x;
   rest += _phong * figureSize.y * swell;
   facing = normalize(normal + _doi * 2.0 * swell);` : ''}
-  vec3 center = _tam * figureSize.x, moved = vec3(0.0), spread = vec3(0.0);
+  vec3 center = _tam * figureSize.x, moved = vec3(0.0), spread = vec3(0.0), crease = vec3(0.0);
   vec4 turn = vec4(0.0);
   for (int i = 0; i < 8; i++) {
     float weight = (i < 4 ? skinWeight[i] : far[i - 4]) / total;
@@ -30,13 +46,16 @@ void poseFigure() {
     int bone = int((i < 4 ? skinIndex[i] : _xuong[i - 4]) + 0.5);
     vec4 q = texelFetch(figure, ivec2(bone, 0), 0);
     vec3 place = texelFetch(figure, ivec2(bone, 1), 0).xyz;
+    crease += weight * texelFetch(figure, ivec2(bone, 4), 0).xyz;
     turn += weight * q;
     moved += weight * (turnBy(q, center) + place);
     spread += weight * (turnBy(q, rest) + place);
   }
   figureTurn = normalize(turn);
   figurePlace = mix(turnBy(figureTurn, rest - center) + moved, spread, _co.w / 255.0);
+  figurePlace = pressApart(figurePlace, crease);
   figureNormal = turnBy(figureTurn, facing);
+  ${isMuscle ? 'if (texelFetch(figure, ivec2(int(_co.x + 0.5), 2), 0).y > 0.5) figurePlace = vec3(0.0); // cơ đang ẩn: cả khối dồn về một điểm' : ''}
 }`;
 
 const FIBRES = `
@@ -58,10 +77,12 @@ float fibres() {
 
 const COLOR = `
 #include <color_fragment>
-float relief = fibres(), tendon = smoothstep(0.25, 0.85, vMuscle.x), open = vMuscle.y;
+float relief = fibres(), tendon = smoothstep(0.25, 0.85, vMuscle.x), open = vMuscle.y, tint = clamp(vPaint.a, 0.0, 1.0);
+// Độ đậm trên 1: tô cả gân. Dưới 0: chỉ tô phần gân ở đầu gần thắt lưng.
+float cover = vPaint.a < 0.0 ? -vPaint.a * smoothstep(0.35, -0.15, vFibre.y) : clamp(vPaint.a - 1.0, 0.0, 1.0);
 vec3 flesh = vec3(0.30 + 0.24 * (relief - 0.5));
-flesh = mix(flesh, vPaint.rgb * (0.80 + 0.75 * (relief - 0.5)), vPaint.a * (1.0 - 0.75 * tendon));
-diffuseColor.rgb = mix(flesh, mix(vec3(0.70), vPaint.rgb, vPaint.a * 0.10), tendon * 0.9) * mix(0.22, 1.08, open);`;
+flesh = mix(flesh, vPaint.rgb * (0.80 + 0.75 * (relief - 0.5)), tint * (1.0 - 0.75 * tendon));
+diffuseColor.rgb = mix(flesh, mix(vec3(0.70), vPaint.rgb, max(tint * 0.10, cover * 0.7)), tendon * 0.9) * mix(0.22, 1.08, open);`;
 
 const BUMP = `
 #include <normal_fragment_maps>
@@ -84,10 +105,12 @@ export function dress(material, uniforms, { isMuscle, visible = true }) {
 ${shown ? 'attribute vec2 _tho; varying vec4 vPaint; varying vec3 vMuscle; varying vec2 vFibre;' : ''}${cover ? 'varying vec2 vCover; varying float vHead;' : ''}`],
       ['#include <skinbase_vertex>', `poseFigure();
 ${shown ? `vPaint = texelFetch(figure, ivec2(int(_co.x + 0.5), 3), 0);
-vMuscle = vec3(_co.yz / 255.0, swell(_co.x)); vFibre = _tho;` : ''}${cover ? 'vCover = _co.yz / 255.0; vHead = 1.0 - _co.x / 255.0;' : ''}`],
+vec4 state = texelFetch(figure, ivec2(int(_co.x + 0.5), 2), 0);
+vMuscle = vec3(_co.y / 255.0, mix(_co.z / 255.0, 1.0, 0.65 * state.z), state.x); vFibre = _tho; // bóc lớp ngoài rồi thì khe hết tối
+` : ''}${cover ? 'vCover = _co.yz / 255.0; vHead = 1.0 - _co.x / 255.0;' : ''}`],
       ['#include <skinnormal_vertex>', 'objectNormal = figureNormal;'],
       ['#include <skinning_vertex>', 'transformed = figurePlace;'],
-    ]).replace('swell(_co.x)', 'texelFetch(figure, ivec2(int(_co.x + 0.5), 2), 0).x');
+    ]);
     if (shown) {
       shader.fragmentShader = swap(shader.fragmentShader, [
         ['#include <common>', `#include <common>\n${FIBRES}`], ['#include <color_fragment>', COLOR], ['#include <normal_fragment_maps>', BUMP]]);

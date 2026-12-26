@@ -2,7 +2,7 @@ import { createClip, loadFigure, readMotion, Viewer } from '../dist/nguoi-mau-3d
 
 const MOTIONS = { 'cuon-ta': 'Cuốn tạ tay trước', squat: 'Squat', 'chong-day': 'Chống đẩy', 'gap-bung': 'Gập bụng', 'nhon-got-dung': 'Nhón gót', 'nang-ngang': 'Nâng tạ sang ngang' };
 const FIRST = { 'cuon-ta': 'tay_truoc', squat: 'dui_truoc', 'chong-day': 'nguc', 'gap-bung': 'bung', 'nhon-got-dung': 'bap_chan', 'nang-ngang': 'vai' };
-const VIEWS = { muscles: 'Cơ', both: 'Xương với cơ mờ', bones: 'Bộ xương' };
+const VIEWS = { muscles: 'Cơ', deep: 'Bóc lớp cơ ngoài', core: 'Chỉ cơ sâu', both: 'Xương với cơ mờ', bones: 'Bộ xương' };
 const [status, motion, speed, view, group, muscle, tension, readout] = ['status', 'motion', 'speed', 'view', 'group', 'muscle', 'tension', 'readout'].map(id => document.getElementById(id));
 const fill = (select, entries) => select.replaceChildren(...entries.map(([value, label]) => new Option(label, value)));
 
@@ -18,6 +18,10 @@ try {
   const chosen = () => muscle.value || group.value;
   const paint = () => {
     figure.unpaint();
+    if (/muscles|deep|core/.test(view.value)) { // cơ được chọn nằm khuất thì tự bóc lớp ngoài
+      view.value = chosen() ? figure.viewFor(chosen()) : 'muscles';
+      figure.show(view.value);
+    }
     if (chosen()) figure.paint(chosen(), { color: '#f03e16', tension: Number(tension.value) });
   };
   const play = async () => {

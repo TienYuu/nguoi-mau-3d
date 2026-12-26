@@ -1,6 +1,6 @@
 import { Quaternion } from 'three';
 import { clamp, DEG, ramp, SIDES, STANDARD } from './data.js';
-import { armReference, limitJoints, REGIONS } from './joints.js';
+import { armReference, limitJoints, REGIONS, shoulderRhythm } from './joints.js';
 import { axis, between, inside, spin } from './skeleton.js';
 
 const X = axis(1, 0, 0), Y = axis(0, 1, 0), Z = axis(0, 0, 1);
@@ -31,19 +31,12 @@ function spineTurns(turns, get, coupled) {
   }
 }
 
-/** Nhịp vai: phần xương đòn và bả vai tự làm khi cánh tay đưa tới hướng u (hệ lồng ngực, x ra ngoài). */
-export function shoulderRhythm(u) {
-  const { start, span, clavicle, scapula, axis: [ax, ay, az] } = couplings.shoulder;
-  const share = ramp(start, start + span, u.angleTo(axis(0, -1, 0)) * DEG), forward = clavicle.forward * ramp(0, 1, (u.z * .8 - u.x * .6 + .05) / 1.1) * (1 - share) - clavicle.back * share;
-  return { share, lift: clavicle.up * share, forward, roll: clavicle.roll * share, upward: scapula.up * share, tilt: scapula.tilt * share, inward: Math.max(forward, 0) * scapula.follow[0] + Math.min(forward, 0) * scapula.follow[1] + scapula.back * share, plate: axis(ax, ay, az) };
-}
-
-function armTurns(skeleton, turns, get, side, sign, shrug) {
+function armTurns(skeleton, turns, get, side, sign) {
   const own = skeleton.sides[side], bone = name => `${name}.${side}`, raise = get('shoulder.raise') / DEG, plane = get('shoulder.plane') / DEG;
-  const u = axis(Math.sin(raise) * Math.cos(plane), -Math.cos(raise), Math.sin(raise) * Math.sin(plane)), rhythm = shoulderRhythm(u), { rest } = skeleton;
+  const u = axis(Math.sin(raise) * Math.cos(plane), -Math.cos(raise), Math.sin(raise) * Math.sin(plane)), rhythm = shoulderRhythm(u), shrug = get('scapula.lift'), out = get('scapula.out'), { rest } = skeleton;
   const roll = rest[bone('shoulder01')].clone().sub(rest[bone('clavicle')]).normalize(), plate = rhythm.plate.clone().setX(-sign * rhythm.plate.x), across = axis(rhythm.plate.z, 0, sign * rhythm.plate.x);
-  const clavicle = spin(Y, -sign * rhythm.forward).multiply(spin(Z, sign * (rhythm.lift + shrug))).multiply(spin(roll, -sign * rhythm.roll));
-  const scapula = spin(Y, -sign * rhythm.inward).multiply(spin(plate, sign * (rhythm.upward + shrug * .35))).multiply(spin(across, -rhythm.tilt));
+  const clavicle = spin(Y, -sign * (rhythm.forward + out)).multiply(spin(Z, sign * (rhythm.lift + shrug))).multiply(spin(roll, -sign * rhythm.roll));
+  const scapula = spin(Y, -sign * (rhythm.inward + out * couplings.shoulder.pull.follow)).multiply(spin(plate, sign * (rhythm.upward + shrug * .35))).multiply(spin(across, -rhythm.tilt));
   turns[bone('clavicle')] = clavicle;
   turns[bone('shoulder01')] = clavicle.clone().invert().multiply(scapula);
 
@@ -96,7 +89,7 @@ export function buildPose(skeleton, angles, { limit = 'reach', loaded, coupled =
   spineTurns(turns, get, coupled);
   for (const [side, sign] of SIDES) {
     const own = id => get(`${id}.${side}`);
-    armTurns(skeleton, turns, own, side, sign, own('scapula.lift'));
+    armTurns(skeleton, turns, own, side, sign);
     legTurns(skeleton, turns, own, side, sign);
   }
   return { turns, pose: skeleton.place(turns, root), angles: used, changes };

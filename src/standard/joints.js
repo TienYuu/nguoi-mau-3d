@@ -31,8 +31,23 @@ export function armReference(u) {
 }
 
 /**
+ * Nhịp vai: phần xương đòn và bả vai tự làm khi cánh tay đưa tới hướng u (hệ lồng ngực, x ra ngoài).
+ * forward dương là bả vai trượt ra trước, âm là khép về phía cột sống. Khuỷu lùi về ngang hoặc sau thân (đáy chống đẩy, cuối nhịp kéo xà, chèo tạ) thì bả vai tự khép thêm.
+ */
+export function shoulderRhythm(u) {
+  const { start, span, clavicle, scapula, pull, axis: [ax, ay, az] } = STANDARD.couplings.shoulder;
+  const raise = u.angleTo(DOWN) * DEG, share = ramp(start, start + span, raise), base = clavicle.forward * ramp(0, 1, (u.z * .8 - u.x * .6 + .05) / 1.1) * (1 - share) - clavicle.back * share, [a, b, c, d] = pull.raise;
+  const drawn = pull.most * ramp(-pull.front, -pull.behind, -u.z) * ramp(a, b, raise) * (1 - ramp(c, d, raise));
+  return {
+    share, lift: clavicle.up * share, forward: base - drawn, roll: clavicle.roll * share, upward: scapula.up * share, tilt: scapula.tilt * share,
+    inward: Math.max(base, 0) * scapula.follow[0] + Math.min(base, 0) * scapula.follow[1] + scapula.back * share - drawn * pull.follow, plate: axis(ax, ay, az),
+  };
+}
+
+/**
  * Đo mọi góc khớp của một tư thế, đơn vị độ. Mã góc giống trong chuan.json, thêm:
- * 'pelvis.flex', 'pelvis.turn', 'pelvis.lean' (khung chậu so với mặt đất), 'shoulder.plane' (0 là sang bên, 90 là ra trước) và 'shin.turn' (cẳng chân và bàn chân xoay ngoài so với đùi).
+ * 'pelvis.flex', 'pelvis.turn', 'pelvis.lean' (khung chậu so với mặt đất), 'shoulder.plane' (0 là sang bên, 90 là ra trước) 'shin.turn' (cẳng chân và bàn chân xoay ngoài so với đùi)
+ * và 'scapula.back' (cả nhịp vai lẫn phần chủ động, bả vai khép về cột sống bao nhiêu so với lúc đứng yên).
  */
 export function measureJoints(skeleton, pose) {
   const { turn, at } = pose, angles = {}, relative = (a, b) => turn[a].clone().invert().multiply(turn[b]);
@@ -50,6 +65,11 @@ export function measureJoints(skeleton, pose) {
     const raise = u.angleTo(DOWN) * DEG, humerus = turn[bone('upperarm02')];
     set('shoulder.raise', raise);
     set('shoulder.plane', raise < 1 || raise > 179 ? 0 : Math.atan2(u.z, u.x) * DEG);
+    // Bả vai: xem xương đòn chỉ hướng nào, bớt đi phần nhịp vai tự làm thì còn phần chủ động.
+    const collar = mirror(inside(turn.nguc, to('clavicle', 'shoulder01')), sign), still = mirror(skeleton.rest[bone('shoulder01')].clone().sub(skeleton.rest[bone('clavicle')]).normalize(), sign), rhythm = shoulderRhythm(u);
+    const lift = Math.asin(clamp(collar.y / Math.hypot(still.x, still.y), -1, 1)) * DEG - Math.atan2(still.y, still.x) * DEG, reach = still.x * Math.cos(lift / DEG) - still.y * Math.sin(lift / DEG);
+    const forward = wrap((Math.atan2(collar.z, collar.x) - Math.atan2(still.z, reach)) * DEG);
+    set('scapula.lift', lift - rhythm.lift); set('scapula.out', forward - rhythm.forward); set('scapula.back', -forward);
     const bend = mirror(inside(turn.nguc, own.bend.clone().applyQuaternion(humerus)), sign), { low, shift } = armReference(u);
     set('shoulder.turn', wrap(-signedAngle(low, bend, u) - shift));
     const elbow = signedAngle(upper, lower, own.hinge.clone().applyQuaternion(humerus));

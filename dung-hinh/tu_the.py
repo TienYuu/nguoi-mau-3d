@@ -93,13 +93,14 @@ class Rig:
     def nhip_vai(u):
         """Nhịp vai: giơ tay thì xương đòn nâng lên, xương bả vai ngửa theo; đưa tay ra trước, sang ngang thì vai trượt ra trước.
         u: hướng cánh tay trên so với ngực (x ra ngoài). Trả về độ nâng xương đòn, độ đưa ra trước, và phần nhịp vai đã đi (0..1).
-        Ở cuối tầm: xương đòn nâng 12, lùi 16, tự xoay ngửa 31 độ; bả vai xoay lên 48, ngả sau 17 độ (số đo của Ludewig và cộng sự 2009, kéo dài tới lúc tay thẳng đứng, rồi chỉnh để bả vai trượt sát xương sườn)."""
-        m=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1)); e=np.degrees(np.arccos(np.clip(-u[1],-1,1))); k=m((e-25)/155); return 12*k,14*m((u[2]*.8-u[0]*.6+.05)/1.1)*(1-k)-16*k,k
+        Ở cuối tầm: xương đòn nâng 12, lùi 16, tự xoay ngửa 31 độ; bả vai xoay lên 48, ngả sau 17 độ (số đo của Ludewig và cộng sự 2009, kéo dài tới lúc tay thẳng đứng, rồi chỉnh để bả vai trượt sát xương sườn).
+        Số cuối: khuỷu lùi về ngang hoặc sau thân thì bả vai khép thêm về cột sống, tới 15 độ."""
+        m=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1)); e=np.degrees(np.arccos(np.clip(-u[1],-1,1))); k=m((e-25)/155); return 12*k,14*m((u[2]*.8-u[0]*.6+.05)/1.1)*(1-k)-16*k,k,15*m((.25-u[2])/.6)*m((e-10)/30)*(1-m((e-60)/60))
     def tay(s,G,P,sd,q,Gc,nhip):
         """Đặt vai theo nhịp rồi giải khuỷu và cổ tay. Trả về vị trí khuỷu, cổ tay, khớp vai."""
         r=s.R[sd]; sg=1 if sd=='L' else -1; v=q.get('vai',(0,0)); k=nhip[2]; a=nhip[0]+v[0]*(1-.75*k if v[0]>0 else 1)  # vai: nâng, đưa ra trước (độ), cộng thêm vào nhịp
-        ra=v[1]+nhip[1]; G['clavicle.'+sd]=Gc@rot([0,1,0],-sg*ra)@rot([0,0,1],sg*a)@rot(s.h['shoulder01.'+sd]-s.h['clavicle.'+sd],-sg*31*k); s.pos(G,P,'clavicle.'+sd)
-        G['shoulder01.'+sd]=Gc@rot([0,1,0],-sg*(max(ra,0)*.8+min(ra,0)*.3+16*k))@rot([-sg*.57,0,.82],sg*(48*k+(a-nhip[0])*.35))@rot([.82,0,sg*.57],-17*k); s.pos(G,P,'shoulder01.'+sd); sh=s.pos(G,P,'upperarm01.'+sd)
+        ra=v[1]+nhip[1]; khep=nhip[3] if len(nhip)>3 else 0; G['clavicle.'+sd]=Gc@rot([0,1,0],-sg*(ra-khep))@rot([0,0,1],sg*a)@rot(s.h['shoulder01.'+sd]-s.h['clavicle.'+sd],-sg*31*k); s.pos(G,P,'clavicle.'+sd)
+        G['shoulder01.'+sd]=Gc@rot([0,1,0],-sg*(max(ra,0)*.8+min(ra,0)*.3+16*k-khep*1.4))@rot([-sg*.57,0,.82],sg*(48*k+(a-nhip[0])*.35))@rot([.82,0,sg*.57],-17*k); s.pos(G,P,'shoulder01.'+sd); sh=s.pos(G,P,'upperarm01.'+sd)
         if 'wr' in q: el,wr=s.ik(sh,np.asarray(q['wr'],float),r['L1'],r['L2'],np.asarray(q['pole'],float))
         else:
             el=sh+U(q['u'])*r['L1']; wr=el+U(q['l'])*r['L2']
@@ -159,7 +160,7 @@ class Rig:
         Gc=s.cot_song(G,P,c['Gp'],c['Gc'],c['Gh'])
         for sd,sg in (('L',1),('R',-1)):
             r=s.R[sd]; q=c[sd]
-            el,wr,sh=s.tay(G,P,sd,q,Gc,(0,0,0)); 
+            el,wr,sh=s.tay(G,P,sd,q,Gc,(0,0,0,0)); 
             for _ in range(2): el,wr,sh=s.tay(G,P,sd,q,Gc,s.nhip_vai(Gc.T@U(el-sh)*[sg,1,1]))
             Gv=G['shoulder01.'+sd]
             if 'wr' not in q: q={**q,'pole':U(el-(sh+wr)/2) if np.linalg.norm(np.cross(U(el-sh),U(wr-el)))>.02 else Gv@np.array([sg*.3,0,-1.])}
