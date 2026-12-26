@@ -9,13 +9,14 @@ from scipy import sparse as sp
 from scipy.spatial import cKDTree
 
 from giai_phau import buoc, hop, phap, rai, tho_co, U_
+import cho_bam
+from can_doi import RANH, can_doi, nhieu_chan, the_tich
 from ten_co import nhom_cua
 from than import day_co, tia
 
 SO_DIEM = 11          # số điểm trên đường giữa của một cơ
 PHONG_TOI_DA = .06    # m, độ dời lớn nhất ghi được cho một đơn vị co
 CAU_VAI = .024        # m, bồi dày phần trên cơ thang
-RANH = .0006          # m, thu mỗi khối vào chừng này để thấy khe giữa hai cơ
 
 # Các cơ lớp ngoài và lớp giữa. Cơ mặt, cơ nhỏ trong bàn tay và bàn chân không dựng.
 CHON = [
@@ -39,6 +40,9 @@ SAU = [
     ('adductor brevis', _CHAU), ('adductor minimus', _CHAU), ('vastus intermedius', ('upperleg02', 'lowerleg01')), ('popliteus', ('upperleg02', 'lowerleg01')), ('plantaris', ('upperleg02', 'lowerleg01', 'foot')),
     ('supinator', ('upperarm02', 'lowerarm01', 'lowerarm02')), ('pronator quadratus', ('lowerarm01', 'lowerarm02')), ('extensor indicis', ('lowerarm01', 'lowerarm02', 'wrist')),
 ]
+# Cơ quanh bả vai nằm áp vào xương, da ở ngoài thì trượt trên chúng: trọng số lấy theo xương mà cơ bám, không mượn của da.
+AP_XUONG = [('infraspinatus', ('shoulder01', 'upperarm02')), ('supraspinatus', ('shoulder01', 'upperarm02')), ('Left teres', ('shoulder01', 'upperarm02')), ('Right teres', ('shoulder01', 'upperarm02')), ('coracobrachialis', ('shoulder01', 'upperarm02')),
+            ('serratus anterior', ('than', 'shoulder01')), ('levator scapulae', ('than', 'shoulder01')), ('omohyoid', ('than', 'shoulder01'))]
 # Lớp ngoài cùng: bóc đi khi xem cơ sâu.
 NGOAI_CUNG = [
     'deltoid', 'pectoralis major', 'latissimus dorsi', 'trapezius', 'external oblique', 'rectus abdominis', 'Linea alba', 'thoracolumbar', 'biceps brachii', 'triceps brachii', 'brachioradialis', 'carpi', 'palmaris',
@@ -74,6 +78,9 @@ GAN_THANG = {'biceps brachii': .62, 'brachialis': .62, 'biceps femoris': .7, 'se
 # Cơ đo thẳng từ đầu này tới đầu kia: tên, xương giữ đầu gần, xương giữ đầu xa, chỗ bám đầu gần so với khớp vai (m, x hướng ra ngoài).
 DO_THANG = [('Clavicular part of # deltoid', 'clavicle', 'upperarm02', (-.05, .03, .04)), ('Acromial part of # deltoid', 'shoulder01', 'upperarm02', (.0, .038, 0)),
             ('Spinal part of # deltoid', 'shoulder01', 'upperarm02', (-.045, .03, -.045)), ('teres major', 'shoulder01', 'upperarm01'), ('teres minor', 'shoulder01', 'upperarm01'), ('infraspinatus', 'shoulder01', 'upperarm01'), ('supraspinatus', 'shoulder01', 'upperarm01')]
+
+# Cơ chéo bụng trong là tấm hình thoi, hai góc xa nhất không nằm trên cùng một thớ: đo theo một bó thớ ở giữa, từ mào chậu vòng ra trước lên cung sườn (x hướng ra ngoài, m).
+BO_GIUA = {'internal oblique': [((.115, 1.02, -.02), 'root', 1), ((.115, 1.10, .055), 'root', .5), ((.060, 1.17, .105), 'root', 0)]}
 
 
 def ke(I, n):
@@ -199,12 +206,14 @@ def duong_giua(P, W, t):
 
 def gan_dai(n, ten, ds):
     """Kéo đường đo tới chỗ bám trên xương, qua cả đoạn gân, để đo đúng độ dài khi khớp gập."""
-    sd, g = ('.L', 1) if 'left' in ten.lower() else ('.R', -1)
+    sd, g = ('.L', 1) if 'left' in ten.lower() else ('.R', -1); mot = lambda x: np.eye(len(n.bones))[n.ix[x]]
+    for k, bo in BO_GIUA.items():
+        if hop(ten, k): return [(np.array(p) * [g, 1, 1], a * mot(x) + (1 - a) * mot('nguc')) for p, x, a in bo]
     if ds[0][0][1] < ds[-1][0][1]: ds = ds[::-1]
     for k, a, b, *moc in DO_THANG:
         if hop(ten, k):   # đầu gần là đầu ở gần giữa người hơn
             if abs(ds[0][0][0]) > abs(ds[-1][0][0]): ds = ds[::-1]
-            mot = lambda x: np.eye(len(n.bones))[n.ix[x + sd]]; dau = n.head['upperarm01' + sd] + np.array(moc[0]) * [g, 1, 1] if moc else ds[0][0]; return [(dau, mot(a)), (ds[-1][0], mot(b))]
+            dau = n.head['upperarm01' + sd] + np.array(moc[0]) * [g, 1, 1] if moc else ds[0][0]; return [(dau, mot(a + sd)), (ds[-1][0], mot(b + sd))]
     for k, toi in GAN_THANG.items():
         if hop(ten, k): ds = ds[3 if k == 'biceps brachii' else 0:max(2, round(toi * len(ds)))]
     for k, gan, xuong, moc, lech in BAM:
@@ -264,6 +273,17 @@ def neo_xuong(n):
     return ra
 
 
+def xuong_nghi(n):
+    """Mọi xương ở tư thế nghỉ, để cơ nở ra thì không ăn vào xương."""
+    from xuong_that import gan
+    ra = []
+    for ten, d in n.X.items():
+        if d['layer'] != 'skeleton': continue
+        W = gan(n, ten, d['P'], True)
+        if W is not None: ra.append(dict(ten=ten, P=n.ve_nghi(d['P'], W), I=d['I'], W=W))
+    return ra
+
+
 def bam_vai(ten, P, W, L, n, neo):
     """Cơ delta và cơ thang bám vào xương đòn, gai vai, mỏm cùng rồi chuyển dần theo thớ sang xương kia, nên giơ tay thì chỗ bám không bật khỏi xương."""
     mem = lambda x: (lambda y: y * y * (3 - 2 * y))(np.clip(x, 0, 1))
@@ -283,16 +303,23 @@ def day_cau_vai(ten, P, N, L, vai):
     return P + (muot(L, h * buoc(-.45, .45, N @ [sg * .2, .9, 0] + .35 * np.abs(N[:, 2])), 10)[:, None] * U_(N * [.4, .2, .4] + [sg * .2, 1, 0]))
 
 
+def om_banh_che(ten, P, W, L, n, cay):
+    """Gân cơ tứ đầu ôm lấy xương bánh chè và lăn cùng nó. Trả về trọng số mới và mức đi theo bánh chè (0..1) của từng đỉnh."""
+    if not (hop(ten, 'rectus femoris') or hop(ten, 'vastus')): return W, np.zeros(len(P))
+    sd = 'Left' if 'left' in ten.lower() else 'Right'; a = muot(L, 1 - buoc(.008, .026, cay[f'{sd} patella'].query(P)[0]), 4); M = np.zeros(W.shape)
+    M[:, n.ix[f'upperleg02.{sd[0]}']], M[:, n.ix[f'lowerleg01.{sd[0]}']] = .35, .65; return W * (1 - a)[:, None] + M * a[:, None], a
+
+
 def chon(D):
-    """Các cơ cần dựng: lớp ngoài và giữa trước, cơ sâu sau. Trả về (cơ, xương để bám), xương là None với lớp ngoài."""
+    """Các cơ cần dựng: lớp ngoài và giữa trước, cơ sâu sau. Trả về (cơ, xương để bám, có nằm sâu không), xương là None với cơ mượn trọng số của da."""
     co = [d for d in D if 'muscle' in d['layer'] and not any(q in d['name'] for q in ('foot', 'hand', 'brevis of'))]
     tren = [d for d in co if any(hop(d['name'], q) for q in CHON) and not any(hop(d['name'], q) for q in BO)]
-    return [(d, None, False) for d in tren] + [(d, x, True) for q, x in SAU for d in co if hop(d['name'], q)]
+    return [(d, next((x for q, x in AP_XUONG if q in d['name']), None), False) for d in tren] + [(d, x, True) for q, x in SAU for d in co if hop(d['name'], q)]
 
 
 def dung(G, dv, da):
     """Dựng mọi khối cơ. da = (P, N, W) của thân ở tư thế nghỉ. Trả về danh sách dict cho từng cơ."""
-    D, n = G.D, dv.n; Pd, Nd, Wd = da; cay = cKDTree(Pd); neo = neo_xuong(n); ra = []
+    D, n = G.D, dv.n; Pd, Nd, Wd = da; cay = cKDTree(Pd); neo = neo_xuong(n); xt = xuong_nghi(n); cay_xuong = {d['ten']: cKDTree(d['P']) for d in xt if d['ten'].endswith('patella')}; tho_ = []; ra = []
     for d, xuong, sau in chon(D):
         ten = d['name']
         I = cat_bao_gan(d, D) if 'external oblique' in ten else d['I']
@@ -301,23 +328,39 @@ def dung(G, dv, da):
         la_tay = any(hop(ten, q) for q in TAY) and not hop(ten, 'extensor digitorum longus')
         W = muot(L, dv.theo_xuong(ten, P, xuong) if xuong else dv.trong_so(P, dv.ung_vien(ten, la_tay)), 4 if xuong else 6); P = day_co(dv.nguoc(P, W)); N = phap(P, I)
         P = day_cau_vai(ten, P, N, L, n.head['upperarm01.L']); N = phap(P, I)
+        _, j = cay.query(P, k=8); gan = muot(L, np.clip((C[:, 1] / (C[:, 0] + 1e-4) - .16) / .6, 0, 1), 2)
+        tho_.append(dict(ten=ten, xuong=xuong, sau=sau, la_tay=la_tay, W=W, P=P, N=N, C=C, I=I, L=L, u=u, t=t, w=w, gan=gan, ngoai=U_(Nd[j].mean(1)), tam=any(hop(ten, q) for q in TAM_GAN)))
+    # cỡ cơ: thay cơ nhiều chân thắt lưng bằng khối đầy, rồi đưa các cơ quá to, quá nhỏ về gần người thật
+    P, I = nhieu_chan(tho_, xt); C = np.tile([.45, .05, .04], (len(P), 1)); P, C, I = vua_luoi(*han(P, C, I), 2.2, 160, 700); I = I[:, ::-1] if the_tich(P, I) < 0 else I
+    for x in tho_:
+        if 'multifidus lumborum' in x['ten']:
+            sg = 1 if 'Left' in x['ten'] else -1; Q = P * [sg, 1, 1]; J = I if sg > 0 else I[:, ::-1]; L = ke(J, len(Q)); N = phap(Q, J); u, t, w = tho(dict(name=x['ten'], side='left' if sg > 0 else 'right'), Q, N, J); x.update(W=muot(L, dv.theo_xuong(x['ten'], Q, x['xuong']), 4), P=Q, I=J, C=C, L=L, N=N, u=u, t=t, w=w, gan=np.zeros(len(Q)), ngoai=U_(Nd[cay.query(Q, k=8)[1]].mean(1)))
+    can_doi(tho_, xt, be_day)
+    for x in tho_:
+        ten, xuong, sau, la_tay, W, P, N, C, I, L, u, t, w = (x[k] for k in ('ten', 'xuong', 'sau', 'la_tay', 'W', 'P', 'N', 'C', 'I', 'L', 'u', 't', 'w'))
         # trọng số cuối lấy theo da ở tư thế nghỉ, để cơ, da và các cơ bên cạnh cùng đi một nhịp
         kd = np.flatnonzero(Wd @ np.array([b.endswith('.R' if 'left' in ten.lower() else '.L') and b.startswith(('upperleg', 'lowerleg', 'upperarm')) for b in n.bones]) < .4) if ('left' in ten.lower() or 'right' in ten.lower()) else np.arange(len(Pd))
         if not xuong: W = bam_vai(ten, P, muot(L, dv.trong_so(P, kd, .02, Pd, Wd), 2 if 'oblique' in ten else 6), L, n, neo)
+        W, che = om_banh_che(ten, P, W, L, n, cay_xuong)
+        neo_ = cho_bam.neo(dict(ten=ten, P=P, t=t), xt)
+        if xuong:   # cơ ngắn áp xương: hai đầu theo hẳn xương bám, trừ cơ lưng bám nhiều đốt
+            for dau, _, wx, *_ in neo_:
+                if wx.max() > .6 and not n.bones[wx.argmax()][1:].isdigit(): a = 1 - buoc(.08, .34, t if dau == 0 else 1 - t); W = W * (1 - a)[:, None] + wx * a[:, None]
         xa, j = cay.query(P, k=8); ngoai = U_(Nd[j].mean(1))
         gan = np.clip((C[:, 1] / (C[:, 0] + 1e-4) - .16) / .6, 0, 1); tam = any(hop(ten, q) for q in TAM_GAN); gan = muot(L, gan, 10 if any(q in ten for q in ('oblique', 'trapezius')) else 2)
         if tam: gan = np.maximum(gan, .8)
         elif sau and 'plantaris' in ten: gan = np.maximum(gan, 1 - buoc(.44, .47, P[:, 1]))
         elif sau: pass
         elif any(hop(ten, q) for q in THUON): gan = np.maximum(gan, gan_thuon(P, N, t))
-        if any(hop(ten, q) for q in ('iliotibial', 'calcaneal', 'Ascending part')): P = P + ngoai * ((.003 if 'calcaneal' in ten else .0015) * (1 - np.clip((W[:, [n.ix['foot.L'], n.ix['foot.R']]].sum(1) - .5) / .3, 0, 1.6)))[:, None]   # tấm gân nằm ngoài cơ, không để hai mặt chạm nhau
+        if any(hop(ten, q) for q in ('iliotibial', 'calcaneal', 'Ascending part')): P = P + ngoai * ((.003 if 'calcaneal' in ten or 'Ascending' in ten else .0015) * (1 - np.clip((W[:, [n.ix['foot.L'], n.ix['foot.R']]].sum(1) - .5) / .3, 0, 1.6)))[:, None]   # tấm gân nằm ngoài cơ, không để hai mặt chạm nhau
         if 'external oblique' in ten: P = P - ngoai * (.007 * np.exp(-cKDTree(P[mep(I)]).query(P)[0] / .008) * (P[:, 2] > .03))[:, None]
         # gân dài chui xuống dưới da ở cổ tay, cổ chân, vì bàn tay và bàn chân là một khối liền
         chi = W[:, [a for a, b in enumerate(n.bones) if b.startswith(('wrist', 'finger', 'metacarpal', 'foot', 'toes'))]].sum(1) * ('calcaneal' not in ten); lan = np.clip((chi - .35) / .4, 0, 1); gan = np.maximum(gan, lan); P = P - ngoai * (lan * .009)[:, None] - N * RANH
         if not sau and nhom_cua(ten) in (nhom_cua('Left sternocleidomastoid'), nhom_cua('Descending part of left trapezius')): P = P - ngoai * (.010 * buoc(1.528, 1.550, P[:, 1]))[:, None]   # đầu trên chui xuống dưới da đầu
-        v = huong_phong(P, N, I, L, t, gan, ngoai, tam); N = phap(P, I); ds = duong_giua(P, W, t)
+        v = huong_phong(P, N, I, L, t, gan, ngoai, tam); N = phap(P, I); ds = duong_giua(P, W, t); bam = []
+        for dau, p, wx, k, phan in neo_: bam.append((dau, p, wx, k, phan)); ds[-dau] = (p, wx)   # đường đo đi từ xương này tới xương kia
         nhom = nhom_cua(ten)
-        ra.append(dict(ten=ten, nhom=nhom, P=P, N=N, I=I, W=W, L=L, ngoai=ngoai, u=u * w, t=t, gan=gan, v=v, ds=ds if sau else gan_dai(n, ten, ds), tam=tam, sau=sau, lop=(2 if any(hop(ten, q) for q in GIUA) else 3) if sau else 1 if any(hop(ten, q) for q in NGOAI_CUNG) else 2))
+        ra.append(dict(ten=ten, nhom=nhom, P=P, N=N, I=I, W=W, L=L, bam=bam, che=che, ngoai=ngoai, u=u * w, t=t, gan=gan, v=v, ds=ds if sau and 'internal oblique' not in ten else gan_dai(n, ten, ds), tam=tam, sau=sau, lop=(2 if any(hop(ten, q) for q in GIUA) else 3) if sau else 1 if any(hop(ten, q) for q in NGOAI_CUNG) else 2))
     ep_duoi([x for x in ra if not x['sau']]); ep_duoi([x for x in ra if x['sau']])
     for x in ra:   # đầu dài cơ nhị đầu vòng qua chỏm xương, đường đo bị gấp khúc: đo theo đầu ngắn
         if 'Long head' in x['ten'] and 'biceps brachii' in x['ten']: x['ds'] = next(y for y in ra if y['ten'] == x['ten'].replace('Long', 'Short'))['ds']

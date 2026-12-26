@@ -11,8 +11,8 @@ CO_TAY = ['scaphoid', 'lunate', 'triquetrum', 'pisiform', 'trapezium', 'trapezoi
 MOT = {'humerus': 'upperarm02', 'radius': 'lowerarm02', 'ulna': 'lowerarm01', 'scapula': 'shoulder01', 'clavicle': 'clavicle', 'femur': 'upperleg02', 'tibia': 'lowerleg01', 'fibula': 'lowerleg01'}
 
 
-def gan(B, ten, P):
-    """Trọng số xương của một xương thật. None: không hiện (sọ, răng, sụn mũi, vì đầu là khối trơn)."""
+def gan(B, ten, P, ca_so=False):
+    """Trọng số xương của một xương thật. None: không hiện (sọ, răng, sụn mũi, vì đầu là khối trơn), trừ khi cần cả sọ để tìm chỗ bám của cơ cổ."""
     W = np.zeros((len(P), len(B.bones))); t = ten.lower(); sd = '.L' if 'left' in t else '.R' if 'right' in t else ''; dat = lambda b, w=1.: W.__setitem__((slice(None), B.ix[b]), w)
     k = ten_dot(ten)
     if k: dat(k); return W
@@ -31,6 +31,7 @@ def gan(B, ten, P):
     if any(x in t for x in CO_TAY): dat('wrist' + sd); return W
     for x, b in MOT.items():
         if t.endswith(' ' + x): dat(b + sd); return W
+    if ca_so and any(x in t for x in ('temporal bone', 'occipital bone', 'parietal bone', 'mandible')): dat('head'); return W
 
 
 def dung(B):
@@ -41,5 +42,8 @@ def dung(B):
         if gan(B, ten, P[:1]) is None: continue
         dich = int(np.clip(dien_tich(P, I) * 1e4 * 3.2, 60, 1500))
         if len(I) > dich * 1.1: P, I = fast_simplification.simplify(P.astype('f4'), I.astype('i4'), target_count=dich, agg=3); P, I = P.astype(float), I.astype(int)
-        W = gan(B, ten, P); P = B.ve_nghi(P, W); ra.append((P, phap(P, I), W, I + n0)); n0 += len(P); than += 0 if chi(ten) else len(I)
-    P, N, W, I = map(np.concatenate, zip(*ra)); print(len(ra), 'xương', len(P), 'đỉnh', len(I), 'tam giác'); return dict(P=P, N=N, W=W, I=I, than=than)
+        W = gan(B, ten, P); P = B.ve_nghi(P, W); C = P
+        if 'patella' in ten: C = np.tile(B.head['lowerleg01' + ('.L' if 'Left' in ten else '.R')], (len(P), 1))   # bánh chè lăn quanh trục gối
+        if 'Intervertebral' in ten: C = np.tile(B.head[B.bones[max(np.flatnonzero(W[0]))]], (len(P), 1))
+        ra.append((P, phap(P, I), W, I + n0, C)); n0 += len(P); than += 0 if chi(ten) else len(I)
+    P, N, W, I, C = map(np.concatenate, zip(*ra)); print(len(ra), 'xương', len(P), 'đỉnh', len(I), 'tam giác'); return dict(P=P, N=N, W=W, I=I, C=C, than=than)

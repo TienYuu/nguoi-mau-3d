@@ -1,6 +1,6 @@
 # Người mẫu 3D
 
-Người mẫu giải phẫu chạy trên web bằng three.js. 247 cơ và tấm gân, chia ba lớp ngoài, giữa, sâu, mỗi cái là một khối 3D kín có bề dày thật, bám vào bộ xương thật: đủ 24 đốt sống, xương sườn, bả vai, bàn tay, bàn chân. Khi người mẫu cử động, mỗi khối tự phồng lên lúc ngắn lại và dẹt đi lúc bị kéo dài. Hai khối bị kẹp vào nhau thì dẹt xuống và phình sang bên, không đi xuyên qua nhau.
+Người mẫu giải phẫu chạy trên web bằng three.js. 247 cơ và tấm gân, chia ba lớp ngoài, giữa, sâu, mỗi cái là một khối 3D kín có bề dày thật, bám vào bộ xương thật: đủ 24 đốt sống, xương sườn, bả vai, bàn tay, bàn chân. Khi người mẫu cử động, mỗi khối tự phồng lên lúc ngắn lại và dẹt đi lúc bị kéo dài. Hai khối bị kẹp vào nhau thì dẹt xuống và phình sang bên, không đi xuyên qua nhau. Cỡ của từng cơ được chỉnh theo số đo của người thật, hai đầu gân dính vào đúng xương mà nó bám.
 
 ![Người mẫu](xem-thu/anh.png)
 
@@ -79,10 +79,10 @@ Chỉnh độ mạnh khi co: `BULGE`, `THINNEST`, `THICKEST` ở đầu `src/fig
 
 ## Dựng lại người mẫu
 
-Chỉ cần khi muốn đổi hình. Cần Python với `numpy scipy pillow trimesh embreex fast-simplification` và hai bộ dữ liệu, chỉ đường bằng biến môi trường: `MAKEHUMAN` (kho makehumancommunity/makehuman) và `ECORCHE` (kho Charleeh/ecorche).
+Chỉ cần khi muốn đổi hình. Cần Python với `numpy scipy pillow trimesh embreex fast-simplification scikit-image` và hai bộ dữ liệu, chỉ đường bằng biến môi trường: `MAKEHUMAN` (kho makehumancommunity/makehuman) và `ECORCHE` (kho Charleeh/ecorche).
 
 ```
-python -I dung-hinh/xuat.py     # khoảng 1 phút, ghi model/nguoi-mau.glb và dung-hinh/khung.json
+python -I dung-hinh/xuat.py     # khoảng 1,5 phút, ghi model/nguoi-mau.glb và dung-hinh/khung.json
 npm install && npm run build    # ghi dist/
 npm test
 ```
@@ -94,6 +94,8 @@ npm test
 | `src/overlay.js` | vẽ trọng tâm và vùng tì lên hình |
 | `quy-chuan.html`, `xem-thu/quy-chuan.js` | trang xem thử quy chuẩn |
 | `dung-hinh/khoi_co.py` | đặt từng khối cơ vào khung xương, thớ cơ, đường đo chiều dài, hướng phồng |
+| `dung-hinh/can_doi.py` | chỉnh cỡ từng cơ về gần số đo người thật, dựng cơ nhiều chân thắt lưng |
+| `dung-hinh/cho_bam.py` | bảng nguyên uỷ và bám tận: đầu nào của cơ dính vào xương nào |
 | `dung-hinh/than.py` | phần thân dưới cơ, độ tối ở khe giữa các cơ |
 | `src/standard/press.js` | chỗ nào cơ ép vào nhau, mặt ngăn giữa hai khối |
 | `dung-hinh/ten_co.py` | tên tiếng Việt và nhóm của từng cơ |

@@ -17,6 +17,8 @@ from tu_the import Khung
 GHI_NGUON = ('Nguoi: MakeHuman (CC0). Co: Ecorche (github.com/Charleeh/ecorche), CC BY-SA 4.0, da chinh sua. Based on BodyParts3D, (c) The Database Center for Life Science, '
              'CC BY 4.0, and Z-Anatomy by Gauthier Kervyn, CC BY-SA 4.0. Tep nay: CC BY-SA 4.0')
 
+LO_RA = ('rhomboid', 'iliocostalis thoracis')
+
 
 def tam_xuong(W, k=8):
     """Giữ 8 xương mạnh nhất của mỗi đỉnh."""
@@ -29,6 +31,12 @@ def diem_do(ds):
     for p, w in ds:
         j = np.argsort(-w)[:4]; v = w[j] / w[j].sum(); ra.append([*np.round(p, 4).tolist(), *[z for a, b in zip(j, v) if b > .02 for z in (int(a), round(float(b), 3))]])
     return ra
+
+
+def diem_neo(x, C, nach, m0):
+    """Chỗ bám cho app: đầu nào, vị trí, tâm xoay, độ nách, rồi trọng số của xương thật và trọng số của khối cơ ở đó."""
+    tho = lambda w: [z for b in np.argsort(-w)[:6] if w[b] > .01 for z in (int(b), round(float(w[b] / np.sort(w)[-6:].sum()), 3))]
+    return [dict(dau=int(d), vuon=v, vt=np.round(p, 4).tolist(), tam=np.round(C[m0 + k].mean(0), 4).tolist(), nach=round(float(nach[m0 + k].mean()), 3), xuong=tho(wx), co=tho(x['W'][k].mean(0))) for d, p, wx, k, v in x['bam']]
 
 
 def dung(G):
@@ -45,13 +53,15 @@ def ghi(f, n, mau, pt, co, th, xt):
     i2 = lambda a: g.acc_buoc(np.round(np.clip(a, -1, 1) * 32767).astype('<i2'), 'VEC3', 8); i1 = lambda a: g.acc_buoc(np.round(np.clip(a, -1, 1) * 127).astype('i1'), 'VEC3', 4); b = lambda *a: g.acc_byte(np.round(np.clip(np.stack(a, 1), 0, 255)))
     anh, noi = Image.fromarray((mau * 255).round().astype('u1')).convert('RGB'), Image.fromarray(((pt * .5 + .5) * 255).round().astype('u1'))
     g.mesh('than', m, g.mat('than', g.tex(anh, 'WEBP', 82), g.tex(noi, 'WEBP', 86), rough=.62), dict(_TAM=i2(C[v] / g.ti_le), _CO=b(255 * (1 - dau[v]), giu[v] * 255, sang[:len(P)][v] * 255, nach(n, P)[v] * 255)))
-    d, j = cKDTree(P).query(Pc, k=6); h = 1 / (d + .002); h /= h.sum(1, keepdims=True); Cc = Pc + ((C[j] - P[j]) * h[..., None]).sum(1); J, w = tam_xuong(Wc)
+    d, j = cKDTree(P).query(Pc, k=6); h = 1 / (d + .002); h /= h.sum(1, keepdims=True); Cc = Pc + ((C[j] - P[j]) * h[..., None]).sum(1); goi = np.where(Pc[:, :1] > 0, n.head['lowerleg01.L'], n.head['lowerleg01.R']); Cc = Cc + gom('che')[:, None] * (goi - Cc); # cơ trám và cơ chậu sườn ngực lộ ra ở khe dưới xương bả vai khi giơ tay, nên luôn vẽ cùng lớp ngoài
+    lo = np.concatenate([np.full(len(x['I']), not x['sau'] or any(q in x['ten'] for q in LO_RA)) for x in co]); ve = np.concatenate([Ic[lo], Ic[~lo]])
+    J, w = tam_xuong(Wc); na = nach(n, Pc)
     so = np.repeat(np.arange(len(co)), np.diff(dem)); tho = np.c_[gom('u') / .15, gom('t') * 2 - 1]
-    g.mesh('co', dict(P=Pc, N=Nc, J=J, W=w, I=Ic.reshape(-1).astype('<u4')), g.mat('co', rough=.55), dict(
-        _TAM=i2(Cc / g.ti_le), _CO=b(so, gom('gan') * 255, sang[len(P):] * 255, nach(n, Pc) * 255), _THO=g.acc_buoc(np.round(np.clip(tho, -1, 1) * 32767).astype('<i2'), 'VEC2', 4),
+    g.mesh('co', dict(P=Pc, N=Nc, J=J, W=w, I=ve.reshape(-1).astype('<u4')), g.mat('co', rough=.55), dict(
+        _TAM=i2(Cc / g.ti_le), _CO=b(so, gom('gan') * 255, sang[len(P):] * 255, na * 255), _THO=g.acc_buoc(np.round(np.clip(tho, -1, 1) * 32767).astype('<i2'), 'VEC2', 4),
         _PHONG=i1(gom('v') / khoi_co.PHONG_TOI_DA), _DOI=i1(gom('dN') / 2)),
-        dict(phong=khoi_co.PHONG_TOI_DA, lop_tren=int(i0), nhom=[dict(ma=a, ten=t) for a, t, _ in NHOM], co=[dict(ten=x['ten'], viet=viet(x['ten']), nhom=x['nhom'], tam=x['tam'], lop=x['lop'], diem=diem_do(x['ds'])) for x in co]))
-    J, w = tam_xuong(xt['W'], 4); g.mesh('xuong', dict(P=xt['P'], N=xt['N'], J=J, W=w, I=xt['I'].reshape(-1).astype('<u4')), g.mat('xuong', rough=.6, color=[.80, .74, .62, 1]), None, dict(than=xt['than']))
+        dict(phong=khoi_co.PHONG_TOI_DA, lop_tren=int(lo.sum()), nhom=[dict(ma=a, ten=t) for a, t, _ in NHOM], co=[dict(ten=x['ten'], viet=viet(x['ten']), nhom=x['nhom'], tam=x['tam'], lop=x['lop'], diem=diem_do(x['ds']), bam=diem_neo(x, Cc, na, a)) for x, a in zip(co, dem)]))
+    J, w = tam_xuong(xt['W'], 4); g.mesh('xuong', dict(P=xt['P'], N=xt['N'], J=J, W=w, I=xt['I'].reshape(-1).astype('<u4')), g.mat('xuong', rough=.6, color=[.80, .74, .62, 1]), dict(_TAM=i2(xt['C'] / g.ti_le)), dict(than=xt['than']))
     g.save(f); print(f, os.path.getsize(f) // 1024, 'KB;', len(m['P']), 'đỉnh thân,', len(Pc), 'đỉnh cơ,', len(Ic) + len(m['I']) // 3, 'tam giác,', len(co), 'cơ')
 
 

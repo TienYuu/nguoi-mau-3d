@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "units": "Góc: độ. Chiều dài: mét. Cánh tay đòn: milimét. Khối lượng: phần của cả cơ thể. Mô men: N·m. Tốc độ: độ mỗi giây.",
   "axes": "x sang trái người mẫu, y lên, z ra trước. Góc 0 là đứng thẳng, tay buông, khuỷu và gối thẳng, bàn chân vuông góc cẳng chân.",
   "levels": {"normal": "Tầm trung bình của nam khoẻ, dùng cho bài phổ thông", "reach": "Hết tầm của người dẻo hoặc khi có tải ép, vượt mức này là sai"},
@@ -231,6 +231,7 @@
       "source": ["fujii", "ishii", "thorax"]
     },
     "knee": {"name": "Khoá gối: 20 độ duỗi cuối, cẳng chân tự xoay ngoài", "turn": 15, "within": 20, "shown": 0.4, "source": ["screwhome"]},
+    "patella": {"name": "Gập gối thì xương bánh chè trượt trong rãnh xương đùi, quay quanh khớp gối theo cẳng chân một phần, gân cơ tứ đầu ôm qua nó", "follow": 0.65, "source": ["estimate"]},
     "toe": {"name": "Nhón gót thì ngón chân vẫn áp sàn", "max": 65, "source": ["estimate"]}
   },
   "spine": {
@@ -399,8 +400,8 @@
       "tendon": 0.229,
       "pennation": 0,
       "zero": 1.25,
-      "arms": {"elbow.flex": [[0, 20], [45, 38], [90, 47], [120, 42], [150, 32]]},
-      "source": ["murray"]
+      "arms": {"elbow.flex": [[0, 20], [45, 38], [90, 47], [120, 42], [150, 32]], "forearm.turn": [[-30, 6.2], [0, 7.9], [30, 8.7]]},
+      "source": ["ettema", "murray"]
     },
     {
       "match": "Short head of (left|right) biceps brachii",
@@ -408,8 +409,8 @@
       "tendon": 0.183,
       "pennation": 0,
       "zero": 1.25,
-      "arms": {"elbow.flex": [[0, 20], [45, 38], [90, 47], [120, 42], [150, 32]]},
-      "source": ["murray"]
+      "arms": {"elbow.flex": [[0, 20], [45, 38], [90, 47], [120, 42], [150, 32]], "forearm.turn": [[-30, 6.2], [0, 7.9], [30, 8.7]]},
+      "source": ["ettema", "murray"]
     },
     {
       "match": "^(Left|Right) brachialis",
@@ -464,6 +465,31 @@
       "zero": 1,
       "arms": {"shoulder.raise": [[0, -34], [60, -49], [120, -40], [170, -20]]},
       "source": ["ackland"]
+    },
+    {
+      "match": "pronator teres",
+      "arms": {"elbow.flex": [[0, 12], [70, 21.4], [95, 25], [120, 22.4], [145, 18]], "forearm.turn": [[-30, -9], [0, -8.1], [30, -6.1]]},
+      "source": ["ettema", "estimate"]
+    },
+    {
+      "match": "pronator quadratus",
+      "arms": {"forearm.turn": [[-30, -4.8], [0, -6.5], [30, -7.3]]},
+      "source": ["ettema"]
+    },
+    {
+      "match": "supinator",
+      "arms": {"forearm.turn": [[-30, 6.2], [0, 5.9], [30, 5.8]]},
+      "source": ["ettema"]
+    },
+    {
+      "match": "gracilis",
+      "arms": {"hip.flex": [[-20, 30], [0, 18], [40, 0], [90, -25], [130, -35]], "hip.out": [[-25, -70], [0, -65], [40, -45]], "knee.flex": [[0, 20], [45, 36], [90, 40], [140, 34]]},
+      "source": ["estimate"]
+    },
+    {
+      "match": "sartorius",
+      "arms": {"hip.flex": [[-20, 55], [0, 65], [45, 80], [90, 70], [130, 45]], "hip.out": [[-25, 20], [0, 30], [40, 35]], "hip.turn": [[-40, 8], [0, 10], [50, 8]], "knee.flex": [[0, 5], [45, 18], [90, 26], [140, 24]]},
+      "source": ["estimate"]
     }
   ],
   "press": {
@@ -608,6 +634,79 @@
       {"name": "pronator quadratus", "label": "Cơ sấp vuông", "group": "cang_tay", "layer": 3, "does": ["forearm.turn-"]},
       {"name": "extensor indicis", "label": "Cơ duỗi ngón trỏ", "group": "cang_tay", "layer": 3, "does": ["wrist.flex-", "fingers.curl-"]}
     ],
+    "volume": {
+      "name": "Thể tích mỗi cơ một bên của nam khoẻ cao khoảng 1,72 m, cm3. Tính từ tỉ phần đo được trong nghiên cứu. match: dấu | nối các cơ gộp chung, # là trái hoặc phải, $ là hết tên. Người thật chênh nhau cỡ 30%, nên người mẫu được phép nằm trong khoảng fit lần số này",
+      "fit": [0.7, 1.35],
+      "muscles": [
+        {"match": "adductor brevis", "cm3": 90, "source": ["legvolume", "legmass"]},
+        {"match": "adductor longus", "cm3": 120, "source": ["legvolume", "legmass"]},
+        {"match": "adductor magnus|adductor minimus", "cm3": 530, "source": ["legvolume", "legmass"]},
+        {"match": "Long head of # biceps femoris", "cm3": 175, "source": ["legvolume", "legmass"]},
+        {"match": "Short head of # biceps femoris", "cm3": 90, "source": ["legvolume", "legmass"]},
+        {"match": "Lateral head of # gastrocnemius", "cm3": 110, "source": ["legvolume", "legmass"]},
+        {"match": "Medial head of # gastrocnemius", "cm3": 215, "source": ["legvolume", "legmass"]},
+        {"match": "gluteus maximus", "cm3": 890, "source": ["legvolume", "legmass"]},
+        {"match": "gluteus medius", "cm3": 410, "source": ["legvolume", "legmass"]},
+        {"match": "gracilis", "cm3": 80, "source": ["legvolume", "legmass"]},
+        {"match": "iliacus", "cm3": 180, "source": ["legvolume", "legmass"]},
+        {"match": "fibularis brevis", "cm3": 46, "source": ["legvolume", "legmass"]},
+        {"match": "rectus femoris", "cm3": 185, "source": ["legvolume", "legmass"]},
+        {"match": "sartorius", "cm3": 130, "source": ["legvolume", "legmass"]},
+        {"match": "semimembranosus", "cm3": 205, "source": ["legvolume", "legmass"]},
+        {"match": "semitendinosus", "cm3": 160, "source": ["legvolume", "legmass"]},
+        {"match": "soleus", "cm3": 485, "source": ["legvolume", "legmass"]},
+        {"match": "tibialis anterior", "cm3": 140, "source": ["legvolume", "legmass"]},
+        {"match": "tibialis posterior", "cm3": 105, "source": ["legvolume", "legmass"]},
+        {"match": "vastus intermedius", "cm3": 345, "source": ["legvolume", "legmass"]},
+        {"match": "vastus lateralis", "cm3": 550, "source": ["legvolume", "legmass"]},
+        {"match": "vastus medialis", "cm3": 360, "source": ["legvolume", "legmass"]},
+        {"match": "psoas major", "cm3": 160, "source": ["legmass"]},
+        {"match": "fibularis longus", "cm3": 95, "source": ["legmass"]},
+        {"match": "extensor digitorum longus", "cm3": 65, "source": ["legmass"]},
+        {"match": "extensor hallucis longus", "cm3": 34, "source": ["legmass"]},
+        {"match": "flexor hallucis longus", "cm3": 65, "source": ["legmass"]},
+        {"match": "flexor digitorum longus", "cm3": 33, "source": ["legmass"]},
+        {"match": "pectoralis major", "cm3": 300, "source": ["armvolume"]},
+        {"match": "latissimus dorsi", "cm3": 275, "source": ["armvolume"]},
+        {"match": "deltoid", "cm3": 425, "source": ["armvolume"]},
+        {"match": "supraspinatus", "cm3": 55, "source": ["armvolume"]},
+        {"match": "infraspinatus", "cm3": 135, "source": ["armvolume"]},
+        {"match": "subscapularis", "cm3": 185, "source": ["armvolume"]},
+        {"match": "teres minor", "cm3": 31, "source": ["armvolume"]},
+        {"match": "teres major", "cm3": 36, "source": ["armvolume"]},
+        {"match": "coracobrachialis", "cm3": 25, "source": ["armvolume"]},
+        {"match": "biceps brachii", "cm3": 155, "source": ["armvolume"]},
+        {"match": "triceps brachii", "cm3": 405, "source": ["armvolume"]},
+        {"match": "# brachialis", "cm3": 160, "source": ["armvolume"]},
+        {"match": "brachioradialis", "cm3": 70, "source": ["armvolume"]},
+        {"match": "anconeus", "cm3": 11, "source": ["armvolume"]},
+        {"match": "supinator", "cm3": 22, "source": ["armvolume"]},
+        {"match": "extensor carpi radialis longus", "cm3": 42, "source": ["armvolume"]},
+        {"match": "extensor carpi radialis brevis", "cm3": 25, "source": ["armvolume"]},
+        {"match": "extensor carpi ulnaris", "cm3": 20, "source": ["armvolume"]},
+        {"match": "flexor carpi radialis", "cm3": 36, "source": ["armvolume"]},
+        {"match": "flexor carpi ulnaris", "cm3": 42, "source": ["armvolume"]},
+        {"match": "palmaris longus", "cm3": 11, "source": ["armvolume"]},
+        {"match": "pronator teres", "cm3": 42, "source": ["armvolume"]},
+        {"match": "pronator quadratus", "cm3": 11, "source": ["armvolume"]},
+        {"match": "flexor digitorum superficialis", "cm3": 85, "source": ["armvolume"]},
+        {"match": "flexor digitorum profundus", "cm3": 105, "source": ["armvolume"]},
+        {"match": "# extensor digitorum$", "cm3": 31, "source": ["armvolume"]},
+        {"match": "extensor digiti minimi", "cm3": 8, "source": ["armvolume"]},
+        {"match": "extensor indicis", "cm3": 6, "source": ["armvolume"]},
+        {"match": "extensor pollicis longus", "cm3": 8, "source": ["armvolume"]},
+        {"match": "extensor pollicis brevis", "cm3": 6, "source": ["armvolume"]},
+        {"match": "flexor pollicis longus", "cm3": 20, "source": ["armvolume"]},
+        {"match": "abductor pollicis longus", "cm3": 14, "source": ["armvolume"]},
+        {"match": "multifidus lumborum", "cm3": 220, "source": ["multifidus", "estimate"]},
+        {"match": "longissimus thoracis", "cm3": 220, "source": ["multifidus", "estimate"]},
+        {"match": "iliocostalis lumborum|iliocostalis thoracis", "cm3": 185, "source": ["multifidus", "estimate"]},
+        {"match": "quadratus lumborum", "cm3": 60, "source": ["multifidus", "estimate"]},
+        {"match": "rectus abdominis", "cm3": 280, "source": ["multifidus", "estimate"]},
+        {"match": "spinalis thoracis", "cm3": 31, "source": ["multifidus", "estimate"]},
+        {"match": "trapezius", "cm3": 300, "source": ["trapvolume", "estimate"]}
+      ]
+    },
     "missing": ["Cơ hoành và cơ sàn chậu (không có trong nguồn dữ liệu)", "Cơ liên sườn", "Cơ mặt và cơ nhai", "Các cơ nhỏ dưới chẩm, cơ nhiều chân ở cổ, cơ xoay đốt sống, cơ ức giáp", "Các cơ nhỏ trong bàn tay và bàn chân"],
     "source": ["openstax", "estimate"]
   },
@@ -652,6 +751,12 @@
     ["hand", "wrist", "wrist", "finger3-1", 0.026]
   ],
   "sources": {
+    "ettema": ["Cánh tay đòn của 23 bó cơ tay khi gập khuỷu và xoay cẳng tay (Ettema 1998)", "https://people.stfx.ca/smackenz/Courses/DirectedStudy/Articles/Ettema%201998%20The%20moment%20arms%20of%2023%20muscle%20segments%20of%20the%20upper%20limb.pdf"],
+    "legvolume": ["Thể tích 23 cơ chân đo bằng cộng hưởng từ", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7707470"],
+    "legmass": ["Khối lượng và cấu trúc 28 cơ chân (Ward 2009)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2650051"],
+    "armvolume": ["Thể tích 32 cơ tay và vai đo bằng cộng hưởng từ (Holzbaur 2007)", "https://mobl.wordpress.ncsu.edu/files/2018/06/Holzbaur2007b.pdf"],
+    "multifidus": ["Khối lượng cơ nhiều chân và các cơ lưng, bụng (Ward 2009)", "https://muscle.ucsd.edu/pubs/pdf/Ward_JBJSA_2009.pdf"],
+    "trapvolume": ["Thể tích cơ thang: đo xác và đo cộng hưởng từ", "https://dergipark.org.tr/en/download/article-file/1406349"],
     "suprak": ["Suprak 2013, bả vai xoay thế nào khi chống đẩy", "https://nata.kglmeridian.com/view/journals/attr/48/6/article-p826.xml"],
     "oyama": ["Oyama 2010, xương đòn và bả vai trong các bài khép bả vai", "https://chs.uky.edu/sites/default/files/2023-12/Oyama_2010_Three-Dimensional%20Scapular%20and%20Clavicular%20Kinematics.pdf"],
     "scapularange": ["Tầm nâng và hạ bả vai của 907 nam khoẻ", "https://jointdrs.org/abstract/517"],

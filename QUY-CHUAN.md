@@ -2,7 +2,7 @@
 
 Bộ quy tắc và số liệu để một người mẫu 3D cử động như người thật: khớp nào đi được tới đâu, khớp nào kéo theo khớp nào, cơ và gân dài ngắn ra sao theo góc khớp, đứng thế nào thì không ngã. Dùng được cho mọi app sau này, kể cả khi app vẽ hình bằng công cụ khác.
 
-- **Số liệu gốc:** [`chuan/chuan.json`](chuan/chuan.json), bản 1.1.0. Ngôn ngữ nào cũng đọc được. Bảng trong tài liệu này chép từ đó; nếu khác nhau thì tệp JSON đúng.
+- **Số liệu gốc:** [`chuan/chuan.json`](chuan/chuan.json), bản 1.2.0. Ngôn ngữ nào cũng đọc được. Bảng trong tài liệu này chép từ đó; nếu khác nhau thì tệp JSON đúng.
 - **Mã chạy sẵn:** `src/standard/`, có trong `dist/nguoi-mau-3d.min.js`.
 - **Xem thử:** https://tienyuu.github.io/nguoi-mau-3d/quy-chuan.html
 
@@ -67,6 +67,7 @@ Cơ bắc qua hai khớp thì khớp này duỗi, khớp kia bị giữ lại. �
 - **Cúi người.** 30 độ đầu thắt lưng gập nhiều hơn háng (tỉ lệ 1,9), đoạn giữa gần bằng nhau (0,9), 30 độ cuối chủ yếu là háng (0,4). [12]
 - **Cột sống.** Xoay thì tự kéo theo nghiêng: cổ giữa và lưng nghiêng cùng bên, thắt lưng nghiêng ngược bên. [1] [13] [14]
 - **Khoá gối.** Trong 20 độ duỗi cuối, cẳng chân tự xoay ra ngoài chừng 15 độ. [15]
+- **Xương bánh chè.** Gập gối thì bánh chè trượt trong rãnh xương đùi, quay quanh khớp gối theo cẳng chân khoảng 65% góc gập. Nó giữ nguyên hình, gân cơ tứ đầu ôm qua mặt trước của nó rồi mới xuống xương chày. ước lượng
 - **Nhón gót.** Gót nhấc bao nhiêu thì khớp ngón chân gập ngược bấy nhiêu, tối đa 65 độ, để ngón chân vẫn áp sàn. ước lượng
 
 ## 5. Cơ và gân chạy theo khớp
@@ -76,7 +77,10 @@ Cơ bắc qua hai khớp thì khớp này duỗi, khớp kia bị giữ lại. �
 3. **Sức cơ phụ thuộc độ dài và tốc độ.** Thớ khoẻ nhất ở độ dài vừa phải (bằng 1), yếu dần khi quá ngắn hoặc quá dài. Dài hơn 1 thì tự căng lại như dây chun. Co càng nhanh càng yếu; hạ tạ chậm thì khoẻ hơn nâng, tới khoảng 1,4 lần. [19] [20] ước lượng
 4. **Cơ căng quá thì khớp dừng.** Với chân thẳng, lực căng thụ động của cơ bán màng ở đùi sau vượt sức co lớn nhất của chính nó trong khoảng 75 đến 90 độ gập háng, khớp với tầm nâng chân thẳng đo trên người thật.
 
-Có số liệu cho 20 mẫu tên cơ hoặc nhóm cơ, gồm các cơ chính ở chân, vai và khuỷu. Nguồn cánh tay đòn: [16] [8] [21] [22] [23] [24] [25]. Các cơ còn lại tính theo hình học của người mẫu 3D.
+5. **Gân dính vào xương, không dính vào thịt bên cạnh.** Mỗi cơ có bảng nguyên uỷ và bám tận theo giải phẫu. Dù khớp quay tới đâu, hai đầu cơ đi đúng theo xương mà nó bám, còn bụng cơ ở giữa uốn theo. Cơ có hai đầu ở hai xương xa nhau (cơ đùi sau: xương ngồi và cẳng chân) thì mỗi đầu đi theo xương của mình.
+6. **Cơ chỉ kéo, không đẩy.** Cơ gây ra chuyển động nào thì phải ngắn lại khi khớp đi theo chiều đó. Mục `does` của từng cơ ghi chiều, `npm test` đo lại từng cái.
+
+Có số liệu cho 25 mẫu tên cơ hoặc nhóm cơ, gồm các cơ chính ở chân, vai và khuỷu. Nguồn cánh tay đòn: [16] [8] [21] [22] [23] [24] [25] [45] ước lượng. Các cơ còn lại tính theo hình học của người mẫu 3D.
 
 **Danh mục cơ.** Mục `anatomy` của tệp JSON ghi 124 tên cơ (tính một bên): thuộc nhóm nào, nằm lớp nào (1 ngoài, 2 giữa, 3 sâu) và tạo ra chuyển động nào. Bản 1.1 bổ sung 40 cơ mỗi bên và hai nhóm mới `giua_vai`, `gap_hong`. [39] ước lượng
 
@@ -104,6 +108,82 @@ Có số liệu cho 20 mẫu tên cơ hoặc nhóm cơ, gồm các cơ chính �
 | `gap_hong` | Cơ gập háng sâu | 2 | thắt lưng lớn, chậu |
 
 Chưa có trong người mẫu: cơ hoành và cơ sàn chậu (không có trong nguồn dữ liệu); cơ liên sườn; cơ mặt và cơ nhai; các cơ nhỏ dưới chẩm, cơ nhiều chân ở cổ, cơ xoay đốt sống, cơ ức giáp; các cơ nhỏ trong bàn tay và bàn chân.
+
+## 5a. Cỡ của từng cơ
+
+Thể tích một bên của nam khoẻ cao khoảng 1,72 m, suy từ tỉ phần đo bằng cộng hưởng từ hoặc cân trên xác. Người thật chênh nhau cỡ 30%, nên người mẫu được phép nằm trong khoảng 0,7 đến 1,35 lần. Cột cuối cùng về cỡ là số người mẫu đang đạt, `npm test` canh cho nó không trôi đi.
+
+| Cơ | Người thật (cm³) | Người mẫu (lần) | Nguồn |
+|---|---|---|---|
+| Cơ khép ngắn | 90 | 0,64 | [40] [41] |
+| Cơ khép dài | 120 | 1,26 | [40] [41] |
+| Cơ khép lớn + Cơ khép bé | 530 | 0,98 | [40] [41] |
+| Cơ nhị đầu đùi, đầu dài | 175 | 1,26 | [40] [41] |
+| Cơ nhị đầu đùi, đầu ngắn | 90 | 0,92 | [40] [41] |
+| Cơ bụng chân, đầu ngoài | 110 | 1,26 | [40] [41] |
+| Cơ bụng chân, đầu trong | 215 | 1,25 | [40] [41] |
+| Cơ mông lớn | 890 | 0,79 | [40] [41] |
+| Cơ mông nhỡ | 410 | 0,75 | [40] [41] |
+| Cơ thon | 80 | 1,27 | [40] [41] |
+| Cơ chậu | 180 | 0,89 | [40] [41] |
+| Cơ mác ngắn | 46 | 0,56 | [40] [41] |
+| Cơ thẳng đùi | 185 | 1,26 | [40] [41] |
+| Cơ may | 130 | 0,90 | [40] [41] |
+| Cơ bán màng | 205 | 1,26 | [40] [41] |
+| Cơ bán gân | 160 | 0,94 | [40] [41] |
+| Cơ dép | 485 | 0,87 | [40] [41] |
+| Cơ chày trước | 140 | 0,90 | [40] [41] |
+| Cơ chày sau | 105 | 0,56 | [40] [41] |
+| Cơ rộng giữa | 345 | 0,73 | [40] [41] |
+| Cơ rộng ngoài | 550 | 0,98 | [40] [41] |
+| Cơ rộng trong | 360 | 0,89 | [40] [41] |
+| Cơ thắt lưng lớn | 160 | 0,97 | [41] |
+| Cơ mác dài | 95 | 0,95 | [41] |
+| Cơ duỗi các ngón chân dài | 65 | 0,90 | [41] |
+| Cơ duỗi ngón chân cái dài | 34 | 0,51 | [41] |
+| Cơ gấp ngón chân cái dài | 65 | 0,87 | [41] |
+| Cơ gấp các ngón chân dài | 33 | 0,92 | [41] |
+| Cơ ngực lớn (cả ba phần) | 300 | 1,27 | [42] |
+| Cơ lưng rộng | 275 | 0,87 | [42] |
+| Cơ delta (cả ba phần) | 425 | 0,92 | [42] |
+| Cơ trên gai | 55 | 0,59 | [42] |
+| Cơ dưới gai | 135 | 0,88 | [42] |
+| Cơ dưới vai | 185 | 0,30 | [42] |
+| Cơ tròn bé | 31 | 1,26 | [42] |
+| Cơ tròn lớn | 36 | 1,27 | [42] |
+| Cơ quạ cánh tay | 25 | 1,21 | [42] |
+| Cơ nhị đầu cánh tay, đầu dài + Cơ nhị đầu cánh tay, đầu ngắn | 155 | 1,18 | [42] |
+| Cơ tam đầu tay | 405 | 0,92 | [42] |
+| Cơ cánh tay | 160 | 0,67 | [42] |
+| Cơ cánh tay quay | 70 | 1,21 | [42] |
+| Cơ khuỷu | 11 | 1,03 | [42] |
+| Cơ ngửa | 22 | 0,63 | [42] |
+| Cơ duỗi cổ tay quay dài | 42 | 0,93 | [42] |
+| Cơ duỗi cổ tay quay ngắn | 25 | 0,95 | [42] |
+| Cơ duỗi cổ tay trụ + Cơ duỗi cổ tay trụ, đầu trụ | 20 | 1,02 | [42] |
+| Cơ gấp cổ tay quay | 36 | 0,98 | [42] |
+| Cơ gấp cổ tay trụ, đầu cánh tay + Cơ gấp cổ tay trụ, đầu trụ | 42 | 1,28 | [42] |
+| Cơ gan tay dài | 11 | 1,32 | [42] |
+| Cơ sấp tròn, đầu cánh tay + Cơ sấp tròn, đầu trụ | 42 | 0,62 | [42] |
+| Cơ sấp vuông | 11 | 0,40 | [42] |
+| Cơ gấp các ngón tay nông + Cơ gấp các ngón tay nông, đầu quay | 85 | 0,88 | [42] |
+| Cơ gấp các ngón tay sâu | 105 | 0,42 | [42] |
+| Cơ duỗi các ngón tay | 31 | 1,17 | [42] |
+| Cơ duỗi ngón út | 8 | 1,05 | [42] |
+| Cơ duỗi ngón trỏ | 6 | 0,98 | [42] |
+| Cơ duỗi ngón cái dài | 8 | 0,90 | [42] |
+| Cơ duỗi ngón cái ngắn | 6 | 0,85 | [42] |
+| Cơ gấp ngón cái dài | 20 | 0,32 | [42] |
+| Cơ dạng ngón cái dài | 14 | 1,27 | [42] |
+| Cơ nhiều chân thắt lưng | 220 | 0,49 | [43] ước lượng |
+| Cơ dài ngực | 220 | 0,78 | [43] ước lượng |
+| Cơ chậu sườn thắt lưng + Cơ chậu sườn ngực | 185 | 0,48 | [43] ước lượng |
+| Cơ vuông thắt lưng | 60 | 1,27 | [43] ước lượng |
+| Cơ thẳng bụng | 280 | 0,87 | [43] ước lượng |
+| Cơ bán gai ngực + Cơ gai ngực | 31 | 0,98 | [43] ước lượng |
+| Cơ thang (cả ba phần) | 300 | 1,27 | [44] ước lượng |
+
+Các cơ dưới 0,7 là chỗ người mẫu không đủ khoảng trống giữa xương và cơ bên cạnh. Cho to thêm thì chúng xuyên vào nhau, nên giữ nguyên và ghi rõ ở đây.
 
 ## 5b. Cơ ép vào nhau
 
@@ -195,6 +275,9 @@ console.log(efforts(body, pose).groups);
 - Chỗ nào ghi `estimate` trong tệp JSON (ở đây là "ước lượng") là số tự chọn cho hợp lý, chưa có nghiên cứu đứng sau.
 - Hai chuyển động kèm được làm nhẹ còn 40%: xoay cẳng chân khi khoá gối và nghiêng kèm khi xoay cổ.
 - Ép cơ mới tính ở khuỷu, gối, háng và giữa hai bả vai. Nách, bàn tay chạm vai và hai đùi chạm nhau chưa tính. Bộ này chưa tính lực ép.
+- Vài cơ sâu còn nhỏ hơn người thật vì thiếu chỗ, nặng nhất là dưới vai và gấp ngón cái dài (khoảng 0,3 lần), sấp vuông và gấp các ngón sâu (0,4 lần).
+- Cơ có chỗ bám trải rộng (lưng xô, thang, răng trước) và gân ở cổ tay vẫn có thể trượt trên xương một hai centimét ở tư thế rất sâu.
+- Một số cơ nhỏ không thấy rõ chiều kéo trong mô hình vì đường đi sát trục khớp: gấp ngón chân, bậc thang, xoay háng của cơ thắt lưng lớn và mông bé.
 - Tầm mở bả vai ra trước là ước lượng; tầm khép suy từ các bài tập khép bả vai [36].
 - Chưa có: nghiêng bàn chân vào trong và ra ngoài, ngón tay tự co khi ngửa cổ tay, lực ngang ở sàn, lực đạp khi nhảy.
 - Sức gắng tính cho lúc giữ yên tư thế, chia theo nhóm cơ chứ không từng cơ. Bám xà, vòng hay ghế thì phần thăng bằng không được soi.
@@ -247,3 +330,9 @@ console.log(efforts(body, pose).groups);
 37. [Tầm nâng và hạ bả vai của 907 nam khoẻ](https://jointdrs.org/abstract/517)
 38. [Zelle 2007, đùi và bắp chân chạm nhau khi gập gối sâu](https://www.pubmed.gov/17512647/)
 39. [OpenStax, Giải phẫu và sinh lý, chương hệ cơ](https://openstax.org/books/anatomy-and-physiology/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs)
+40. [Thể tích 23 cơ chân đo bằng cộng hưởng từ](https://pmc.ncbi.nlm.nih.gov/articles/PMC7707470)
+41. [Khối lượng và cấu trúc 28 cơ chân (Ward 2009)](https://pmc.ncbi.nlm.nih.gov/articles/PMC2650051)
+42. [Thể tích 32 cơ tay và vai đo bằng cộng hưởng từ (Holzbaur 2007)](https://mobl.wordpress.ncsu.edu/files/2018/06/Holzbaur2007b.pdf)
+43. [Khối lượng cơ nhiều chân và các cơ lưng, bụng (Ward 2009)](https://muscle.ucsd.edu/pubs/pdf/Ward_JBJSA_2009.pdf)
+44. [Thể tích cơ thang: đo xác và đo cộng hưởng từ](https://dergipark.org.tr/en/download/article-file/1406349)
+45. [Cánh tay đòn của 23 bó cơ tay khi gập khuỷu và xoay cẳng tay (Ettema 1998)](https://people.stfx.ca/smackenz/Courses/DirectedStudy/Articles/Ettema%201998%20The%20moment%20arms%20of%2023%20muscle%20segments%20of%20the%20upper%20limb.pdf)
