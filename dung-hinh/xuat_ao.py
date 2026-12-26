@@ -1,9 +1,9 @@
-"""Cắt may bộ quần áo luyện công cho người mẫu, ghi model/ao-luyen-cong.bin.
+"""Cắt may quần áo cho người mẫu theo số đo trong chuan/quan-ao.json, ghi model/ao-<mã>.bin. Quy luật: QUAN-AO.md.
 
 Người mẫu đứng dang chéo tay (the_may_ao.mjs). Áo và quần là mặt bao rộng quanh người: hộp thân, ống tay, ống quần hợp lại cho trơn,
 cắt ở cổ, gấu, cổ tay, cổ chân, rồi chia lưới tam giác đều để vải uốn được mọi phía. Hình này là hình cắt may, lúc chạy src/cloth.js mới cho vải rũ xuống.
-Chạy: python -I dung-hinh/xuat_ao.py   (cần numpy scipy scikit-image gpytoolbox, và node)"""
-import gzip,json,struct,subprocess,os
+Chạy: python -I dung-hinh/xuat_ao.py [mã bộ]   (không ghi mã thì may mọi bộ; cần numpy scipy scikit-image gpytoolbox, và node)"""
+import gzip,json,struct,subprocess,os,sys
 import numpy as np
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
@@ -11,8 +11,13 @@ from skimage.measure import marching_cubes
 from skimage.morphology import convex_hull_image
 import gpytoolbox as gp
 GOC=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-O=.008; MAT=.027          # ô lưới dựng mặt, cạnh tam giác vải (m)
-GAU_AO,LUNG,CO_AO=.765,1.005,1.505   # gấu áo, cạp quần, mép cổ áo (cao, m); cổ áo đứng, trước thấp hơn sau: y + .30 z = CO_AO
+O=.008                    # ô lưới dựng mặt (m)
+BO=json.load(open(GOC+'/chuan/quan-ao.json'))['bo']
+if __name__=='__main__' and len(sys.argv)<2 and len(BO)>1:
+    for m in BO: subprocess.check_call([sys.executable,'-I',os.path.abspath(__file__),m])
+    sys.exit()
+MA=sys.argv[1] if __name__=='__main__' and len(sys.argv)>1 else next(iter(BO)); SO_DO=BO[MA]; AO,QUAN,KIEU=SO_DO['ao'],SO_DO['quan'],SO_DO['kieu']
+MAT=SO_DO['canh_vai']; GAU_AO,LUNG,CO_AO,DOC=AO['gau'],QUAN['lung'],AO['co'],AO['doc_co']   # cạnh tam giác vải; gấu áo, cạp quần, mép cổ áo (cao, m); mép cổ trước thấp hơn sau: y + DOC z = CO_AO
 
 # ---- người mẫu ở tư thế cắt may ----
 def doc_glb():
@@ -68,14 +73,15 @@ than=khoang([0],True,2.6); canh_tay=khoang([1]); chan=khoang([0,2])
 vai,khuyu,cotay=k_('upperarm01.L'),k_('lowerarm01.L'),k_('wrist.L'); hang,goi,cochan=k_('upperleg01.L'),k_('lowerleg01.L'),k_('foot.L')
 soi=lambda p:np.array(p)*[-1,1,1]
 def hai_ben(diem,ban): return np.minimum(ong(diem,ban),ong([soi(p) for p in diem],ban))
-u=(cotay-khuyu)/np.linalg.norm(cotay-khuyu); het_tay=cotay-u*.005; bo_tay=het_tay-u*.045
-tay=hai_ben([vai+[.0,-.012,0],khuyu,bo_tay-u*.05,bo_tay,het_tay+u*.03],[.084,.084,.082,.042,.039])
-z0=-.005; hopao=hop([.70,.90,1.15,1.32,1.44],[.268,.242,.204,.186,.11],[.188,.172,.160,.150,.08],[.0,.006,.018,.022,-.004]); hopao=np.maximum(hopao,gy-1.40)
+u=(cotay-khuyu)/np.linalg.norm(cotay-khuyu); het_tay=cotay-u*AO['tay_cach_co_tay']; bo_tay=het_tay-u*.045
+tay=hai_ben([vai+[.0,-.012,0],khuyu,bo_tay-u*.05,bo_tay,het_tay+u*.03],AO['ong_tay'])
+z0=-.005; hopao=hop(*np.array(AO['than']).T); hopao=np.maximum(hopao,gy-1.40)
 ao=smin(smin(smin(hopao,than-.012,.06),tay,.05),canh_tay-.011,.02)
-zc=np.interp(gy,[1.44,1.54],[-.022,-.008]); co_dung=np.maximum((np.hypot(gx/.077,(gz-zc)/.072)-1)*.074,1.43-gy); ao=smin(ao,co_dung,.012)   # cổ đứng ôm quanh cổ
-w=(cochan-goi)/np.linalg.norm(cochan-goi); het_chan=cochan-w*.02; bo_chan=het_chan-w*.045
-ongq=hai_ben([hang+[.012,.02,-.006],goi+[0,0,.0],bo_chan-w*.06,bo_chan,het_chan+w*.03],[.114,.113,.102,.053,.048])
-hopq=hop([.80,.90,.98,1.05],[.178,.180,.150,.142],[.125,.128,.108,.104],[-.012,-.012,-.002,.004])
+zc=np.interp(gy,[1.44,1.54],[-.022,-.008]); a,b=AO['co_dung'] or (1,1)
+if AO['co_dung']: ao=smin(ao,np.maximum((np.hypot(gx/a,(gz-zc)/b)-1)*(a+b)/2,1.43-gy),.012)   # cổ đứng ôm quanh cổ
+w=(cochan-goi)/np.linalg.norm(cochan-goi); het_chan=cochan-w*QUAN['ong_cach_co_chan']; bo_chan=het_chan-w*.045
+ongq=hai_ben([hang+[.012,.02,-.006],goi+[0,0,.0],bo_chan-w*.06,bo_chan,het_chan+w*.03],QUAN['ong'])
+hopq=hop(*np.array(QUAN['mong']).T)
 quan=smin(smin(ongq,np.maximum(hopq,.86-gy),.05),chan-.009,.02)
 doi_xung=lambda f:(f+f[::-1])/2
 ao,quan=doi_xung(ao),doi_xung(quan)
@@ -129,10 +135,10 @@ def may(f,cac_cat):
     a,b,c=V[F].transpose(1,0,2)
     if ((np.cross(b-a,c-a)*(a+b+c)/3)*[1,0,1]).sum()<0: F=F[:,::-1]
     return V,F
-theo=lambda p,d:lambda V:np.where(V[:,0]*np.sign(p[0])>0,((V*[np.sign(p[0]),1,1]-np.abs(p)*[1,1,0]-[0,0,p[2]])@d),-1)
-def theo_tay(V): S=V*np.stack([np.sign(V[:,0]),0*V[:,0]+1,0*V[:,0]+1],1); return np.where(S[:,0]>.3,(S-het_tay)@u,-1)
-def theo_chan(V): S=V*np.stack([np.sign(V[:,0]),0*V[:,0]+1,0*V[:,0]+1],1); return np.where(S[:,1]<.3,(S-het_chan)@w,-1)
-VA,FA=may(ao,[lambda V:np.where(np.abs(V[:,0])<.3,GAU_AO-V[:,1],-1),lambda V:np.where(np.abs(V[:,0])<.13,V[:,1]+.30*V[:,2]-CO_AO,-1),theo_tay])
+RIA_TAY,RIA_CHAN=min(.3,het_tay[0]-.07),max(.3,het_chan[1]+.12)   # chỉ cắt ống tay, ống quần trong vùng này
+def theo_tay(V): S=V*np.stack([np.sign(V[:,0]),0*V[:,0]+1,0*V[:,0]+1],1); d=S-het_tay; doc=d@u; return np.where((S[:,0]>RIA_TAY)&(np.linalg.norm(d-doc[:,None]*u,axis=1)<.16),doc,-1)   # chỉ quanh ống tay, không phạm vào sườn áo
+def theo_chan(V): S=V*np.stack([np.sign(V[:,0]),0*V[:,0]+1,0*V[:,0]+1],1); return np.where(S[:,1]<RIA_CHAN,(S-het_chan)@w,-1)
+VA,FA=may(ao,[lambda V:np.where(np.abs(V[:,0])<.3,GAU_AO-V[:,1],-1),lambda V:np.where(np.abs(V[:,0])<.13,V[:,1]+DOC*V[:,2]-CO_AO,-1),theo_tay])
 VQ,FQ=may(quan,[lambda V:V[:,1]-LUNG,theo_chan])
 # ---- gắn vào xương, chỗ giữ, chỗ chạm ----
 BEN=np.array([0 if not t.endswith(('.L','.R')) else 1 if t.endswith('.L') else 2 for t in TEN])
@@ -158,8 +164,8 @@ def xuat():
     for k in range(5): cham|=((ph[:,k]>.04).astype(np.uint8)<<k)
     cham[ao_&(ph.argmax(1)==0)&(ph[:,1:3].sum(1)<.35)]&=0b11001   # vải ở ngực, sườn luồn dưới tay áo, không vắt lên cánh tay
     cham[ao_]|=0b11001; cham[~ao_]|=0b11000   # áo luôn chạm thân và đùi, quần luôn chạm cả hai chân
-    giu=np.zeros(len(VT)); g=VA[:,1]+.30*VA[:,2]-CO_AO; giu[:len(VA)]=np.where(np.abs(VA[:,0])<.13,np.clip((g+.050)/.014,0,1),0); giu[:len(VA)]=np.maximum(giu[:len(VA)],np.clip((theo_tay(VA)+.05)/.02,0,1)*.25*(np.abs(VA[:,0])>.3))
-    giu[len(VA):]=np.maximum(np.clip((VQ[:,1]-LUNG+.035)/.015,0,1),np.clip((theo_chan(VQ)+.05)/.02,0,1)*.25*(VQ[:,1]<.3))
+    giu=np.zeros(len(VT)); g=VA[:,1]+DOC*VA[:,2]-CO_AO; giu[:len(VA)]=np.where(np.abs(VA[:,0])<.13,np.clip((g+.050)/.014,0,1),0); giu[:len(VA)]=np.maximum(giu[:len(VA)],np.clip((theo_tay(VA)+.05)/.02,0,1)*AO['bo_tay']*(np.abs(VA[:,0])>RIA_TAY))
+    giu[len(VA):]=np.maximum(np.clip((VQ[:,1]-LUNG+.035)/.015,0,1),np.clip((theo_chan(VQ)+.05)/.02,0,1)*QUAN['bo_chan']*(VQ[:,1]<RIA_CHAN))
     # điểm trên da để vải chạm vào: cách nhau khoảng 2 cm, ở phần thân, tay, chân
     r=np.random.default_rng(3); g=np.where(np.isin(loai,[0,1,2,3])&(P[:,1]<1.53))[0]; g=r.permutation(g); o=np.floor(P[g]/.0055).astype(int); _,d=np.unique(o,axis=0,return_index=True); g=g[d]; g=r.permutation(g); cay=cKDTree(P[g]); con=np.ones(len(g),bool); lay=[]
     for a in range(len(g)):
@@ -168,16 +174,16 @@ def xuat():
     tb=np.argsort(-W[g],1)[:,:4]; wb=np.take_along_axis(W[g],tb,1); wb/=wb.sum(1,keepdims=True); xb=np.take_along_axis(X[g],tb,1)
     # da nằm dưới vải: co vào một chút để không lòi qua. 0 là chỗ hở, 1 là nằm sâu trong áo
     che=np.zeros(len(P)); S=P*np.stack([np.sign(P[:,0]),0*P[:,0]+1,0*P[:,0]+1],1)
-    c1=np.where(np.isin(loai,[0,1,3]),1.,0); c1=np.minimum(c1,np.where(np.abs(P[:,0])<.14,np.clip((CO_AO-.012-P[:,1]-.30*P[:,2])/.02,0,1),1)); c1=np.where(S[:,0]>.3,np.clip((-(S-het_tay)@u-.012)/.02,0,1),c1); c2=np.where(np.isin(loai,[2]),1.,0); c2=np.where((S[:,1]<.3),np.clip((-(S-het_chan)@w-.012)/.02,0,1),c2); che=np.where(np.isin(loai,[4,5]),0,np.maximum(c1,c2))
-    M=dict(xuong=TEN,mang=[]); B=[]; vt=0
+    c1=np.where(np.isin(loai,[0,1,3]),1.,0); c1=np.minimum(c1,np.where(np.abs(P[:,0])<.14,np.clip((CO_AO-.012-P[:,1]-DOC*P[:,2])/.02,0,1),1)); c1=np.where(S[:,0]>RIA_TAY,np.clip((-(S-het_tay)@u-.012)/.02,0,1),c1); c2=np.where(np.isin(loai,[2]),1.,0); c2=np.where((S[:,1]<RIA_CHAN),np.clip((-(S-het_chan)@w-.012)/.02,0,1),c2); che=np.where(np.isin(loai,[4,5]),0,np.maximum(c1,c2))
+    M=dict(ma=MA,kieu=KIEU|dict(doc_co=DOC),xuong=TEN,mang=[]); B=[]; vt=0
     def them(ten,a,kieu):
         nonlocal vt
         a=np.ascontiguousarray(a,dict(f4=np.float32,u1=np.uint8,u2=np.uint16)[kieu]); b=a.tobytes(); b+=b'\0'*(-len(b)%4); M['mang'].append(dict(ten=ten,kieu=kieu,so=a.size,o=vt)); B.append(b); vt+=len(b)
     them('xoay',TURN,'f4'); them('dat',AT,'f4'); them('vai',VT,'f4'); them('vaiTam',np.concatenate([ca,cq]),'f4'); them('vaiXuong',np.concatenate([ia,iq]),'u1'); them('vaiNang',np.concatenate([wa,wq]),'f4'); them('mat',FT,'u2'); them('giu',giu,'f4'); them('huong',huong(VT,FT),'f4'); them('cham',cham,'u1'); them('phan',ph.argmax(1),'u1')
     them('da',pb,'f4'); them('daHuong',nb,'f4'); them('daTam',CTAM[g],'f4'); them('daXuong',xb,'u1'); them('daNang',wb,'f4'); them('daPhan',PHAN5[chinh[g]],'u1'); them('che',np.round(che*255),'u1')
     M['ao']=len(VA); M['cat']=dict(co=CO_AO,gau=GAU_AO,lung=LUNG,cotay=[het_tay.tolist(),u.tolist()],cochan=[het_chan.tolist(),w.tolist()]); h=json.dumps(M,separators=(',',':')).encode(); h+=b' '*(-len(h)%4); b=struct.pack('<I',len(h))+h+b''.join(B)
-    with open(GOC+'/model/ao-luyen-cong.bin','wb') as f: f.write(gzip.compress(b,9,mtime=0))
-    print('điểm chạm trên da',len(g),'tệp',os.path.getsize(GOC+'/model/ao-luyen-cong.bin')//1024,'KB')
+    with open(GOC+f'/model/ao-{MA}.bin','wb') as f: f.write(gzip.compress(b,9,mtime=0))
+    print('điểm chạm trên da',len(g),'tệp',os.path.getsize(GOC+f'/model/ao-{MA}.bin')//1024,'KB')
 if __name__=='__main__':
     for t,V,F in (('áo',VA,FA),('quần',VQ,FQ)):
         e=np.sort(np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]),1); eu,c=np.unique(e,axis=0,return_counts=True); l=np.linalg.norm(V[eu[:,0]]-V[eu[:,1]],axis=1); print(t,len(V),'đỉnh',len(F),'tam giác, cạnh',l.min().round(3),l.mean().round(3),l.max().round(3),'mép',(c==1).sum(),'lỗi',(c>2).sum())

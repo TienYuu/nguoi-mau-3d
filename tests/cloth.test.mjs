@@ -57,3 +57,9 @@ test('người dời nhanh thì vải theo kịp, có trễ lại một chút', 
   assert.ok(lag > 0.002, `trễ ${lag} m`);
   assert.ok(far < 0.2, `xa nhất ${far} m`);
 });
+
+test('tệp quần áo được cắt đúng theo số đo đang ghi', () => {
+  const { bo } = JSON.parse(readFileSync(new URL('../chuan/quan-ao.json', import.meta.url))), { ao, quan, kieu } = bo[info.ma];
+  assert.deepEqual(info.kieu, { ...kieu, doc_co: ao.doc_co }, 'chạy lại dung-hinh/xuat_ao.py');
+  assert.deepEqual([info.cat.co, info.cat.gau, info.cat.lung], [ao.co, ao.gau, quan.lung]);
+});

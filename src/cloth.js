@@ -70,7 +70,7 @@ export class Cloth {
 
   /** Bề dày giữa vải và da: áo phủ ngoài quần nên đứng xa đùi hơn, tay áo đứng xa thân hơn. */
   gap(vertex, bodyPart) {
-    if (bodyPart === INNER) return 0.007;
+    if (bodyPart === INNER) return 0.01;
     const own = this.part[vertex], isCoat = vertex < this.coat;
     if (isCoat) return bodyPart > 2 ? 0.026 : own && bodyPart !== own ? 0.024 : 0.009;
     return bodyPart === own ? 0.007 : 0.012;

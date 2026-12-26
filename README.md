@@ -10,6 +10,8 @@ Có thêm lớp da xám như tượng bọc ngoài khối cơ và đầu ngườ
 
 **Quy chuẩn chuyển động:** tầm khớp, khớp kéo theo khớp, cơ và gân chạy theo khớp, trọng tâm, lực. Đọc [QUY-CHUAN.md](QUY-CHUAN.md), xem trực tiếp ở https://tienyuu.github.io/nguoi-mau-3d/quy-chuan.html, số liệu ở [chuan/chuan.json](chuan/chuan.json).
 
+**Quy luật may quần áo:** số đo, chất vải, viền, cách thêm một bộ mới và danh sách phải soi. Đọc [QUAN-AO.md](QUAN-AO.md), số đo ở [chuan/quan-ao.json](chuan/quan-ao.json).
+
 **Quy chuẩn kỹ thuật động tác:** 89 bài calisthenics, mỗi bài có các yêu cầu đo được (ví dụ cẳng tay vuông góc với mặt đất ở đáy chống đẩy) và hàm `checkTechnique` để soi. Đọc [KY-THUAT.md](KY-THUAT.md), số liệu ở [chuan/ky-thuat.json](chuan/ky-thuat.json).
 
 ## Dùng trong app khác
@@ -54,7 +56,7 @@ figure.update();
 | `object` | cây xương và lưới, đưa vào `scene`. Xương lấy bằng `getObjectByName('upperarm01L')`: tên trong tệp bỏ dấu chấm |
 | `update(giây)` | tính lại độ co của mọi cơ và cho vải chạy thêm chừng ấy giây. Gọi sau mỗi lần đổi tư thế |
 | `addSkin(dữ liệu)` | gắn lớp da và đầu người, khi không truyền tệp da cho `loadFigure` hay `parseFigure` |
-| `addOutfit(dữ liệu, { color })` | mặc quần áo ngoài lớp da, trả về `Outfit` (đổi màu bằng `setColor`). Dữ liệu là `await unpack(...)` của `model/ao-luyen-cong.bin`. Chỉ hiện ở `show('skin')` |
+| `addOutfit(dữ liệu, { color, trim })` | mặc quần áo ngoài lớp da, trả về `Outfit` (đổi màu vải và màu viền bằng `setColor(color, trim)`). Dữ liệu là `await unpack(...)` của `model/ao-luyen-cong.bin`. Chỉ hiện ở `show('skin')` |
 | `wear(có)` | mặc hay cởi |
 | `show(kiểu)` | `'skin'` lớp da (không tô màu nhóm cơ), `'muscles'` (mặc định) chỉ cơ, `'deep'` bóc lớp cơ ngoài, `'core'` chỉ còn cơ sâu, `'both'` xương với cơ mờ, `'bones'` chỉ bộ xương |
 | `viewFor(mã)` | kiểu xem để thấy được nhóm hay cơ đó: cơ trám bị cơ thang che kín nên trả về `'deep'` |

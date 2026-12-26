@@ -7,7 +7,7 @@ const WHITE = new Color('#ffffff');
 const TYPES = { f4: Float32Array, u1: Uint8Array, u2: Uint16Array };
 const JUMP = 0.22; // người dời xa hơn chừng này (m) trong một khung hình là đổi động tác, không phải cử động
 const SETTLE = 70; // số bước cho vải rũ xuống sau khi mặc
-const BLUE = '#5b7ba6';
+const OUTLINE = 0.45; // độ sáng còn lại ở đường bao
 
 /** Đọc tệp quần áo: u32 độ dài phần đầu, JSON, rồi từng mảng số. */
 function readOutfit(buffer) {
@@ -54,23 +54,46 @@ class Carried {
 // Đường may vẽ theo toạ độ trên hình cắt may (vCut), để không trượt khi vải động. Số thứ tư: 0 áo, 1 quần.
 const SEAMS = `
 varying vec4 vCut;
-uniform vec4 seams; // mép cổ, gấu áo, cạp quần
-float line(float d, float width) { float soft = fwidth(d) + 0.0004; return 1.0 - smoothstep(width - soft, width + soft, abs(d)); }
-float seamAt() {
+varying float vRim; // cách mép vải gần nhất
+uniform vec4 collar; // mép cổ (cao, dốc), chân cổ áo, bề rộng dải viền
+uniform float placket; // nẹp áo, bên trái đường giữa
+uniform vec3 sleeveSeam, sleeveLine; // chỗ tra tay áo, hướng ống tay
+uniform vec3 trim;
+float line(float d, float width) { float soft = fwidth(d) + 0.0003; return 1.0 - smoothstep(width - soft, width + soft, abs(d)); }
+/* x: dải viền, y: đường chỉ may */
+vec2 edgesAt() {
   bool isCoat = vCut.w < 0.5;
-  float depth = 0.0;
+  vec3 side = vec3(abs(vCut.x), vCut.yz);
+  float band = line(vRim, collar.w), stitch = 0.0;
   if (isCoat) {
-    float collar = vCut.y + 0.30 * vCut.z - seams.x + 0.037;
-    if (vCut.z > 0.02) depth = max(depth, line(vCut.x - 0.012, 0.0011)); // nẹp áo
-    if (length(vec2(vCut.x, vCut.z + 0.015)) < 0.115) depth = max(depth, line(collar, 0.0011));
-    if (abs(vCut.x) < 0.27) depth = max(depth, 0.45 * line(vCut.y - seams.y - 0.022, 0.0008));
+    bool isNearCollar = collar.z > 0.0 && vCut.y + collar.y * vCut.z > collar.x - 0.12 && side.x < 0.15;
+    if (isNearCollar) band = max(band, line(vRim - collar.z, 0.0026)); // chân cổ áo
+    if (vCut.z > 0.02 && abs(vCut.x - placket) < 0.03) band = max(band, line(vCut.x - placket, 0.0048));
+    if (side.x > 0.195 && side.y > 1.0) stitch = max(stitch, line(dot(side - sleeveSeam, sleeveLine), 0.0016));
   }
-  return depth;
+  if (vCut.y < 1.3) stitch = max(stitch, 0.6 * line(vRim - 0.026, 0.0009));
+  return vec2(band, stitch);
 }`;
+const RIM_REACH = 0.05;
+
+/** Khoảng cách từ mỗi điểm tới mép vải gần nhất, đo trên hình cắt may. */
+function distanceToRim(at, rows, border) {
+  const far = new Float32Array(rows).fill(RIM_REACH);
+  for (let v = 0; v < rows; v++) {
+    const x = at[v * 3], y = at[v * 3 + 1], z = at[v * 3 + 2];
+    for (let i = 0; i < border.length; i += 2) {
+      const a = border[i] * 3, b = border[i + 1] * 3, px = x - at[a], py = y - at[a + 1], pz = z - at[a + 2];
+      if (Math.abs(py) > RIM_REACH || Math.abs(px) > RIM_REACH) continue;
+      const ex = at[b] - at[a], ey = at[b + 1] - at[a + 1], ez = at[b + 2] - at[a + 2], t = Math.min(1, Math.max(0, (px * ex + py * ey + pz * ez) / (ex * ex + ey * ey + ez * ez || 1)));
+      far[v] = Math.min(far[v], Math.hypot(px - t * ex, py - t * ey, pz - t * ez));
+    }
+  }
+  return far;
+}
 
 /** Quần áo vải mềm, chỉ thấy khi xem lớp da. Tạo bằng figure.addOutfit(). */
 export class Outfit {
-  constructor(figure, buffer, { color = BLUE, fabric } = {}) {
+  constructor(figure, buffer, { color, trim, fabric } = {}) {
     const data = this.data = readOutfit(buffer), { vai, mat } = data;
     this.figure = figure;
     this.order = data.xuong.map(name => figure.rig.names.indexOf(name));
@@ -81,12 +104,12 @@ export class Outfit {
     this.worn = true;
     this.isFresh = true; // chưa mặc lần nào, hoặc vừa đổi động tác
     this.wait = 0;
-    this.build(color);
+    this.build(color ?? data.kieu.mau, trim);
     this.hideSkin(data.che);
   }
 
-  build(color) {
-    const { vai, mat, ao, cat } = this.data, first = finer(mat, vai.length / 3);
+  build(color, trim) {
+    const { vai, mat, ao, cat, kieu } = this.data, first = finer(mat, vai.length / 3);
     this.surface = new SmoothSurface(first);
     const geometry = this.geometry = new BufferGeometry(), { rows, faces } = this.surface;
     const cut = new Float32Array(rows * 4), at = this.surface.spread(vai);
@@ -95,36 +118,40 @@ export class Outfit {
     geometry.setAttribute('position', new BufferAttribute(this.surface.at, 3));
     geometry.setAttribute('normal', new BufferAttribute(this.surface.normals, 3));
     geometry.setAttribute('_cat', new BufferAttribute(cut, 4));
+    geometry.setAttribute('_mep', new BufferAttribute(distanceToRim(at, rows, first.border), 1));
     geometry.setIndex(new BufferAttribute(faces, 1));
-    this.material = new MeshPhysicalMaterial({ color, roughness: 0.78, sheen: 0.6, sheenRoughness: 0.5, side: DoubleSide });
-    const seams = { value: [cat.co, cat.gau, cat.lung, 0] };
+    this.material = new MeshPhysicalMaterial({ color, roughness: 0.78, sheen: 0.4, sheenRoughness: 0.5, side: DoubleSide });
+    const [wrist, down] = cat.cotay, sleeve = new Vector3(...down);
+    this.trim = { value: new Color() };
+    const uniforms = { collar: { value: [cat.co, kieu.doc_co, kieu.chan_co ?? 0, kieu.vien] }, placket: { value: kieu.nep ?? 9 }, sleeveSeam: { value: new Vector3(...wrist).addScaledVector(sleeve, -kieu.tra_tay) }, sleeveLine: { value: sleeve }, trim: this.trim };
     this.material.onBeforeCompile = shader => {
-      shader.uniforms.seams = seams;
-      shader.vertexShader = swap(shader.vertexShader, [['#include <common>', '#include <common>\nattribute vec4 _cat;\nvarying vec4 vCut;'], ['#include <begin_vertex>', '#include <begin_vertex>\nvCut = _cat;']]);
+      Object.assign(shader.uniforms, uniforms);
+      shader.vertexShader = swap(shader.vertexShader, [['#include <common>', '#include <common>\nattribute vec4 _cat;\nattribute float _mep;\nvarying vec4 vCut;\nvarying float vRim;'], ['#include <begin_vertex>', '#include <begin_vertex>\nvCut = _cat;\nvRim = _mep;']]);
       shader.fragmentShader = swap(shader.fragmentShader, [
         ['#include <common>', `#include <common>\n${SEAMS}`],
-        ['#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= (gl_FrontFacing ? 1.0 : 0.55) * (1.0 - 0.55 * seamAt());'],
+        ['#include <color_fragment>', '#include <color_fragment>\nvec2 edge = edgesAt();\ndiffuseColor.rgb = mix(diffuseColor.rgb, trim, edge.x) * (1.0 - 0.4 * edge.y) * (gl_FrontFacing ? 1.0 : 0.55);'],
+        // Chỗ vải quay đi khỏi mắt thì sẫm lại, cho đường bao của tay áo, vạt áo tách khỏi phần phía sau.
+        ['#include <normal_fragment_maps>', `#include <normal_fragment_maps>\nfloat facing = abs(dot(normalize(normal), normalize(vViewPosition)));\ndiffuseColor.rgb *= mix(${OUTLINE}, 1.0, smoothstep(0.08, 0.5, facing));`],
       ]);
     };
     this.object = new Mesh(geometry, this.material);
     Object.assign(this.object, { castShadow: true, receiveShadow: true, frustumCulled: false });
     this.addButtons();
-    this.setColor(color);
+    this.setColor(color, trim);
     this.figure.object.add(this.object);
   }
 
   /** Khuy tết: một dây vải ngang và một hạt nút, dính vào vải ở giữa ngực. */
   addButtons() {
-    const { vai, ao, cat } = this.data, { faces } = this.surface, at = this.surface.spread(vai), spots = [];
-    const heights = [cat.co - 0.068, ...Array.from({ length: 5 }, (_, i) => 1.375 - i * 0.115)];
-    for (const height of heights) {
+    const { vai, kieu } = this.data, { faces } = this.surface, at = this.surface.spread(vai), spots = [];
+    for (const height of kieu.khuy) {
       let best = -1, least = Infinity;
       for (let v = 0; v < this.surface.rows; v++) {
         if (at[v * 3 + 2] < 0.02 || this.geometry.attributes._cat.array[v * 4 + 3] > 0.5) continue;
-        const d = Math.hypot(at[v * 3] - 0.012, at[v * 3 + 1] - height);
+        const d = Math.hypot(at[v * 3] - kieu.nep, at[v * 3 + 1] - height);
         if (d < least) { least = d; best = v; }
       }
-      spots.push({ vertex: best, slide: [0.012 - at[best * 3], height - at[best * 3 + 1]] });
+      spots.push({ vertex: best, slide: [kieu.nep - at[best * 3], height - at[best * 3 + 1]] });
     }
     // Hướng ngang và dọc của vải ở mỗi khuy, tính từ hai đỉnh kề: across = a·(p - v) + b·(q - v), sao cho trên hình cắt may nó nằm ngang.
     for (const spot of spots) {
@@ -179,10 +206,13 @@ export class Outfit {
     if (value) this.isFresh = true;
   }
 
-  setColor(color) {
+  /** Màu vải và màu viền. Không nói màu viền thì lấy tông sẫm của màu vải, vải tối thì viền sáng hơn. */
+  setColor(color, trim) {
     this.material.color.set(color);
     this.material.sheenColor.copy(this.material.color).lerp(WHITE, 0.55); // ánh vải cùng tông với màu vải
-    for (const { material } of this.buttons) material.color.set(color).multiplyScalar(0.72);
+    if (trim) this.trim.value.set(trim);
+    else { const { h, s, l } = this.material.color.getHSL({}); this.trim.value.setHSL(h, Math.min(1, s * 1.15), l < 0.1 ? l * 3 + 0.12 : l * 0.28); }
+    for (const { material } of this.buttons) material.color.copy(this.trim.value);
   }
 
   /** Lấy tư thế hiện tại của người mẫu. */
