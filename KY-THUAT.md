@@ -1,8 +1,8 @@
 # Quy chuẩn kỹ thuật động tác
 
-Mỗi động tác calisthenics phải trông thế nào mới đúng, viết thành số đo được: 89 bài, 364 yêu cầu. Bộ [quy chuẩn chuyển động](QUY-CHUAN.md) nói khớp nào đi được tới đâu; bộ này nói trong từng bài khớp phải ở đâu.
+Mỗi động tác calisthenics và Animal Flow phải trông thế nào mới đúng, viết thành số đo được: 105 bài, 427 yêu cầu. Bộ [quy chuẩn chuyển động](QUY-CHUAN.md) nói khớp nào đi được tới đâu; bộ này nói trong từng bài khớp phải ở đâu.
 
-- **Số liệu gốc:** [`chuan/ky-thuat.json`](chuan/ky-thuat.json), bản 1. Tài liệu này được viết ra từ tệp đó bằng `npm run ky-thuat`, đừng sửa tay.
+- **Số liệu gốc:** [`chuan/ky-thuat.json`](chuan/ky-thuat.json), bản 2. Tài liệu này được viết ra từ tệp đó bằng `npm run ky-thuat`, đừng sửa tay.
 - **Mã chạy sẵn:** `checkTechnique` trong `src/standard/technique.js`, có trong `dist/nguoi-mau-3d.min.js`.
 
 Các khoảng số dùng để dựng và soi hình mẫu, đã chừa sai số vài độ. Chỗ ghi "ước lượng" là con số tự đặt theo cách mô tả chung của bài tập, chưa có nguồn nêu đúng số đó. Nguồn có đánh số là nơi nêu yêu cầu; nguồn thường viết bằng lời ("người thẳng", "tay thẳng"), còn sai số cho phép là tự đặt. Người tập có tỉ lệ tay chân và độ dẻo khác nhau nên không cần khớp từng độ. Bộ này không thay huấn luyện viên.
@@ -45,6 +45,7 @@ Góc so với mặt đất, không phải góc khớp, trừ khi ghi "độ gậ
 | `shin` | Góc cẳng chân với mặt đất | độ | 90 là vuông góc với mặt đất |
 | `heel` | Cổ chân nâng khỏi sàn | cm | 0 là cả bàn chân áp sàn |
 | `kneeAhead` | Gối vượt trước cổ chân | cm | theo hướng mũi chân |
+| `kneeUp` | Gối cách sàn | cm | tâm khớp gối; quỳ hẳn xuống sàn là khoảng 5,5 |
 
 ## 3. Dùng trong app
 
@@ -849,6 +850,149 @@ Theo nhóm **Squat**.
 | Suốt bài | Độ gập gối | không quá 20 độ | Chân thẳng. | ước lượng |
 | Chữ V | Độ nghiêng của thân | 25 đến 60 độ | Thân nhấc lên gặp chân. | ước lượng |
 
+### Lắc cổ tay quỳ (`af-co-tay`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập khuỷu | không quá 15 độ | Tay thẳng, chỉ cổ tay gập. | [19] |
+| Suốt bài | Gối cách sàn | 4 đến 9 cm | Hai gối quỳ trên sàn suốt bài. | [19] |
+| Suốt bài | Độ gập của lưng | −25 đến 25 độ | Lưng phẳng, không gù theo nhịp lắc. | ước lượng |
+
+### Gấu giữ tĩnh (`af-gau-tinh`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Gối cách sàn | 6 đến 14 cm | Gối nhấc vừa khỏi sàn, không cao hơn. | [19] |
+| Gối nhấc | Góc cẳng tay với mặt đất | từ 75 độ trở lên | Vai ngay trên cổ tay. | [19] |
+| Gối nhấc | Độ nghiêng của thân | 70 đến 95 độ | Lưng ngang như mặt bàn. | [19] |
+| Suốt bài | Độ gập của lưng | −25 đến 25 độ | Cột sống trung tính, không võng. | [19] |
+
+### Cua giữ tĩnh (`af-cua-tinh`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Hông cách sàn | 8 đến 20 cm | Hông chỉ vừa rời sàn. | [19] |
+| Hông nhấc | Độ gập khuỷu | không quá 30 độ | Tay chống thẳng. | [19] |
+| Hông nhấc | Góc cẳng chân với mặt đất | từ 60 độ trở lên | Bàn chân dưới gối, cẳng chân gần dựng đứng. | ước lượng |
+
+### Gấu lùi nạp lực (`af-gau-nap`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Hông lùi hết | Độ gập khuỷu | không quá 20 độ | Tay duỗi dài về trước. | [19] |
+| Hông lùi hết | Độ gập gối | từ 110 độ trở lên | Hông lùi về sát gót. | [19] |
+| Suốt bài | Gối cách sàn | 6 đến 24 cm | Gối thấp nhưng không chạm sàn. | [19] |
+| Vai tới trước | Độ gập khuỷu | không quá 15 độ | Đẩy tới vẫn giữ tay thẳng. | [19] |
+| Vai tới trước | Độ gập của lưng | từ 5 độ trở lên | Hông cuộn, lưng trên hơi tròn. | [19] |
+
+### Sóng lưng gấu (`af-song-lung`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập khuỷu | không quá 20 độ | Tay thẳng suốt làn sóng. | [19] |
+| Hông cao nhất | Độ gập gối | không quá 30 độ | Hông lên cao, gối duỗi. | [19] |
+| Hông cao nhất | Độ nghiêng của thân | từ 120 độ trở lên | Hông là điểm cao nhất. | [19] |
+| Lưng tròn | Độ gập của lưng | từ 20 độ trở lên | Cuộn hông và lưng trước khi hạ. | [19] |
+| Ngực mở | Độ gập của lưng | không quá −10 độ | Hông hạ, ngực đi lên, lưng ưỡn đều. | [19] |
+| Suốt bài | Gối cách sàn | từ 6 cm trở lên | Gối không chạm sàn. | [19] |
+
+### Vượn vươn tay (`af-vuon-mo`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Cuộn người | Cổ chân nâng khỏi sàn | −2 đến 2 cm | Cả bàn chân áp sàn khi ngồi sâu. | [19] |
+| Cuộn người | Góc đùi với mặt đất | từ 0 độ trở lên | Ngồi xổm sâu, hông thấp hơn gối. | [19] |
+| Mở tay | Cổ tay cao hơn vai | −8 đến 8 cm | Hai tay dang ngang vai. | [19] |
+| Mở tay | Độ nghiêng của thân | không quá 20 độ | Thân dựng thẳng khi mở. | [19] |
+| Mở tay | Độ gập gối | từ 90 độ trở lên | Không đứng lên, hông vẫn thấp. | [19] |
+
+### Cua vươn tay (`af-cua-vuon`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Cua | Hông cách sàn | 8 đến 20 cm | Bắt đầu và kết thúc ở thế cua, hông vừa rời sàn. | [19] |
+| Vươn | Hông cách sàn | từ 38 cm trở lên | Đẩy hông lên cao trước khi vươn. | [19] |
+| Vươn | Độ gập háng | không quá 45 độ | Hông mở, không gập lại. | ước lượng |
+| Vươn | Độ gập khuỷu bên làm chính | 50 đến 115 độ | Tay vươn ôm quanh đầu, khuỷu khoảng 90 độ. | [19] |
+| Vươn | Độ gập khuỷu bên kia | không quá 25 độ | Tay chống thẳng. | [19] |
+| Vươn | Cổ chân nâng khỏi sàn | −2 đến 3 cm | Hai gót đạp xuống sàn. | [19] |
+
+### Bọ cạp vươn chân (`af-bo-cap`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập khuỷu | không quá 20 độ | Hai tay thẳng, đẩy sàn. | [19] |
+| Gối kéo vào | Độ gập háng bên làm chính | từ 95 độ trở lên | Kéo gối về phía cổ tay đối diện. | [19] |
+| Chân lên cao | Góc đùi với mặt đất bên làm chính | từ 10 độ trở lên | Đùi nâng cao hơn hông. | [19] |
+| Chân lên cao | Độ gập gối bên làm chính | 70 đến 110 độ | Gối gập khoảng 90 độ, cẳng chân chỉ lên trời. | [19] |
+| Chân lên cao | Cổ chân nâng khỏi sàn bên kia | từ 3 cm trở lên | Chân trụ nhón gót cao. | [19] |
+
+### Gấu vươn gối (`af-gau-vuon`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập khuỷu | không quá 20 độ | Hai tay thẳng. | [19] |
+| Hông cao | Độ nghiêng của thân | từ 112 độ trở lên | Hông lên cao, thân thành dốc. | [19] |
+| Hông cao | Cổ chân nâng khỏi sàn | từ 2 cm trở lên | Gót chân trụ cao. | [19] |
+
+### Gấu bò (`af-gau-di`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Gối cách sàn | 6 đến 14 cm | Gối luôn sát sàn, không nhổm hông. | [19] |
+| Suốt bài | Độ nghiêng của thân | 68 đến 95 độ | Lưng ngang, hông không lắc. | [19] |
+| Suốt bài | Độ gập của lưng | −25 đến 25 độ | Cột sống trung tính. | [19] |
+
+### Cua bò (`af-cua-di`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Hông cách sàn | 7 đến 20 cm | Hông vừa rời sàn, không chạm và không nhổm cao. | [19] |
+| Suốt bài | Độ nghiêng của thân | không quá 65 độ | Ngực mở, mắt nhìn trước. | ước lượng |
+
+### Vượn đi ngang (`af-vuon-ngang`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Vượn ngồi | Cổ chân nâng khỏi sàn | −2 đến 2 cm | Mỗi nhịp kết thúc với cả bàn chân áp sàn. | [19] |
+| Vượn ngồi | Góc đùi với mặt đất | từ 0 độ trở lên | Ngồi sâu, hông thấp. | [19] |
+| Suốt bài | Hông cách sàn | không quá 62 cm | Hông thấp suốt, không nhảy lên cao. | [19] |
+| Chuyển người | Độ gập khuỷu | không quá 35 độ | Tay chống gần thẳng khi đỡ người. | [19] |
+
+### Ếch bật tới (`af-ech`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Vượn ngồi | Góc đùi với mặt đất | từ 0 độ trở lên | Bắt đầu từ thế ngồi xổm sâu. | [19] |
+| Suốt bài | Hông cách sàn | không quá 65 cm | Hông thấp, bật ra trước chứ không bật lên cao. | [19] |
+| Hai tay đỡ người | Cổ tay cao hơn vai | không quá −38 cm | Vai ở trên bàn tay khi chân rời sàn. | [19] |
+
+### Xoay người dưới (`af-xoay-duoi`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Gấu | Độ nghiêng của thân | từ 70 độ trở lên | Bắt đầu ở thế gấu, lưng ngang. | [19] |
+| Gấu | Gối cách sàn | 6 đến 14 cm | Gối vừa rời sàn. | [19] |
+| Cua | Hông cách sàn | 8 đến 24 cm | Kết thúc ở thế cua, hông vừa rời sàn. | [19] |
+| Suốt bài | Hông cách sàn | không quá 60 cm | Xoay thấp, hông không nhổm cao. | [19] |
+
+### Đá xuyên sang bên (`af-da-ngang`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Đá hết | Độ gập gối bên làm chính | không quá 20 độ | Chân đá duỗi thẳng. | [19] |
+| Đá hết | Cổ chân nâng khỏi sàn bên làm chính | từ 4 cm trở lên | Chân đá không chạm sàn. | [19] |
+| Đá hết | Cổ chân nâng khỏi sàn bên kia | −2 đến 3 cm | Gót chân trụ đã hạ xuống sàn. | [19] |
+| Suốt bài | Hông cách sàn | không quá 60 cm | Hông ở lưng chừng, không nhổm cao. | [19] |
+
+### Bước chân lên trước (`af-buoc-truoc`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Chân trước | Hai chân cách nhau theo chiều trước sau | từ 80 cm trở lên | Bước dài, bàn chân thay vào chỗ bàn tay. | [19] |
+| Suốt bài | Gối cách sàn | từ 6 cm trở lên | Gối sau không quỳ xuống sàn. | [19] |
+| Chân trước | Cổ chân nâng khỏi sàn | từ −2 cm trở lên | Chân trước đặt cả bàn. | ước lượng |
+
 ## 6. Nguồn
 
 1. https://pushup.quest/blog/pushup-hand-placement
@@ -869,3 +1013,4 @@ Theo nhóm **Squat**.
 16. https://www.strengthlog.com/plank/
 17. https://www.strengthlog.com/best-kettlebell-exercises/
 18. https://www.strengthlog.com/dumbbell-row/
+19. https://animalflow.com/wp-content/uploads/2024/03/Animal-Flow-Level-1-Manual-English-2023.pdf

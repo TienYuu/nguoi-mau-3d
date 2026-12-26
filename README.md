@@ -12,7 +12,7 @@ Có thêm lớp da xám như tượng bọc ngoài khối cơ và đầu ngườ
 
 **Quy luật may quần áo:** số đo, chất vải, viền, cách thêm một bộ mới và danh sách phải soi. Đọc [QUAN-AO.md](QUAN-AO.md), số đo ở [chuan/quan-ao.json](chuan/quan-ao.json).
 
-**Quy chuẩn kỹ thuật động tác:** 89 bài calisthenics, mỗi bài có các yêu cầu đo được (ví dụ cẳng tay vuông góc với mặt đất ở đáy chống đẩy) và hàm `checkTechnique` để soi. Đọc [KY-THUAT.md](KY-THUAT.md), số liệu ở [chuan/ky-thuat.json](chuan/ky-thuat.json).
+**Quy chuẩn kỹ thuật động tác:** 89 bài calisthenics và 16 bài Animal Flow, mỗi bài có các yêu cầu đo được (ví dụ cẳng tay vuông góc với mặt đất ở đáy chống đẩy) và hàm `checkTechnique` để soi. Đọc [KY-THUAT.md](KY-THUAT.md), số liệu ở [chuan/ky-thuat.json](chuan/ky-thuat.json).
 
 ## Dùng trong app khác
 

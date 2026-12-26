@@ -48,6 +48,7 @@ export function measureTechnique(skeleton, pose, { capsules = bodyCapsules(skele
     set('heel', (ankle.y - skeleton.rest[`foot.${side}`].y) * 100);
     const toe = skeleton.carry(pose, `toes.${side}`, skeleton.rest[`toes.${side}`]).sub(ankle).setY(0).normalize();
     set('kneeAhead', knee.clone().sub(ankle).dot(toe) * 100);
+    set('kneeUp', knee.y * 100);
     set('hand', (wrist.y - shoulder.y) * 100);
   }
   return result;

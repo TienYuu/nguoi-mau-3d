@@ -6,7 +6,7 @@ import { swap } from './shader.js';
 const WHITE = new Color('#ffffff');
 const TYPES = { f4: Float32Array, u1: Uint8Array, u2: Uint16Array };
 const JUMP = 0.22; // người dời xa hơn chừng này (m) trong một khung hình là đổi động tác, không phải cử động
-const SETTLE = 70; // số bước cho vải rũ xuống sau khi mặc
+const SETTLE = 70, CATCH_UP = 12; // số bước cho vải rũ xuống sau khi mặc, và sau khi hình nhảy sang chỗ khác
 const OUTLINE = 0.45; // độ sáng còn lại ở đường bao
 
 /** Đọc tệp quần áo: u32 độ dài phần đầu, JSON, rồi từng mảng số. */
@@ -201,9 +201,9 @@ export class Outfit {
 
   get visible() { return this.object.visible; }
   set visible(value) {
+    if (value && !this.object.visible) this.isFresh = true;
     this.object.visible = value;
     this.figure.skin.dressed.value = value ? 1 : 0;
-    if (value) this.isFresh = true;
   }
 
   /** Màu vải và màu viền. Không nói màu viền thì lấy tông sẫm của màu vải, vải tối thì viền sáng hơn. */
@@ -235,16 +235,23 @@ export class Outfit {
     return false;
   }
 
-  /** Chạy vải thêm delta giây theo tư thế hiện tại. Figure.update gọi vào đây. */
+  /** Cho vải rũ yên ở tư thế hiện tại, dùng khi chụp ảnh tĩnh. */
+  settle() {
+    this.isFresh = true;
+    this.update(STEP);
+  }
+
+  /** Chạy vải thêm delta giây theo tư thế hiện tại. Figure.update gọi vào đây. delta 0: chỉ dò tư thế, vải đứng nguyên. */
   update(delta) {
-    if (!this.visible) return;
+    if (!this.visible || !delta) return;
     this.followBones();
     const { cloth, guide, skin } = this, step = (guideBefore, skinBefore) => cloth.step({ guide: guide.now, guideBefore, skin: skin.now, skinBefore, facing: skin.turned, outward: guide.turned });
     if (this.isFresh || this.hasJumped()) {
+      const { isFresh } = this;
       this.isFresh = false;
       this.wait = 0;
-      cloth.place(guide.now);
-      for (let i = 0; i < SETTLE; i++) step(guide.now, skin.now);
+      cloth.place(isFresh ? guide.now : cloth.at.map((value, k) => value + guide.now[k] - guide.before[k])); // đang mặc thì mang theo cả nếp vải
+      for (let i = 0; i < (isFresh ? SETTLE : CATCH_UP); i++) step(guide.now, skin.now);
     } else {
       this.wait = Math.min(this.wait + delta, STEP * 2.5);
       const steps = Math.floor(this.wait / STEP);
