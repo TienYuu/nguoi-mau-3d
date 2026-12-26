@@ -1,7 +1,8 @@
 # Hướng dẫn cho Claude
 
 - Đọc `README.md` trước. Sửa `src/` xong phải chạy `npm run build` (vì `dist/` được commit) và `npm test`.
-- Vùng chậu là mảng nhẵn trung tính, đầu trơn không ngũ quan: giữ nguyên như vậy.
+- Vùng chậu là mảng nhẵn trung tính: giữ nguyên như vậy. Đầu người có ngũ quan nằm trong `model/lop-da.bin` (người dùng đã duyệt); `nguoi-mau.glb` một mình thì đầu trơn. Lớp da chỉ một màu xám tượng, không tô nhóm cơ.
+- Đổi hình cơ thì chạy lại cả `dung-hinh/xuat.py` lẫn `dung-hinh/xuat_da.py`.
 - Không đổi mã nhóm cơ đã có, vì các app dùng lại (Tập Đúng: kho `tap-dung`) trỏ tới. App chép tệp sang nên đổi ở đây chưa tự có trong app.
 - Người mẫu theo CC BY-SA 4.0, phải giữ dòng ghi nguồn.
 - Chuyển động: số liệu gốc ở `chuan/chuan.json`, giải thích ở `QUY-CHUAN.md`. Đổi số thì ghi nguồn hoặc `estimate`, sửa cả hai tệp, tăng `version`. Không đổi mã khớp đã có.

@@ -1,5 +1,6 @@
 import { Color, DoubleSide, FrontSide, DataTexture, FloatType, MeshDepthMaterial, NearestFilter, Quaternion, RGBADepthPacking, RGBAFormat, Vector3 } from 'three';
 import { dress, dressBones } from './shader.js';
+import { Skin } from './skin.js';
 import { measureJoints } from './standard/joints.js';
 import { STANDARD } from './standard/data.js';
 import { balanceFibre, muscleData, stretchOf } from './standard/muscles.js';
@@ -57,7 +58,7 @@ export class Figure {
     });
     this.texture = new DataTexture(this.data, WIDTH, ROWS, RGBAFormat, FloatType);
     this.texture.minFilter = this.texture.magFilter = NearestFilter;
-    const uniforms = { view: this.view, figure: { value: this.texture }, figureSize: { value: { x: boneInverses[0].elements[0], y: reach } } };
+    const uniforms = this.uniforms = { view: this.view, figure: { value: this.texture }, figureSize: { value: { x: boneInverses[0].elements[0], y: reach } } };
     for (const mesh of [body, flesh]) {
       const isMuscle = mesh === flesh;
       mesh.castShadow = mesh.receiveShadow = true;
@@ -79,15 +80,26 @@ export class Figure {
     return pull.flatMap((value, i) => (i % 2 ? [] : [[this.bones[value], pull[i + 1] / total]]));
   }
 
-  /** Chọn phần nhìn thấy: 'muscles' cơ (xương lộ ra ở chỗ không có cơ che, trừ bàn tay và bàn chân), 'bones' chỉ xương và đầu, 'both' xương với cơ mờ, 'deep' bóc lớp cơ ngoài để thấy lớp giữa và lớp sâu, 'core' bóc cả hai, chỉ còn lớp sâu sát xương. */
+  /** Thêm lớp da và đầu người (model/lop-da.bin). Sau đó show('skin') xem được lớp da, và đầu trơn được thay ở mọi cách xem. */
+  addSkin(buffer) {
+    this.skin = new Skin(this, buffer);
+    this.show('skin');
+  }
+
+  /** Chọn phần nhìn thấy: 'skin' lớp da (chỉ khi đã addSkin), 'muscles' cơ (xương lộ ra ở chỗ không có cơ che, trừ bàn tay và bàn chân), 'bones' chỉ xương và đầu, 'both' xương với cơ mờ, 'deep' bóc lớp cơ ngoài để thấy lớp giữa và lớp sâu, 'core' bóc cả hai, chỉ còn lớp sâu sát xương. */
   show(view) {
+    const isSkin = view === 'skin';
+    if (isSkin && !this.skin) throw new Error('Chưa có lớp da, hãy gọi addSkin trước');
     const ghost = view === 'both', peeled = { deep: 1, core: 2 }[view] ?? 0;
     this.skeleton?.geometry.setDrawRange(0, view === 'muscles' ? this.skeleton.userData.than * 3 : Infinity);
-    this.flesh.visible = view !== 'bones';
+    this.skin?.show(isSkin);
+    this.body.visible = !isSkin;
+    if (this.skeleton) this.skeleton.visible = !isSkin;
+    this.flesh.visible = view !== 'bones' && !isSkin;
     this.flesh.geometry.setDrawRange(0, peeled ? Infinity : (this.flesh.userData.lop_tren ?? Infinity) * 3); // cơ sâu nằm cuối lưới, lúc bị che thì khỏi vẽ
     this.muscles.forEach(({ layer }, i) => { this.data.set([layer <= peeled ? 1 : 0, peeled ? 1 : 0], (WIDTH * SWELL + i) * 4 + 1); });
     this.texture.needsUpdate = true;
-    this.view.value = { muscles: 0, bones: 1, both: 2, deep: 1, core: 1 }[view];
+    this.view.value = { skin: 0, muscles: 0, bones: 1, both: 2, deep: 1, core: 1 }[view];
     this.flesh.castShadow = this.body.castShadow = !ghost;
     this.body.material.side = view === 'bones' || peeled ? DoubleSide : FrontSide;
     this.body.material.needsUpdate = true;

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { gunzipSync } from 'node:zlib';
 
 const buffer = readFileSync(new URL('../model/nguoi-mau.glb', import.meta.url));
 const size = buffer.readUInt32LE(12);
@@ -63,4 +64,19 @@ test('đủ 24 đốt sống nối nhau, tay hai bên đối xứng, chiều dà
     assert.ok(Math.abs(long(`lowerarm01${side}`, `wrist${side}`) - 0.25) < 0.01);
     assert.ok(Math.abs(long(`upperleg01${side}`, `foot${side}`) - 0.8155) < 0.01);
   }
+});
+
+test('lớp da: đủ mảng, đi theo đúng bộ xương, đỉnh nào cũng có trọng số', () => {
+  const data = gunzipSync(readFileSync(new URL('../model/lop-da.bin', import.meta.url))), length = data.readUInt32LE(0);
+  const parts = Object.fromEntries(JSON.parse(data.subarray(4, 4 + length)).map(part => [part.ten, part]));
+  const bytes = name => data.subarray(4 + length + parts[name].o, 4 + length + parts[name].o + parts[name].so);
+  for (const name of ['position', 'normal', '_tam', 'skinIndex', '_xuong', 'skinWeight', '_nang', '_co', '_chu', '_phan', '_day', 'index', 'dau']) assert.ok(parts[name], name);
+  const count = parts.position.so / 4, [first, more, bonesA, bonesB] = ['skinWeight', '_nang', 'skinIndex', '_xuong'].map(bytes);
+  assert.ok(count > 50000);
+  for (let i = 0; i < count; i++) {
+    let sum = 0;
+    for (let k = i * 4; k < i * 4 + 4; k++) sum += first[k] + more[k];
+    assert.ok(Math.abs(sum - 255) <= 4, `đỉnh ${i}: ${sum}`);
+  }
+  for (const bone of [...new Set([...bonesA, ...bonesB])]) assert.ok(bone < gltf.skins[0].joints.length);
 });

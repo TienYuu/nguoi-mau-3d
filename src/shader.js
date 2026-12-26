@@ -3,7 +3,7 @@
 // với thân, ô `gân` là chỗ lộ hẳn ra ngoài (bàn tay, bàn chân, đầu);
 // riêng khối cơ có `_tho` (toạ độ ngang và dọc thớ), `_phong` độ dời khi co một đơn vị, `_doi` pháp tuyến đổi theo.
 
-const pose = isMuscle => `#include <common>
+export const pose = isMuscle => `#include <common>
 attribute vec3 _tam;
 attribute vec4 _co;
 attribute vec4 _xuong;
@@ -63,7 +63,7 @@ void poseFigure() {
   ${isMuscle ? 'if (texelFetch(figure, ivec2(int(_co.x + 0.5), 2), 0).y > 0.5) figurePlace = vec3(0.0); // cơ đang ẩn: cả khối dồn về một điểm' : ''}
 }`;
 
-const swap = (text, pairs) => pairs.reduce((all, [from, to]) => all.replace(from, to), text);
+export const swap = (text, pairs) => pairs.reduce((all, [from, to]) => all.replace(from, to), text);
 
 /** Xương: mỗi xương gắn cứng vào khớp. Xương nằm giữa hai khớp (bánh chè, đĩa đệm) xoay một phần quanh tâm khớp `_tam`, nên không bị lún vào trong khi gập. */
 export function dressBones(material, uniforms) {

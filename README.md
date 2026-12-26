@@ -4,6 +4,8 @@ Người mẫu giải phẫu chạy trên web bằng three.js. 247 cơ và tấm
 
 ![Người mẫu](xem-thu/anh.png)
 
+Có thêm lớp da xám như tượng bọc ngoài khối cơ và đầu người, bật tắt được.
+
 **Xem thử:** https://tienyuu.github.io/nguoi-mau-3d/
 
 **Quy chuẩn chuyển động:** tầm khớp, khớp kéo theo khớp, cơ và gân chạy theo khớp, trọng tâm, lực. Đọc [QUY-CHUAN.md](QUY-CHUAN.md), xem trực tiếp ở https://tienyuu.github.io/nguoi-mau-3d/quy-chuan.html, số liệu ở [chuan/chuan.json](chuan/chuan.json).
@@ -12,14 +14,15 @@ Người mẫu giải phẫu chạy trên web bằng three.js. 247 cơ và tấm
 
 ### Cách 1: trang web thuần, không cần cài gì
 
-Chép `dist/nguoi-mau-3d.min.js` và `model/nguoi-mau.glb` vào app.
+Chép `dist/nguoi-mau-3d.min.js`, `model/nguoi-mau.glb` và (nếu muốn có lớp da) `model/lop-da.bin` vào app.
 
 ```js
 import { loadFigure, Viewer, readMotion, createClip } from './nguoi-mau-3d.min.js';
 
-const figure = await loadFigure('nguoi-mau.glb');
+const figure = await loadFigure('nguoi-mau.glb', 'lop-da.bin'); // bỏ tệp thứ hai nếu chỉ cần lớp cơ
 const viewer = new Viewer(document.querySelector('#khung'), figure); // khung phải có chiều cao
 
+viewer.show('muscles');                                              // hoặc 'skin'; đổi cả đèn cho hợp
 figure.paint('tay_truoc', { color: '#f03e16', tension: 0.15 });      // tô và gồng một nhóm cơ
 const file = await fetch('cuon-ta.bin');
 viewer.play(createClip(readMotion(await file.arrayBuffer())));
@@ -48,7 +51,8 @@ figure.update();
 |---|---|
 | `object` | cây xương và lưới, đưa vào `scene`. Xương lấy bằng `getObjectByName('upperarm01L')`: tên trong tệp bỏ dấu chấm |
 | `update()` | tính lại độ co của mọi cơ. Gọi sau mỗi lần đổi tư thế |
-| `show(kiểu)` | `'muscles'` (mặc định) chỉ cơ, `'deep'` bóc lớp cơ ngoài, `'core'` chỉ còn cơ sâu, `'both'` xương với cơ mờ, `'bones'` chỉ bộ xương |
+| `addSkin(dữ liệu)` | gắn lớp da và đầu người, khi không truyền tệp da cho `loadFigure` hay `parseFigure` |
+| `show(kiểu)` | `'skin'` lớp da (không tô màu nhóm cơ), `'muscles'` (mặc định) chỉ cơ, `'deep'` bóc lớp cơ ngoài, `'core'` chỉ còn cơ sâu, `'both'` xương với cơ mờ, `'bones'` chỉ bộ xương |
 | `viewFor(mã)` | kiểu xem để thấy được nhóm hay cơ đó: cơ trám bị cơ thang che kín nên trả về `'deep'` |
 | `paint(mã, { color, strength, tension })` | tô một nhóm hoặc một cơ. `tension` 0 đến 1 là độ gồng thêm, dùng cho bài giữ yên như plank |
 | `unpaint()` | bỏ mọi màu tô và độ gồng |
@@ -73,9 +77,10 @@ Chỉnh độ mạnh khi co: `BULGE`, `THINNEST`, `THICKEST` ở đầu `src/fig
 ## Giới hạn
 
 - Độ phồng tính từ chiều dài của cơ và được tô đậm khoảng 2,6 lần cho dễ thấy. Đây là hình minh hoạ, không phải số đo y học.
-- Bàn tay, bàn chân và đầu trơn là một khối liền với thân, các cơ nhỏ ở đó không tách riêng.
+- Lớp da nở đầy hơn khối cơ bên trong cho giống người tập thể hình, nên chuyển từ da sang cơ thì người gọn lại.
+- Bàn tay, bàn chân và đầu là một khối liền với thân, các cơ nhỏ ở đó không tách riêng.
 - Tầm xoay từng đốt sống và cách chia góc giữa các khớp nhỏ ở bàn chân, cổ tay lấy theo số trung bình trong sách, có chỗ là ước lượng.
-- Tệp người mẫu khoảng 9,5 MB. Cơ sâu nằm cuối lưới và chỉ vẽ khi bóc lớp, nên lúc xem bình thường không nặng thêm. Chưa thử trên máy Android đời thấp.
+- Tệp người mẫu khoảng 10 MB. Lớp da thêm 5 MB (nén gzip, trình duyệt tự giải nén bằng `DecompressionStream`). Cơ sâu nằm cuối lưới và chỉ vẽ khi bóc lớp, nên lúc xem bình thường không nặng thêm. Chưa thử trên máy Android đời thấp.
 
 ## Dựng lại người mẫu
 
@@ -83,6 +88,7 @@ Chỉ cần khi muốn đổi hình. Cần Python với `numpy scipy pillow trim
 
 ```
 python -I dung-hinh/xuat.py     # khoảng 1,5 phút, ghi model/nguoi-mau.glb và dung-hinh/khung.json
+python dung-hinh/xuat_da.py     # khoảng 3 phút, ghi model/lop-da.bin, chỉ cần khi hình cơ thay đổi
 npm install && npm run build    # ghi dist/
 npm test
 ```
@@ -95,6 +101,8 @@ npm test
 | `quy-chuan.html`, `xem-thu/quy-chuan.js` | trang xem thử quy chuẩn |
 | `dung-hinh/khoi_co.py` | đặt từng khối cơ vào khung xương, thớ cơ, đường đo chiều dài, hướng phồng |
 | `dung-hinh/ban_tay.py` | nắn bàn tay MakeHuman theo đúng khớp ngón của bộ xương thật |
+| `dung-hinh/xuat_da.py`, `dung-hinh/lop-da/` | dựng lớp da, bàn tay chi tiết và đầu người |
+| `src/skin.js` | lớp da trong app: đi theo xương, phồng theo cơ nằm dưới |
 | `dung-hinh/can_doi.py` | chỉnh cỡ từng cơ về gần số đo người thật, dựng cơ nhiều chân thắt lưng |
 | `dung-hinh/cho_bam.py` | bảng nguyên uỷ và bám tận: đầu nào của cơ dính vào xương nào |
 | `dung-hinh/than.py` | phần thân dưới cơ, độ tối ở khe giữa các cơ |

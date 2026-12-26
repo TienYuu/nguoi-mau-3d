@@ -2,12 +2,12 @@ import { createClip, loadFigure, readMotion, Viewer } from '../dist/nguoi-mau-3d
 
 const MOTIONS = { 'cuon-ta': 'Cuốn tạ tay trước', squat: 'Squat', 'chong-day': 'Chống đẩy', 'gap-bung': 'Gập bụng', 'nhon-got-dung': 'Nhón gót', 'nang-ngang': 'Nâng tạ sang ngang' };
 const FIRST = { 'cuon-ta': 'tay_truoc', squat: 'dui_truoc', 'chong-day': 'nguc', 'gap-bung': 'bung', 'nhon-got-dung': 'bap_chan', 'nang-ngang': 'vai' };
-const VIEWS = { muscles: 'Cơ', deep: 'Bóc lớp cơ ngoài', core: 'Chỉ cơ sâu', both: 'Xương với cơ mờ', bones: 'Bộ xương' };
+const VIEWS = { skin: 'Da', muscles: 'Cơ', deep: 'Bóc lớp cơ ngoài', core: 'Chỉ cơ sâu', both: 'Xương với cơ mờ', bones: 'Bộ xương' };
 const [status, motion, speed, view, group, muscle, tension, readout] = ['status', 'motion', 'speed', 'view', 'group', 'muscle', 'tension', 'readout'].map(id => document.getElementById(id));
 const fill = (select, entries) => select.replaceChildren(...entries.map(([value, label]) => new Option(label, value)));
 
 try {
-  const figure = await loadFigure('model/nguoi-mau.glb');
+  const figure = await loadFigure('model/nguoi-mau.glb', 'model/lop-da.bin');
   status.remove();
   const viewer = new Viewer(document.getElementById('stage'), figure);
   fill(motion, [['', 'Đứng yên'], ...Object.entries(MOTIONS)]);
@@ -20,7 +20,7 @@ try {
     figure.unpaint();
     if (/muscles|deep|core/.test(view.value)) { // cơ được chọn nằm khuất thì tự bóc lớp ngoài
       view.value = chosen() ? figure.viewFor(chosen()) : 'muscles';
-      figure.show(view.value);
+      viewer.show(view.value);
     }
     if (chosen()) figure.paint(chosen(), { color: '#f03e16', tension: Number(tension.value) });
   };
@@ -36,10 +36,15 @@ try {
     readout.textContent = first ? `${first.label}: dài ${Math.round(figure.lengthOf(first) / first.rest * 100)}% so với lúc nghỉ` : '';
   };
   motion.onchange = () => { group.value = FIRST[motion.value] ?? group.value; muscle.value = ''; paint(); play().catch(console.error); };
-  group.onchange = () => { muscle.value = ''; paint(); };
-  muscle.onchange = tension.oninput = paint;
+  const pick = () => {
+    if (view.value === 'skin' && chosen()) view.value = 'muscles'; // lớp da không tô nhóm cơ
+    paint();
+  };
+  group.onchange = () => { muscle.value = ''; pick(); };
+  muscle.onchange = pick;
+  tension.oninput = paint;
   speed.oninput = () => { viewer.speed = Number(speed.value); };
-  view.onchange = () => figure.show(view.value);
+  view.onchange = () => viewer.show(view.value);
   speed.oninput();
   motion.value = 'cuon-ta';
   motion.onchange();
