@@ -356,6 +356,8 @@ def dung(G, dv, da):
         if 'external oblique' in ten: P = P - ngoai * (.007 * np.exp(-cKDTree(P[mep(I)]).query(P)[0] / .008) * (P[:, 2] > .03))[:, None]
         # gân dài chui xuống dưới da ở cổ tay, cổ chân, vì bàn tay và bàn chân là một khối liền
         chi = W[:, [a for a, b in enumerate(n.bones) if b.startswith(('wrist', 'finger', 'metacarpal', 'foot', 'toes'))]].sum(1) * ('calcaneal' not in ten); lan = np.clip((chi - .35) / .4, 0, 1); gan = np.maximum(gan, lan); P = P - ngoai * (lan * .009)[:, None] - N * RANH
+        k = np.flatnonzero(lan > .6)
+        for _ in range(3 if len(k) else 0): h, j = cay.query(P[k]); d = ((P[k] - da[0][j]) * da[1][j]).sum(1); P[k] -= da[1][j] * np.maximum(d + .004, 0)[:, None]; W[k] = Wd[j]   # nằm hẳn trong bàn tay, không ló ra kẽ ngón
         if not sau and nhom_cua(ten) in (nhom_cua('Left sternocleidomastoid'), nhom_cua('Descending part of left trapezius')): P = P - ngoai * (.010 * buoc(1.528, 1.550, P[:, 1]))[:, None]   # đầu trên chui xuống dưới da đầu
         v = huong_phong(P, N, I, L, t, gan, ngoai, tam); N = phap(P, I); ds = duong_giua(P, W, t); bam = []
         for dau, p, wx, k, phan in neo_: bam.append((dau, p, wx, k, phan)); ds[-dau] = (p, wx)   # đường đo đi từ xương này tới xương kia

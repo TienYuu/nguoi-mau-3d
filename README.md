@@ -94,6 +94,7 @@ npm test
 | `src/overlay.js` | vẽ trọng tâm và vùng tì lên hình |
 | `quy-chuan.html`, `xem-thu/quy-chuan.js` | trang xem thử quy chuẩn |
 | `dung-hinh/khoi_co.py` | đặt từng khối cơ vào khung xương, thớ cơ, đường đo chiều dài, hướng phồng |
+| `dung-hinh/ban_tay.py` | nắn bàn tay MakeHuman theo đúng khớp ngón của bộ xương thật |
 | `dung-hinh/can_doi.py` | chỉnh cỡ từng cơ về gần số đo người thật, dựng cơ nhiều chân thắt lưng |
 | `dung-hinh/cho_bam.py` | bảng nguyên uỷ và bám tận: đầu nào của cơ dính vào xương nào |
 | `dung-hinh/than.py` | phần thân dưới cơ, độ tối ở khe giữa các cơ |

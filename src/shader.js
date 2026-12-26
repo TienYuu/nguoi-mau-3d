@@ -159,11 +159,11 @@ vMuscle = vec3(_co.y / 255.0, mix(_co.z / 255.0, 1.0, max(0.65 * state.z, 0.8 * 
         ['#include <common>', '#include <common>\nvarying vec2 vCover;\nvarying float vHead;\nuniform float view;'],
         ['#include <color_fragment>', `#include <color_fragment>
 if (view > 0.5 && vHead < 0.5) discard; // xem xương: chỉ giữ đầu
-diffuseColor.rgb = mix(vec3(0.42), diffuseColor.rgb, 0.35 + 0.65 * vCover.x) * mix(0.22, 1.05, smoothstep(0.05, 0.85, vCover.y));`],
+diffuseColor.rgb = mix(vec3(0.42), vec3(0.46), vCover.x) * mix(0.22, 1.05, smoothstep(0.05, 0.85, vCover.y));`],
         // Ảnh nổi vẽ cho da cũ, chỉ giữ đủ ở chỗ lộ hẳn ra ngoài.
         ['#include <normal_fragment_maps>', `
 vec3 grain = texture2D(normalMap, vNormalMapUv).xyz * 2.0 - 1.0;
-grain.xy *= normalScale * (0.25 + 0.75 * vCover.x);
+grain.xy *= normalScale * 0.25 * (1.0 - vCover.x); // bàn tay, bàn chân đã có khối thật nên không cần ảnh nổi
 normal = normalize(tbn * grain);`]]);
     }
   };

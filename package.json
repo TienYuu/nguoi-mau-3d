@@ -1,6 +1,6 @@
 {
   "name": "nguoi-mau-3d",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "description": "Người mẫu 3D có xương, từng cơ là một khối riêng tự co giãn theo tư thế, chạy trên web bằng three.js",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE.md",

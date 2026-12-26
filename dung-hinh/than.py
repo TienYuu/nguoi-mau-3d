@@ -2,12 +2,13 @@
 import numpy as np
 from scipy.spatial import cKDTree
 
+import ban_tay
 from giai_phau import buoc, chau, chia_nho, lap, phap, ranh_dau, U_
 
 
 def canh_bam(G, dv):
     """Lưới da mịn của người giải phẫu, đưa về tư thế nghỉ."""
-    X, F, W, _, _ = chia_nho(G.X, G.F, dv.W, G.uv, G.FT); Y = dv.nguoc(X, W); T = np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]]]); return Y, phap(Y, T)
+    X, F, W, _, _ = chia_nho(G.X, G.F, dv.W, G.uv, G.FT); Y = ban_tay.nan(G.n, dv.n, G.goc[0], dv.nguoc(X, W), G.goc[5], G.n.bones); T = np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]]]); return Y, phap(Y, T)
 
 
 def tia(P, I):
