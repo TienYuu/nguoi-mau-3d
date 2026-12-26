@@ -11,8 +11,8 @@ def lam():
     with TP(3) as p: a,b,c=p.map(lambda s:nd.gaussian_filter(d,s),(2.2,4.2,9.))
     ben=bs(.235,.17,A); suon=G(Y,1.19,.11)*bs(.080,.115,A)*ben*bs(.12,.07,np.abs(Z)); lung=bs(.0,-.05,Z)*bs(.98,1.05,Y)*ben; dui=bs(.95,.85,Y)*bs(.36,.50,Y)*bs(.3,.2,A); goi=G(Y,.44,.08)*bs(.3,.2,A)
     bung=bs(.10,.075,A)*bs(.97,1.03,Y)*bs(1.25,1.19,Y)*bs(-.01,.02,Z); nguc=G(Y,1.30,.07)*bs(.17,.12,A)*bs(.0,.03,Z)
-    vai=np.exp(-((A-.175-LX)**2+(Y-1.36-LY)**2)/.075**2); tay=bs(.20,.24,A)*bs(.47,.44,A); don=np.exp(-((A-.10-LX/2)**2+(Y-1.43-LY/2)**2+(Z-.0)**2)/.05**2); lam=np.clip(.50+1.*don+.75*suon+.5*lung+.45*dui+.35*goi-.35*bung-.25*nguc,0,1); e=a*(1-lam)+(b+.0002)*lam; l2=np.clip(.75*don+.8*suon+.4*lung+.25*goi+.35*dui,0,.8); e=e*(1-l2)+(c+.0008)*l2
-    e=e+(.45+1.35*bung+1.1*nguc+.75*vai+.45*tay)*(1-.85*suon)*(1-.8*don)*bs(.10,.16,Y)*(lambda v:.0065*np.tanh(v/.0065))(b-c)-.0010; e=e+.0042*G(X,0,.0075)*bs(.97,1.02,Y)*bs(1.27,1.20,Y)*bs(.0,.03,Z)*bs(.02,.005,np.abs(e)); return e*(1-ban)+f0*ban
+    tay=bs(.20,.24,A)*bs(.47,.44,A); don=np.exp(-((A-.10-LX/2)**2+(Y-1.43-LY/2)**2+(Z-.0)**2)/.05**2); lam=np.clip(.50+1.*don+.75*suon+.5*lung+.45*dui+.35*goi-.35*bung-.25*nguc,0,1); e=a*(1-lam)+(b+.0002)*lam; l2=np.clip(.75*don+.8*suon+.4*lung+.25*goi+.35*dui,0,.8); e=e*(1-l2)+(c+.0008)*l2
+    e=e+(.45+1.35*bung+1.1*nguc+.45*tay)*(1-.85*suon)*(1-.8*don)*bs(.10,.16,Y)*(lambda v:.0065*np.tanh(v/.0065))(b-c)-.0010; e=e+.0042*G(X,0,.0075)*bs(.97,1.02,Y)*bs(1.27,1.20,Y)*bs(.0,.03,Z)*bs(.02,.005,np.abs(e)); return e*(1-ban)+f0*ban
 def noi_co(e):
     """Trộn dần khoảng cách tới thân sang khoảng cách tới đầu trên đoạn cổ, nên không có vết nối."""
     from scipy.spatial import cKDTree

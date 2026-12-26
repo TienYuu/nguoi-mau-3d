@@ -148,7 +148,7 @@ Thể tích một bên của nam khoẻ cao khoảng 1,72 m, suy từ tỉ phầ
 | Cơ lưng rộng | 275 | 0,85 | [42] |
 | Cơ delta (cả ba phần) | 425 | 0,91 | [42] |
 | Cơ trên gai | 55 | 0,63 | [42] |
-| Cơ dưới gai | 135 | 0,89 | [42] |
+| Cơ dưới gai | 135 | 1,26 | [42] |
 | Cơ dưới vai | 185 | 0,43 | [42] |
 | Cơ tròn bé | 31 | 1,26 | [42] |
 | Cơ tròn lớn | 36 | 1,27 | [42] |

@@ -2,6 +2,12 @@
 import sys; from ham import *; sys.path.insert(0,GOC+'/dung-hinh'); from than import che_khuat
 z=np.load('muot_luoi.npz'); P,I,N,nd,nt=z['P'],z['I'],z['N'].copy(),int(z['nd']),int(z['nt']); T,Cc=M['than'],M['co']; nk=nd+nt; Pd,Kd,Ndd=P[nk:],I[(I>=nk).all(1)]-nk,N[nk:]; I=I[(I<nk).all(1)]; P=P[:nk]; N=N[:nk]
 Id=I[(I<nd).all(1)]; W,C,na=gan(P[:nd],P[:nd],Id,'da',4)
+# dốc cầu vai: cổ đứng yên còn vai nhô lên khi giơ tay, nên trải trọng số thật thoải, kẻo da gãy thành bậc
+def trai(P,I,W,C,lan=160):
+    a=np.abs(P[:,0]); m=bs(.035,.065,a)*bs(.215,.165,a)*bs(1.33,1.37,P[:,1])*bs(1.53,1.49,P[:,1]); q=np.flatnonzero(m>0); s=np.full(len(P),-1); s[q]=np.arange(len(q)); i=s[I]; i=i[(i>=0).all(1)]; L=lap(i,len(q)); m=m[q][:,None]; X=np.c_[W[q],C[q]-P[q]]
+    for _ in range(lan): X=X+.5*m*(L@X-X)
+    W,C=W.copy(),C.copy(); W[q]=X[:,:NB]/X[:,:NB].sum(1)[:,None]; C[q]=X[:,NB:]+P[q]; return W,C
+W,C=trai(P[:nd],Id,W,C)
 # bàn tay
 u=z['tay']; T=np.load('tay_da.npz'); Wt=T['W'][u]; w=z['wt'][:,None]; h,j=cKDTree(P[:nd]).query(P[nd:]); N[nd:]=T['N'][u]*(1-w)+N[j]*w; W=np.r_[W,Wt*(1-w)+W[j]*w]; C=np.r_[C,T['C'][u]*(1-w)+(C[j]-P[j])*w+P[nd:]]; na=np.r_[na,0*(1-w[:,0])+na[j]*w[:,0]]
 # khối cơ dưới da: phần của từng cơ, độ dời khi cơ phồng

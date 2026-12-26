@@ -16,6 +16,9 @@ from than import day_co, tia
 
 SO_DIEM = 11          # số điểm trên đường giữa của một cơ
 PHONG_TOI_DA = .06    # m, độ dời lớn nhất ghi được cho một đơn vị co
+EP_MEP_SAU = .003      # m, đưa mép sau cơ delta ra trước cho nằm sát lưng
+DAI_DELTA = .022       # m, đuôi cơ delta kéo dài thêm: chỗ bám thật ở khoảng giữa xương cánh tay
+DAY_DUOI_GAI = .008    # m, bồi dày cơ dưới gai
 CAU_VAI = .024        # m, bồi dày phần trên cơ thang
 
 # Các cơ lớp ngoài và lớp giữa. Cơ mặt, cơ nhỏ trong bàn tay và bàn chân không dựng.
@@ -292,15 +295,30 @@ def bam_vai(ten, P, W, L, n, neo):
     dd, dg = (neo[k + sd].query(P)[0] for k in ('don', 'gai')); d = np.maximum(np.minimum(dd, dg) - .01, 0); b = mem((dg - dd) / .05 + .5)   # b: phần theo xương đòn, còn lại theo gai vai
     if hop(ten, 'trapezius'): x = 1 - mem((.03 - d) / .03) * mem((np.abs(P[:, 0]) - .03) / .04); con = W
     else:   # ba phần cơ delta dùng chung một trường, nên không hở ở chỗ giáp nhau
-        toi = vai + U_((n.head['lowerarm01' + sd] - vai)[None])[0] * .13; f = d / (d + np.linalg.norm(P - toi, axis=1) * .55); x = mem(f / .45); y = mem((f - .3) / .5)[:, None]; con = np.zeros(W.shape); con[:, n.ix['upperarm01' + sd]] = 1 - y[:, 0]; con[:, n.ix['upperarm02' + sd]] = y[:, 0]
+        toi = vai + U_((n.head['lowerarm01' + sd] - vai)[None])[0] * .145; f = d / (d + np.linalg.norm(P - toi, axis=1) * .55); x = mem(f / .45); y = mem((f - .3) / .5)[:, None]; con = np.zeros(W.shape); con[:, n.ix['upperarm01' + sd]] = 1 - y[:, 0]; con[:, n.ix['upperarm02' + sd]] = y[:, 0]
     cot('clavicle')[:] = b * (1 - x); cot('shoulder01')[:] = (1 - b) * (1 - x); M = muot(L, M + con * x[:, None], 4); return M / M.sum(1, keepdims=True)
 
 
 def day_cau_vai(ten, P, N, L, vai):
     """Cầu vai: phần trên cơ thang trong mô hình giải phẫu lấy từ người nằm nên xẹp. Bồi dày ở khoảng giữa cổ và mỏm vai, nhô lên trên và ra sau."""
     if not hop(ten, 'Descending part of # trapezius'): return P
-    sg = np.sign(np.median(P[:, 0])); x = np.abs(P[:, 0]); N = U_(muot(L, N, 6)); h = CAU_VAI * buoc(.012, .062, x) * (1 - buoc(.070, abs(vai[0]) - .004, x)) * buoc(1.35, 1.41, P[:, 1]) * (1 - buoc(1.465, 1.545, P[:, 1]))
+    sg = np.sign(np.median(P[:, 0])); x = np.abs(P[:, 0]); N = U_(muot(L, N, 6)); h = CAU_VAI * buoc(.012, .062, x) * (1 - buoc(.095, abs(vai[0]) + .004, x)) * buoc(1.35, 1.41, P[:, 1]) * (1 - buoc(1.465, 1.545, P[:, 1]))
     return P + (muot(L, h * buoc(-.45, .45, N @ [sg * .2, .9, 0] + .35 * np.abs(N[:, 2])), 10)[:, None] * U_(N * [.4, .2, .4] + [sg * .2, 1, 0]))
+
+
+def thuon_delta(ten, P, N, L, vai, khuyu):
+    """Cơ delta: mô hình gốc ngắn và tròn như quả bóng úp lên vai. Kéo dài đuôi cơ tới gần giữa cánh tay, hạ bớt chỗ phồng, vuốt mỏng đuôi và mép sau
+    để nó thon lại như giọt nước và chìm vào giữa cơ nhị đầu và tam đầu. Cơ dưới gai thì đầy lên cho ngang với mép sau cơ delta."""
+    if hop(ten, 'infraspinatus'): return P + muot(L, DAY_DUOI_GAI * np.clip(-N[:, 2], 0, 1), 6)[:, None] * U_(muot(L, N, 6))
+    if not hop(ten, 'deltoid'): return P
+    vai, khuyu = (np.array(q) * [np.sign(np.median(P[:, 0])), 1, 1] for q in (vai, khuyu)); a = (khuyu - vai) / np.linalg.norm(khuyu - vai); s = (P - vai) @ a; o = P - vai - s[:, None] * a; r = np.linalg.norm(o, axis=1)
+    ngoai = np.clip((U_(muot(L, N, 6)) * o).sum(1) / (r + 1e-6), 0, 1); ngoai = muot(L, ngoai, 4)
+    ha = .0055 * buoc(-.01, .035, s) * (1 - .4 * buoc(.07, .12, s)) + .004 * buoc(.085, .13, s)
+    P = P - (o / (r + 1e-6)[:, None]) * (ha * ngoai)[:, None]
+    if hop(ten, 'spinal'):   # mép sau dày như môi, úp hờ lên cơ dưới gai: ép mỏng rồi đặt sát xuống
+        lung = np.where(N[:, 2] < -.2)[0]; bung = np.where(N[:, 2] > .2)[0]; day = np.zeros(len(P)); day[lung] = cKDTree(P[bung]).query(P[lung])[0]
+        w = buoc(-.245, -.195, -abs(P[:, 0])); P = P + [0, 0, 1] * (w * (muot(L, .7 * np.clip(day - .003, 0, .014), 5) + EP_MEP_SAU))[:, None]
+    return P + a * (DAI_DELTA * buoc(.035, .130, s))[:, None]
 
 
 def om_banh_che(ten, P, W, L, n, cay):
@@ -327,7 +345,7 @@ def dung(G, dv, da):
         L = ke(I, len(P)); N = phap(P, I); u, t, w = tho(d, P, N, I)
         la_tay = any(hop(ten, q) for q in TAY) and not hop(ten, 'extensor digitorum longus')
         W = muot(L, dv.theo_xuong(ten, P, xuong) if xuong else dv.trong_so(P, dv.ung_vien(ten, la_tay)), 4 if xuong else 6); P = day_co(dv.nguoc(P, W)); N = phap(P, I)
-        P = day_cau_vai(ten, P, N, L, n.head['upperarm01.L']); N = phap(P, I)
+        P = day_cau_vai(ten, P, N, L, n.head['upperarm01.L']); N = phap(P, I); P = thuon_delta(ten, P, N, L, n.head['upperarm01.L'], n.head['lowerarm01.L']); N = phap(P, I)
         _, j = cay.query(P, k=8); gan = muot(L, np.clip((C[:, 1] / (C[:, 0] + 1e-4) - .16) / .6, 0, 1), 2)
         tho_.append(dict(ten=ten, xuong=xuong, sau=sau, la_tay=la_tay, W=W, P=P, N=N, C=C, I=I, L=L, u=u, t=t, w=w, gan=gan, ngoai=U_(Nd[j].mean(1)), tam=any(hop(ten, q) for q in TAM_GAN)))
     # cỡ cơ: thay cơ nhiều chân thắt lưng bằng khối đầy, rồi đưa các cơ quá to, quá nhỏ về gần người thật

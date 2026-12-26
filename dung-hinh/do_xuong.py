@@ -29,4 +29,4 @@ if __name__ == '__main__':
     goc = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'chuan', 'chuan.json'); so = do(doc()); truoc = do(doc(goc=True)); hong = 0
     for m in json.load(open(goc, encoding='utf8'))['skeleton']['measures']:
         z = (so[m['id']] - m['mean']) / m['sd']; hong += abs(z) > 2; print(f"{m['name']:58s} gốc {truoc[m['id']]:6.1f}  nay {so[m['id']]:6.1f}  người thật {m['mean']} ± {m['sd']}  lệch {z:+.1f} SD{'  SAI' if abs(z) > 2 else ''}")
-    sys.exit(hong > 0)
+    sys.exit(int(hong > 0))
