@@ -16,8 +16,8 @@ Rút ra từ bộ quần áo luyện công đã duyệt. Muốn thêm bộ mới
 |---|---|---|---|
 | 1 | Cắt ở thế dang chéo tay, chân mở nhẹ | tay giơ 52 độ, chân dang 11 độ | Ở giữa tầm cử động, nên giơ tay hay khép tay đều không dồn vải quá nhiều. Thế này nằm trong `dung-hinh/the_may_ao.mjs` |
 | 2 | Vải bám theo bao lồi của thân, không theo từng khối cơ | nhích ra 1,2 cm | Theo từng khối cơ thì ngực, bụng hằn cục |
-| 3 | Thân áo rộng dần xuống gấu | nửa bề ngang 18,6 cm ở ngực, 26,8 cm ở gấu | Phần dư ở gấu tự thành nếp dọc |
-| 4 | Ống tay, ống quần rộng gần gấp đôi tay, chân, rồi thu lại ở chỗ bo | tay 8,4 thu còn 3,9 cm; quần 11,4 thu còn 4,8 cm (bán kính) | Vải thừa phồng ngay trên chỗ bo |
+| 3 | Thân áo rộng dần xuống gấu | nửa bề ngang 17,4 cm ở ngực, 22,6 cm ở gấu | Phần dư ở gấu tự thành nếp dọc. Bản đầu để gấu 26,8 cm thì quá rộng; 21,2 cm thì ngồi xuống vạt áo bị hất lên |
+| 4 | Ống tay, ống quần rộng khoảng gấp rưỡi tay, chân, rồi thu lại ở chỗ bo | tay 7,0 thu còn 3,6 cm; quần 10,0 thu còn 4,6 cm (bán kính) | Vải thừa phồng ngay trên chỗ bo |
 | 5 | Tam giác vải đều nhau | cạnh 2,7 cm | To hơn thì nếp gãy góc, nhỏ hơn thì vải nhàu và chạy chậm |
 | 6 | Mép cổ trước thấp hơn sau | dốc 0,30 | Cổ người nghiêng ra trước |
 | 7 | Chỗ khâu cứng chỉ có cổ áo và cạp quần | 100% | Mọi chỗ khác phải để vải tự do. Cổ tay, cổ chân chỉ giữ 25% |
@@ -45,7 +45,7 @@ Rút ra từ bộ quần áo luyện công đã duyệt. Muốn thêm bộ mới
 
 ## Quy luật viền và màu (`src/outfit.js`)
 
-- Dải viền rộng 0,95 cm, chạy theo khoảng cách tới mép vải nên chỗ nào cũng đều.
+- Dải viền rộng 0,95 cm, chạy theo khoảng cách tới mép của chính áo hay quần đó nên chỗ nào cũng đều.
 - Nẹp áo rộng 1 cm, lệch 1,2 cm sang trái. Chân cổ cách mép trên 3,6 cm. Đường tra tay áo mảnh hơn viền.
 - Không đặt màu viền thì viền lấy tông sẫm của vải (độ sáng còn 28%). Vải tối thì viền sáng hơn vải.
 - Chỗ vải quay đi khỏi mắt thì sẫm lại còn 45%, để tay áo tách khỏi thân áo dù cùng một màu.

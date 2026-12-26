@@ -1,4 +1,4 @@
-"""Dựng lớp da và đầu người: python dung-hinh/xuat_da.py. Chạy sau xuat.py, mất khoảng 2 phút, ghi model/lop-da.bin.
+"""Dựng lớp da và đầu người: python dung-hinh/xuat_da.py. Chạy sau xuat.py, mất khoảng 2 phút, ghi da gốc dung-hinh/lop-da/da-goc.bin. Chạy tiếp xuat_vo.py để có model/lop-da.bin.
 
 Cần biến môi trường MAKEHUMAN, ECORCHE như xuat.py, và thêm gói scikit-image."""
 import os, subprocess, sys, tempfile

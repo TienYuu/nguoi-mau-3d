@@ -1,9 +1,9 @@
-"""Đọc lớp da (model/lop-da.bin) làm mặt nền cho vỏ cơ."""
+"""Đọc lớp da gốc (lop-da/da-goc.bin) làm mặt nền cho vỏ cơ và cho lớp da."""
 import gzip,json,os,struct,numpy as np,fast_simplification as fs
 from scipy.spatial import cKDTree
-HERE=os.path.dirname(os.path.abspath(__file__)); MAT=2310   # số đỉnh của hai mắt
+HERE=os.path.dirname(os.path.abspath(__file__)); NEN=HERE+'/../lop-da/da-goc.bin'; MAT=2310   # số đỉnh của hai mắt
 def tep():
-    b=gzip.open(HERE+'/../../model/lop-da.bin').read(); n=struct.unpack('<I',b[:4])[0]; return {d['ten']:np.frombuffer(b,'<'+d['kieu'],d['so'],4+n+d['o']).reshape(-1,d['k']) for d in json.loads(b[4:4+n])}
+    b=gzip.open(NEN).read(); n=struct.unpack('<I',b[:4])[0]; return {d['ten']:np.frombuffer(b,'<'+d['kieu'],d['so'],4+n+d['o']).reshape(-1,d['k']) for d in json.loads(b[4:4+n])}
 def doc_da(tay=60000):
     """V, F, N, số đỉnh thân, số đỉnh thân và tay chân, đỉnh đầu tiên của mắt, và dữ liệu gốc. tay: số tam giác của bàn tay bàn chân sau khi giảm lưới."""
     A=tep(); P=A['position'][:,:3]/32767*2.; N=A['normal'][:,:3]/127.; I=A['index'].reshape(-1,3).astype(int); I=I[:A['dau'][0,0]//3]; ns=I.max()+1; P,N=P[:ns],N[:ns]

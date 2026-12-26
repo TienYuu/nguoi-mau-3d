@@ -1,4 +1,4 @@
-"""Dựng vỏ cơ, phiên bản lớp cơ thứ hai (các cơ nằm khít nhau): python dung-hinh/xuat_vo.py. Chạy sau xuat_da.py, mất khoảng 2 phút, ghi model/vo-co.bin.
+"""Dựng vỏ cơ, phiên bản lớp cơ thứ hai (các cơ nằm khít nhau), rồi nổi khối lớp da theo đúng ranh giới cơ đó: python dung-hinh/xuat_vo.py. Chạy sau xuat_da.py, mất khoảng 2 phút, ghi model/vo-co.bin và model/lop-da.bin.
 
 Cần biến môi trường MAKEHUMAN, ECORCHE như xuat.py."""
 import os, subprocess, sys, tempfile
@@ -7,6 +7,7 @@ BUOC = [
     ('lay_co', 'dựng từng cơ và khung xương'),
     ('chia_co', 'chia mặt ngoài thành từng cơ, tính chiều thớ'),
     ('ghi_vo', 'khoét rãnh, gắn xương, ghi tệp'),
+    ('chi_tiet_da', 'vuốt phẳng da gốc, nổi khối da theo ranh giới cơ'),
 ]
 
 if __name__ == '__main__':

@@ -120,8 +120,9 @@ Chỉ cần khi muốn đổi hình. Cần Python với `numpy scipy pillow trim
 
 ```
 python -I dung-hinh/xuat.py     # khoảng 1,5 phút, ghi model/nguoi-mau.glb và dung-hinh/khung.json
-python dung-hinh/xuat_da.py     # khoảng 3 phút, ghi model/lop-da.bin, chỉ cần khi hình cơ thay đổi
-python dung-hinh/xuat_vo.py     # khoảng 2 phút, ghi model/vo-co.bin, chạy sau xuat_da.py
+python dung-hinh/xuat_da.py     # khoảng 3 phút, ghi da gốc dung-hinh/lop-da/da-goc.bin, chỉ cần khi hình cơ thay đổi
+python dung-hinh/xuat_vo.py     # khoảng 2 phút, ghi model/vo-co.bin và model/lop-da.bin, chạy sau xuat_da.py
+python -I dung-hinh/xuat_ao.py  # khoảng 1 phút, may lại quần áo vì quần áo gắn theo từng đỉnh của lớp da
 node dung-hinh/lam_nhe.mjs     # vài giây, ghi model/vo-co-nhe.bin và model/khung.glb, chạy sau xuat.py và xuat_vo.py (cần npm install trước)
 npm install && npm run build    # ghi dist/
 npm test
@@ -137,7 +138,7 @@ npm test
 | `dung-hinh/khoi_co.py` | đặt từng khối cơ vào khung xương, thớ cơ, đường đo chiều dài, hướng phồng |
 | `dung-hinh/ban_tay.py` | nắn bàn tay MakeHuman theo đúng khớp ngón của bộ xương thật |
 | `dung-hinh/xuat_da.py`, `dung-hinh/lop-da/` | dựng lớp da, bàn tay chi tiết và đầu người |
-| `dung-hinh/xuat_vo.py`, `dung-hinh/vo-co/` | dựng vỏ cơ từ mặt ngoài của lớp da |
+| `dung-hinh/xuat_vo.py`, `dung-hinh/vo-co/` | dựng vỏ cơ từ mặt ngoài của da gốc; `chi_tiet_da.py` nổi khối lớp da theo ranh giới cơ của vỏ |
 | `dung-hinh/lam_nhe.mjs` | bản nhẹ của vỏ cơ và tệp chỉ có khung xương, cho điện thoại |
 | `src/shell.js` | vỏ cơ trong app: thớ, rãnh, gân, tách khối |
 | `thu-co.html`, `xem-thu/thu-co.js` | trang so sánh hai phiên bản lớp cơ |

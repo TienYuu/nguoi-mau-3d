@@ -76,12 +76,13 @@ vec2 edgesAt() {
 }`;
 const RIM_REACH = 0.05;
 
-/** Khoảng cách từ mỗi điểm tới mép vải gần nhất, đo trên hình cắt may. */
-function distanceToRim(at, rows, border) {
+/** Khoảng cách từ mỗi điểm tới mép gần nhất của chính áo (hay quần) đó, đo trên hình cắt may. */
+function distanceToRim(at, rows, border, isPants) {
   const far = new Float32Array(rows).fill(RIM_REACH);
   for (let v = 0; v < rows; v++) {
     const x = at[v * 3], y = at[v * 3 + 1], z = at[v * 3 + 2];
     for (let i = 0; i < border.length; i += 2) {
+      if (isPants[border[i] * 3] !== isPants[v * 3]) continue; // gấu áo nằm sát quần, đừng vẽ viền sang quần
       const a = border[i] * 3, b = border[i + 1] * 3, px = x - at[a], py = y - at[a + 1], pz = z - at[a + 2];
       if (Math.abs(py) > RIM_REACH || Math.abs(px) > RIM_REACH) continue;
       const ex = at[b] - at[a], ey = at[b + 1] - at[a + 1], ez = at[b + 2] - at[a + 2], t = Math.min(1, Math.max(0, (px * ex + py * ey + pz * ez) / (ex * ex + ey * ey + ez * ez || 1)));
@@ -118,7 +119,7 @@ export class Outfit {
     geometry.setAttribute('position', new BufferAttribute(this.surface.at, 3));
     geometry.setAttribute('normal', new BufferAttribute(this.surface.normals, 3));
     geometry.setAttribute('_cat', new BufferAttribute(cut, 4));
-    geometry.setAttribute('_mep', new BufferAttribute(distanceToRim(at, rows, first.border), 1));
+    geometry.setAttribute('_mep', new BufferAttribute(distanceToRim(at, rows, first.border, isPants), 1));
     geometry.setIndex(new BufferAttribute(faces, 1));
     this.material = new MeshPhysicalMaterial({ color, roughness: 0.78, sheen: 0.4, sheenRoughness: 0.5, side: DoubleSide });
     const [wrist, down] = cat.cotay, sleeve = new Vector3(...down);
