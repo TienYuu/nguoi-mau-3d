@@ -7,7 +7,7 @@ from giai_phau import buoc, chau, chia_nho, lap, phap, ranh_dau, U_
 
 def canh_bam(G, dv):
     """Lưới da mịn của người giải phẫu, đưa về tư thế nghỉ."""
-    X, F, W, _, _ = chia_nho(G.X, G.F, G.W, G.uv, G.FT); Y = dv.nguoc(X, W); T = np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]]]); return Y, phap(Y, T)
+    X, F, W, _, _ = chia_nho(G.X, G.F, dv.W, G.uv, G.FT); Y = dv.nguoc(X, W); T = np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]]]); return Y, phap(Y, T)
 
 
 def tia(P, I):
@@ -34,15 +34,18 @@ def lui(P, N, co, L, giu):
     return s * (1 - giu)
 
 
-def dung(G, Y, NY, co):
+def dung(G, Y, NY, co, B, K):
     """Trả về (P, F, W, uv, FT, N) của thân."""
-    P, F, W, uv, FT, _ = G.luoi; n = G.n; e, j = cKDTree(G.noi).query(P); cu = e < 1e-6; T = np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]]]); T = T[(T[:, 1] != T[:, 2]) & (T[:, 0] != T[:, 2])]
-    m = buoc(-.07, -.005, ranh_dau(P)) * (np.abs(P[:, 0]) < .13); m = np.where(cu, m, 1)[:, None]; k = np.maximum(W[:, [a for a, b in enumerate(n.bones) if b.startswith(('neck', 'head'))]].sum(1), 0)[:, None]
-    m = m * (k > .3); Q = np.where(cu[:, None], Y[j] * (1 - m) + P * m, P); L = lap(F, len(P)); N = phap(Q, T)
-    chi = W[:, [a for a, b in enumerate(n.bones) if b.startswith(('wrist', 'finger', 'metacarpal', 'foot'))]].sum(1); giu = np.maximum(np.clip((chi - .30) / .35, 0, 1), buoc(-.03, 0, ranh_dau(P)) * k[:, 0])
+    P, F, W, uv, FT, _ = G.luoi; ten = G.n.bones; e, j = cKDTree(G.noi).query(P); cu = e < 1e-6; T = np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]]]); T = T[(T[:, 1] != T[:, 2]) & (T[:, 0] != T[:, 2])]
+    m = buoc(-.07, -.005, ranh_dau(P)) * (np.abs(P[:, 0]) < .13); m = np.where(cu, m, 1)[:, None]; k = np.maximum(W[:, [a for a, b in enumerate(ten) if b.startswith(('neck', 'head'))]].sum(1), 0)[:, None]
+    m = m * (k > .3); d = ten.index('head'); Pd = K.e[d] + (P - K.g[d]) @ K.A[d].T   # đầu trơn đặt đúng chỗ sọ thật
+    Q = np.where(cu[:, None], Y[j] * (1 - m) + Pd * m, Pd); W = B.doi_trong_so(W, ten, np.where(cu[:, None], G.goc[1][j], Pd)); L = lap(F, len(P)); N = phap(Q, T)
+    chi = W[:, [a for a, b in enumerate(B.bones) if b.startswith(('wrist', 'finger', 'metacarpal', 'foot', 'toes'))]].sum(1); giu = np.maximum(np.clip((chi - .30) / .35, 0, 1), buoc(-.03, 0, ranh_dau(P)) * k[:, 0])
     giu = np.maximum(giu, np.clip(chau(P) / .012, 0, 1)); Q = Q - N * lui(Q, N, co, L, giu)[:, None]; Q2 = Q
     for _ in range(6): Q2 = Q2 + (1 - giu)[:, None] * .4 * (L @ Q2 - Q2)
-    return Q2, F, W, uv, FT, phap(Q2, T), T, giu
+    x, y = np.abs(P[:, 0]), P[:, 1]; Q2 = Q2 - phap(Q2, T) * ((1 - giu) * .008 * buoc(.04, .08, x) * buoc(.95, 1.0, y) * (1 - buoc(1.14, 1.2, y)))[:, None]   # lõi ở mạn sườn lùi sâu thêm: tấm cơ ở đó mỏng, gập nghiêng người dễ chạm lõi
+    dau = np.where(cu, np.clip((ranh_dau(P) + .02) / .04, 0, 1) * np.clip(k[:, 0] * 2, 0, 1), 1)
+    return Q2, F, W, uv, FT, phap(Q2, T), T, giu, dau
 
 
 def che_khuat(P, N, V, I, so=64, tam=.07):

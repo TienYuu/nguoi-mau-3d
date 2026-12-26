@@ -1,0 +1,45 @@
+"""Bộ xương nhìn thấy được: từng xương thật gắn cứng vào khớp của nó."""
+import numpy as np
+import fast_simplification
+
+from bo_xuong import THU_TU_SO, ten_dot, truoc
+from giai_phau import phap
+from khoi_co import dien_tich, han
+
+NGON_TAY = ['thumb', 'index finger', 'middle finger', 'ring finger', 'little finger']
+CO_TAY = ['scaphoid', 'lunate', 'triquetrum', 'pisiform', 'trapezium', 'trapezoid', 'capitate', 'hamate']
+MOT = {'humerus': 'upperarm02', 'radius': 'lowerarm02', 'ulna': 'lowerarm01', 'scapula': 'shoulder01', 'clavicle': 'clavicle', 'femur': 'upperleg02', 'tibia': 'lowerleg01', 'fibula': 'lowerleg01'}
+
+
+def gan(B, ten, P):
+    """Trọng số xương của một xương thật. None: không hiện (sọ, răng, sụn mũi, vì đầu là khối trơn)."""
+    W = np.zeros((len(P), len(B.bones))); t = ten.lower(); sd = '.L' if 'left' in t else '.R' if 'right' in t else ''; dat = lambda b, w=1.: W.__setitem__((slice(None), B.ix[b]), w)
+    k = ten_dot(ten)
+    if k: dat(k); return W
+    if 'intervertebral disk' in t:
+        q = ten.replace('Intervertebral disk of ', ''); tren = 'C2' if q == 'axis' else ten_dot(q[0].upper() + q[1:]); dat(tren, .5); dat(B.par[tren], .5); return W
+    if t == 'sacrum' or 'hip bone' in t: dat('root'); return W
+    if t in ('body of sternum', 'manubrium', 'xiphoid process') or 'costal cartilage' in t: dat('nguc'); return W
+    if t.endswith(' rib'):   # đầu sau theo đốt sống, đầu trước theo xương ức
+        i = THU_TU_SO[t.split()[1].capitalize()]; x = np.clip((P[:, 2] - P[:, 2].min()) / max(np.ptp(P[:, 2]), 1e-6), 0, 1); a, h = truoc(P); x = np.maximum(x * x * (3 - 2 * x), a if 2 < i < 9 else 0) * (h if i <= 10 else 0); dat(f'T{i}', 1 - x); W[:, B.ix['nguc']] += x; return W
+    if 'patella' in t: dat('upperleg02' + sd, .35); dat('lowerleg01' + sd, .65); return W
+    if 'phalanx' in t:
+        if 'toe' in t: dat('toes' + sd); return W
+        i = next(i for i, n in enumerate(NGON_TAY) if t.endswith(n)); d = t.split()[0]; q = {'proximal': 2, 'distal': 3}[d] if i == 0 else {'proximal': 1, 'middle': 2, 'distal': 3}[d]; dat(f'finger{i+1}-{q}{sd}'); return W
+    if 'metacarpal' in t: i = THU_TU_SO[t.split()[1].capitalize()]; dat('finger1-1' + sd if i == 1 else f'metacarpal{i-1}{sd}'); return W
+    if any(x in t for x in ('metatarsal', 'talus', 'calcaneus', 'cuboid', 'cuneiform', 'navicular')): dat('foot' + sd); return W
+    if any(x in t for x in CO_TAY): dat('wrist' + sd); return W
+    for x, b in MOT.items():
+        if t.endswith(' ' + x): dat(b + sd); return W
+
+
+def dung(B):
+    ra = []; n0 = 0; chi = lambda t: any(x in t.lower() for x in ('phalanx', 'metacarpal', 'metatarsal', 'talus', 'calcaneus', 'cuboid', 'cuneiform', 'navicular', *CO_TAY)); than = 0
+    for ten, d in sorted(B.X.items(), key=lambda x: chi(x[0])):   # xương bàn tay, bàn chân để cuối, vì lúc xem cơ thì ẩn dưới da
+        if d['layer'] != 'skeleton': continue
+        P, _, I = han(d['P'], d['C'], d['I'])
+        if gan(B, ten, P[:1]) is None: continue
+        dich = int(np.clip(dien_tich(P, I) * 1e4 * 3.2, 60, 1500))
+        if len(I) > dich * 1.1: P, I = fast_simplification.simplify(P.astype('f4'), I.astype('i4'), target_count=dich, agg=3); P, I = P.astype(float), I.astype(int)
+        W = gan(B, ten, P); P = B.ve_nghi(P, W); ra.append((P, phap(P, I), W, I + n0)); n0 += len(P); than += 0 if chi(ten) else len(I)
+    P, N, W, I = map(np.concatenate, zip(*ra)); print(len(ra), 'xương', len(P), 'đỉnh', len(I), 'tam giác'); return dict(P=P, N=N, W=W, I=I, than=than)

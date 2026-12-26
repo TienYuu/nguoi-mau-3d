@@ -1,4 +1,4 @@
-import { Color, DataTexture, FloatType, MeshDepthMaterial, NearestFilter, Quaternion, RGBADepthPacking, RGBAFormat, Vector3 } from 'three';
+import { Color, DoubleSide, FrontSide, DataTexture, FloatType, MeshDepthMaterial, NearestFilter, Quaternion, RGBADepthPacking, RGBAFormat, Vector3 } from 'three';
 import { dress } from './shader.js';
 
 const BELLY = 0.6; // phần dài co giãn được của một cơ, còn lại là gân
@@ -11,8 +11,14 @@ const TURN = 0, SHIFT = 1, SWELL = 2, PAINT = 3, ROWS = 4;
 export class Figure {
   constructor(scene) {
     this.object = scene;
+    this.view = { value: 0 };
     const body = scene.getObjectByName('than'), flesh = scene.getObjectByName('co');
     const { bones, boneInverses } = body.skeleton;
+    Object.assign(this, { body, flesh, skeleton: scene.getObjectByName('xuong') });
+    if (this.skeleton) {
+      Object.assign(this.skeleton, { castShadow: true, receiveShadow: true, frustumCulled: false });
+      this.show('muscles');
+    }
     const { phong: reach, nhom: groups, co: muscles } = flesh.userData;
     this.groups = groups.map(({ ma: id, ten: name }) => ({ id, name }));
     this.bones = bones.map((bone, i) => ({
@@ -31,7 +37,7 @@ export class Figure {
     this.data = new Float32Array(WIDTH * ROWS * 4);
     this.texture = new DataTexture(this.data, WIDTH, ROWS, RGBAFormat, FloatType);
     this.texture.minFilter = this.texture.magFilter = NearestFilter;
-    const uniforms = { figure: { value: this.texture }, figureSize: { value: { x: boneInverses[0].elements[0], y: reach } } };
+    const uniforms = { view: this.view, figure: { value: this.texture }, figureSize: { value: { x: boneInverses[0].elements[0], y: reach } } };
     for (const mesh of [body, flesh]) {
       const isMuscle = mesh === flesh;
       mesh.castShadow = mesh.receiveShadow = true;
@@ -40,6 +46,19 @@ export class Figure {
       mesh.customDepthMaterial = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
       dress(mesh.customDepthMaterial, uniforms, { isMuscle, visible: false });
     }
+  }
+
+  /** Chọn phần nhìn thấy: 'muscles' cơ (xương lộ ra ở chỗ không có cơ che, trừ bàn tay và bàn chân), 'bones' chỉ xương và đầu, 'both' xương với cơ mờ. */
+  show(view) {
+    const ghost = view === 'both';
+    this.skeleton.geometry.setDrawRange(0, view === 'muscles' ? this.skeleton.userData.than * 3 : Infinity);
+    this.flesh.visible = view !== 'bones';
+    this.view.value = { muscles: 0, bones: 1, both: 2 }[view];
+    this.flesh.castShadow = this.body.castShadow = !ghost;
+    this.body.material.side = view === 'bones' ? DoubleSide : FrontSide;
+    this.body.material.needsUpdate = true;
+    Object.assign(this.flesh.material, { transparent: ghost, opacity: ghost ? 0.22 : 1, depthWrite: !ghost });
+    this.flesh.material.needsUpdate = true;
   }
 
   /** Các cơ khớp với mã nhóm (vd 'nguc') hoặc tên cơ (vd 'Left soleus'). */

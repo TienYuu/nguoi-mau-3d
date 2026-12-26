@@ -1,5 +1,5 @@
 // Phần shader chung cho thân và khối cơ. Số liệu theo đỉnh do dung-hinh/ tính sẵn:
-// `_tam` tâm xoay; `_co` (số cơ, gân, độ thoáng, da nách); `_xuong` và `_nang` bốn xương phụ;
+// `_tam` tâm xoay; `_co` (số cơ, với thân là 0 ở đầu và 255 ở chỗ khác, gân, độ thoáng, da nách); `_xuong` và `_nang` bốn xương phụ;
 // với thân, ô `gân` là chỗ lộ hẳn ra ngoài (bàn tay, bàn chân, đầu);
 // riêng khối cơ có `_tho` (toạ độ ngang và dọc thớ), `_phong` độ dời khi co một đơn vị, `_doi` pháp tuyến đổi theo.
 
@@ -81,10 +81,10 @@ export function dress(material, uniforms, { isMuscle, visible = true }) {
     const shown = visible && isMuscle, cover = visible && !isMuscle;
     shader.vertexShader = swap(shader.vertexShader, [
       ['#include <common>', `${pose(isMuscle)}
-${shown ? 'attribute vec2 _tho; varying vec4 vPaint; varying vec3 vMuscle; varying vec2 vFibre;' : ''}${cover ? 'varying vec2 vCover;' : ''}`],
+${shown ? 'attribute vec2 _tho; varying vec4 vPaint; varying vec3 vMuscle; varying vec2 vFibre;' : ''}${cover ? 'varying vec2 vCover; varying float vHead;' : ''}`],
       ['#include <skinbase_vertex>', `poseFigure();
 ${shown ? `vPaint = texelFetch(figure, ivec2(int(_co.x + 0.5), 3), 0);
-vMuscle = vec3(_co.yz / 255.0, swell(_co.x)); vFibre = _tho;` : ''}${cover ? 'vCover = _co.yz / 255.0;' : ''}`],
+vMuscle = vec3(_co.yz / 255.0, swell(_co.x)); vFibre = _tho;` : ''}${cover ? 'vCover = _co.yz / 255.0; vHead = 1.0 - _co.x / 255.0;' : ''}`],
       ['#include <skinnormal_vertex>', 'objectNormal = figureNormal;'],
       ['#include <skinning_vertex>', 'transformed = figurePlace;'],
     ]).replace('swell(_co.x)', 'texelFetch(figure, ivec2(int(_co.x + 0.5), 2), 0).x');
@@ -93,8 +93,9 @@ vMuscle = vec3(_co.yz / 255.0, swell(_co.x)); vFibre = _tho;` : ''}${cover ? 'vC
         ['#include <common>', `#include <common>\n${FIBRES}`], ['#include <color_fragment>', COLOR], ['#include <normal_fragment_maps>', BUMP]]);
     } else if (cover) {
       shader.fragmentShader = swap(shader.fragmentShader, [
-        ['#include <common>', '#include <common>\nvarying vec2 vCover;'],
+        ['#include <common>', '#include <common>\nvarying vec2 vCover;\nvarying float vHead;\nuniform float view;'],
         ['#include <color_fragment>', `#include <color_fragment>
+if (view > 0.5 && vHead < 0.5) discard; // xem xương: chỉ giữ đầu
 diffuseColor.rgb = mix(vec3(0.42), diffuseColor.rgb, 0.35 + 0.65 * vCover.x) * mix(0.12, 1.05, smoothstep(0.05, 0.85, vCover.y));`],
         // Ảnh nổi vẽ cho da cũ, chỉ giữ đủ ở chỗ lộ hẳn ra ngoài.
         ['#include <normal_fragment_maps>', `

@@ -43,9 +43,9 @@ BAM = [
     ('Long head of # triceps', 1, 'shoulder01', 'upperarm01', (-.02, -.025, -.01)),
     ('gastrocnemius', 0, 'foot', 'foot', (0, -.045, -.045)), ('soleus', 0, 'foot', 'foot', (0, -.045, -.045)),
     ('gastrocnemius', 1, 'upperleg02', 'lowerleg01', (0, .03, -.03)),
-    ('vastus', 0, 'lowerleg01', 'lowerleg01', (0, -.05, .045)), ('rectus femoris', 0, 'lowerleg01', 'lowerleg01', (0, -.05, .045)),
-    ('rectus femoris', 1, 'root', 'upperleg01', (0, .05, .045)), ('biceps femoris', 0, 'lowerleg01', 'lowerleg01', (.03, -.04, -.02)),
-    ('semi', 0, 'lowerleg01', 'lowerleg01', (-.02, -.05, -.02)), ('Long head of # biceps femoris', 1, 'root', 'upperleg01', (-.03, -.05, -.05)),
+    ('vastus', 0, 'lowerleg01', 'lowerleg01', (0, -.075, .045)), ('rectus femoris', 0, 'lowerleg01', 'lowerleg01', (0, -.075, .045)),
+    ('rectus femoris', 1, 'root', 'upperleg01', (0, .05, .045)), ('biceps femoris', 0, 'lowerleg01', 'lowerleg01', (.03, -.06, -.02)),
+    ('semi', 0, 'lowerleg01', 'lowerleg01', (-.02, -.07, -.02)), ('Long head of # biceps femoris', 1, 'root', 'upperleg01', (-.03, -.05, -.05)),
     ('semi', 1, 'root', 'upperleg01', (-.03, -.05, -.05)),
 ]
 
@@ -101,9 +101,9 @@ def vua_luoi(P, C, I, k_dt=3.7, it=200, nhieu=1400):
 
 class DatVao:
     """Chuyển điểm từ mô hình giải phẫu (tay xuôi sát thân) sang tư thế nghỉ của khung xương."""
-    def __init__(s, G, K):
-        s.G, s.K, s.n = G, K, G.n
-        s.X, s.W = G.X, G.W
+    def __init__(s, G, B):
+        s.G, s.n = G, B
+        s.X, s.W = G.X, B.doi_trong_so(G.W, G.n.bones, G.X)
         ten = s.n.bones; tong = lambda f: s.W[:, [i for i, b in enumerate(ten) if f(b)]].sum(1)
         s.xa = {sd: tong(lambda b: b.endswith('.' + sd) and b.startswith(('upperarm02', 'lowerarm', 'wrist', 'finger', 'metacarpal'))) for sd in 'LR'}
         s.tay = {sd: tong(lambda b: b.endswith('.' + sd) and b.startswith(('upperarm', 'lowerarm', 'wrist', 'finger', 'metacarpal'))) for sd in 'LR'}
@@ -126,9 +126,8 @@ class DatVao:
         return np.einsum('vk,vkb->vb', h, W[k][j])
 
     def nguoc(s, P, W):
-        """Nghịch đảo của Khop.di với trọng số W."""
-        K = s.K; B = np.einsum('vb,bij->vij', W, K.A); t = K.e - np.einsum('bij,bj->bi', K.A, K.g)
-        return np.linalg.solve(B, (P - W @ t)[..., None])[..., 0]
+        """Từ tư thế gốc về tư thế nghỉ."""
+        return s.n.ve_nghi(P, W)
 
 
 def be_day(P, N, I):
@@ -214,9 +213,35 @@ def ep_duoi(ra, tam=.018):
         x['v'] = x['v'] * (1 - .75 * muot(x['L'], phu, 4))[:, None]; x['dN'] = (phap(x['P'] + x['v'] * .5, x['I']) - x['N']) * 2
 
 
-def dung(G, K, da):
+def neo_xuong(n):
+    """Điểm trên xương đòn, trên gai vai cùng mỏm cùng, ở tư thế nghỉ."""
+    from xuong_that import gan
+    ra = {}
+    for ten, d in n.X.items():
+        t = ten.lower()
+        if d['layer'] != 'skeleton' or not t.endswith((' clavicle', ' scapula')): continue
+        P = n.ve_nghi(d['P'], gan(n, ten, d['P'])); sd, sg = ('.L', 1) if 'left' in t else ('.R', -1)
+        if 'clavicle' in t: ra['don' + sd] = cKDTree(P); continue
+        sau = (P - np.median(P, 0)) @ U_(np.array([[sg * .57, .18, -.80]]))[0] > .012   # gai vai và mỏm cùng nhô ra sau phiến xương
+        ra['gai' + sd] = cKDTree(P[sau])
+    return ra
+
+
+def bam_vai(ten, P, W, L, n, neo):
+    """Cơ delta và cơ thang bám vào xương đòn, gai vai, mỏm cùng rồi chuyển dần theo thớ sang xương kia, nên giơ tay thì chỗ bám không bật khỏi xương."""
+    mem = lambda x: (lambda y: y * y * (3 - 2 * y))(np.clip(x, 0, 1))
+    if not any(hop(ten, q) for q in ('deltoid', 'trapezius')): return W
+    sd = '.L' if 'left' in ten.lower() else '.R'; vai = n.head['upperarm01' + sd]; M = np.zeros(W.shape); cot = lambda b: M[:, n.ix[b + sd]]
+    dd, dg = (neo[k + sd].query(P)[0] for k in ('don', 'gai')); d = np.maximum(np.minimum(dd, dg) - .01, 0); b = mem((dg - dd) / .05 + .5)   # b: phần theo xương đòn, còn lại theo gai vai
+    if hop(ten, 'trapezius'): x = 1 - mem((.03 - d) / .03) * mem((np.abs(P[:, 0]) - .05) / .06); con = W
+    else:   # ba phần cơ delta dùng chung một trường, nên không hở ở chỗ giáp nhau
+        toi = vai + U_((n.head['lowerarm01' + sd] - vai)[None])[0] * .13; f = d / (d + np.linalg.norm(P - toi, axis=1) * .55); x = mem(f / .45); y = mem((f - .3) / .5)[:, None]; con = np.zeros(W.shape); con[:, n.ix['upperarm01' + sd]] = 1 - y[:, 0]; con[:, n.ix['upperarm02' + sd]] = y[:, 0]
+    cot('clavicle')[:] = b * (1 - x); cot('shoulder01')[:] = (1 - b) * (1 - x); M = muot(L, M + con * x[:, None], 4); return M / M.sum(1, keepdims=True)
+
+
+def dung(G, dv, da):
     """Dựng mọi khối cơ. da = (P, N, W) của thân ở tư thế nghỉ. Trả về danh sách dict cho từng cơ."""
-    D, n = G.D, G.n; dv = DatVao(G, K); Pd, Nd, Wd = da; cay = cKDTree(Pd); ra = []
+    D, n = G.D, dv.n; Pd, Nd, Wd = da; cay = cKDTree(Pd); neo = neo_xuong(n); ra = []
     for i, d in enumerate(D):
         ten = d['name']
         if 'muscle' not in d['layer'] or any(hop(ten, q) for q in BO) or not any(hop(ten, q) for q in CHON): continue
@@ -228,14 +253,14 @@ def dung(G, K, da):
         W = muot(L, dv.trong_so(P, dv.ung_vien(ten, la_tay)), 6); P = dv.nguoc(P, W); N = phap(P, I)
         # trọng số cuối lấy theo da ở tư thế nghỉ, để cơ, da và các cơ bên cạnh cùng đi một nhịp
         kd = np.flatnonzero(Wd @ np.array([b.endswith('.R' if 'left' in ten.lower() else '.L') and b.startswith(('upperleg', 'lowerleg', 'upperarm')) for b in n.bones]) < .4) if ('left' in ten.lower() or 'right' in ten.lower()) else np.arange(len(Pd))
-        W = muot(L, dv.trong_so(P, kd, .02, Pd, Wd), 6); xa, j = cay.query(P, k=8); ngoai = U_(Nd[j].mean(1))
+        W = bam_vai(ten, P, muot(L, dv.trong_so(P, kd, .02, Pd, Wd), 2 if 'oblique' in ten else 6), L, n, neo); xa, j = cay.query(P, k=8); ngoai = U_(Nd[j].mean(1))
         gan = np.clip((C[:, 1] / (C[:, 0] + 1e-4) - .16) / .6, 0, 1); tam = any(hop(ten, q) for q in TAM_GAN); gan = muot(L, gan, 10 if any(q in ten for q in ('oblique', 'trapezius')) else 2)
         if tam: gan = np.maximum(gan, .8)
         elif any(hop(ten, q) for q in THUON): gan = np.maximum(gan, gan_thuon(P, N, t))
         if any(hop(ten, q) for q in ('iliotibial', 'calcaneal', 'Ascending part')): P = P + ngoai * ((.003 if 'calcaneal' in ten else .0015) * (1 - np.clip((W[:, [n.ix['foot.L'], n.ix['foot.R']]].sum(1) - .5) / .3, 0, 1.6)))[:, None]   # tấm gân nằm ngoài cơ, không để hai mặt chạm nhau
         if 'external oblique' in ten: P = P - ngoai * (.007 * np.exp(-cKDTree(P[mep(I)]).query(P)[0] / .008) * (P[:, 2] > .03))[:, None]
         # gân dài chui xuống dưới da ở cổ tay, cổ chân, vì bàn tay và bàn chân là một khối liền
-        chi = W[:, [a for a, b in enumerate(n.bones) if b.startswith(('wrist', 'finger', 'metacarpal', 'foot'))]].sum(1) * ('calcaneal' not in ten); lan = np.clip((chi - .35) / .4, 0, 1); gan = np.maximum(gan, lan); P = P - ngoai * (lan * .009)[:, None] - N * RANH
+        chi = W[:, [a for a, b in enumerate(n.bones) if b.startswith(('wrist', 'finger', 'metacarpal', 'foot', 'toes'))]].sum(1) * ('calcaneal' not in ten); lan = np.clip((chi - .35) / .4, 0, 1); gan = np.maximum(gan, lan); P = P - ngoai * (lan * .009)[:, None] - N * RANH
         v = huong_phong(P, N, I, L, t, gan, ngoai, tam); N = phap(P, I); ds = duong_giua(P, W, t)
         nhom = nhom_cua(ten)
         ra.append(dict(ten=ten, nhom=nhom, P=P, N=N, I=I, W=W, L=L, ngoai=ngoai, u=u * w, t=t, gan=gan, v=v, ds=gan_dai(n, ten, ds), tam=tam))
