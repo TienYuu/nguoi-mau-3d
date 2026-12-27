@@ -22,7 +22,7 @@ const count = Object.values(moves).reduce((sum, { like, drop = [], rules = [] })
 
 const text = `# Quy chuẩn kỹ thuật động tác
 
-Mỗi động tác calisthenics và Animal Flow phải trông thế nào mới đúng, viết thành số đo được: ${Object.keys(moves).length} bài, ${count} yêu cầu. Bộ [quy chuẩn chuyển động](QUY-CHUAN.md) nói khớp nào đi được tới đâu; bộ này nói trong từng bài khớp phải ở đâu.
+Mỗi động tác calisthenics, Animal Flow, khởi động và giãn cơ phải trông thế nào mới đúng, viết thành số đo được: ${Object.keys(moves).length} bài, ${count} yêu cầu. Bộ [quy chuẩn chuyển động](QUY-CHUAN.md) nói khớp nào đi được tới đâu; bộ này nói trong từng bài khớp phải ở đâu.
 
 - **Số liệu gốc:** [\`chuan/ky-thuat.json\`](chuan/ky-thuat.json), bản ${version}. Tài liệu này được viết ra từ tệp đó bằng \`npm run ky-thuat\`, đừng sửa tay.
 - **Mã chạy sẵn:** \`checkTechnique\` trong \`src/standard/technique.js\`, có trong \`dist/nguoi-mau-3d.min.js\`.

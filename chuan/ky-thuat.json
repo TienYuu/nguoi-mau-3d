@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "measures": {
     "trunk": ["Độ nghiêng của thân", "độ", "0 là đứng thẳng, 90 là nằm ngang, 180 là chổng ngược"],
     "back": ["Độ gập của lưng", "độ", "dương là gù, âm là ưỡn"],
@@ -59,7 +59,25 @@
     "walkout": "https://catalystathletics.com/exercise/731/Glute-Ham-Bridge-Walkout",
     "adduct": "https://www.puregym.com/exercises/legs/inner-outer-thigh/side-lying-hip-adduction/",
     "lsit": "https://gmb.io/parallettes-straight-arm-strength/",
-    "af2": "https://animalflow.com/wp-content/uploads/2022/10/AF-Manual-L2-A4-English-Student-Download.pdf"
+    "af2": "https://animalflow.com/wp-content/uploads/2022/10/AF-Manual-L2-A4-English-Student-Download.pdf",
+    "nhswarm": "https://www.nhs.uk/live-well/exercise/how-to-warm-up-before-exercising/",
+    "byuwarm": "https://hrs.byu.edu/stretching/warmups",
+    "byustretch": "https://hrs.byu.edu/stretching/basic-stretches",
+    "mayostretch": "https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/stretching/art-20546848",
+    "jack": "https://www.healthline.com/health/fitness-exercise/jumping-jacks",
+    "dynamic": "https://www.hingehealth.com/resources/articles/dynamic-stretches",
+    "psu": "https://www.pdx.edu/recreation/sites/g/files/znldhr2076/files/2020-12/Week%201%20Mobility%20Routine.pdf",
+    "wgs": "https://barbend.com/best-dynamic-warm-up-exercises/",
+    "scappush": "https://catalystathletics.com/exercise/919/Scap-Push-Up/",
+    "doorway": "https://www.acefitness.org/resources/everyone/blog/5657/5-chest-stretch-variations/",
+    "overhead": "https://www.onepeloton.com/en-GB/blog/tricep-stretches",
+    "wriststretch": "https://uofmhealth.org/health-library/acn5459",
+    "childpose": "https://health.clevelandclinic.org/childs-pose",
+    "cobra": "https://www.acefitness.org/resources/everyone/exercise-library/16/cobra/",
+    "hipflexor": "https://www.acefitness.org/resources/everyone/exercise-library/142/kneeling-hip-flexor-stretch/",
+    "yogaflex": "https://www.healthline.com/exercise-fitness/yoga-for-flexibility",
+    "figurefour": "https://www.hingehealth.com/gb/en/resources/articles/figure-four/",
+    "twist": "https://www.healthline.com/healthy/spinal-twist-how-to"
   },
   "families": {
     "chong-day": {
@@ -1534,6 +1552,268 @@
       "rules": [
         {"at": "all", "measure": "hips", "max": 65, "why": "Hông thấp suốt động tác.", "source": "estimate"},
         {"at": "all", "measure": "heel", "min": -3, "why": "Bàn chân lướt trên sàn, không lún.", "source": "af"}
+      ]
+    },
+    "kd-nang-goi": {
+      "name": "Nâng gối tại chỗ",
+      "phases": {
+        "up": {"name": "Gối cao nhất", "by": "thigh.*", "take": "max"}
+      },
+      "rules": [
+        {"at": "up", "measure": "thigh.near", "min": -15, "why": "Gối lên gần ngang hông.", "source": "nhswarm"},
+        {"at": "all", "measure": "trunk", "max": 10, "why": "Thân thẳng, không ngả ra sau.", "source": "estimate"}
+      ]
+    },
+    "kd-nhay-dang": {
+      "name": "Nhảy dang tay chân",
+      "phases": {
+        "open": {"name": "Tay cao nhất", "by": "raise.L", "take": "max"}
+      },
+      "rules": [
+        {"at": "open", "measure": "raise", "min": 140, "why": "Tay lên qua đầu.", "source": "jack"},
+        {"at": "open", "measure": "knee", "min": 10, "max": 45, "why": "Gối mềm khi chạm đất.", "source": "estimate"},
+        {"at": "all", "measure": "trunk", "max": 10, "why": "Thân thẳng.", "source": "estimate"}
+      ]
+    },
+    "kd-vong-tay": {
+      "name": "Xoay vòng cánh tay",
+      "phases": {
+        "high": {"name": "Tay cao nhất", "by": "raise.L", "take": "max"}
+      },
+      "rules": [
+        {"at": "high", "measure": "raise", "min": 155, "why": "Vòng đi hết tầm, tay sát tai.", "source": "byuwarm"},
+        {"at": "all", "measure": "elbow", "max": 15, "why": "Tay thẳng.", "source": "estimate"},
+        {"at": "all", "measure": "trunk", "max": 10, "why": "Lưng yên, chỉ tay chuyển động.", "source": "estimate"}
+      ]
+    },
+    "kd-dang-tay": {
+      "name": "Vung tay mở ngực",
+      "phases": {
+        "open": {"name": "Hai tay mở", "by": "grip", "take": "max"}
+      },
+      "rules": [
+        {"at": "open", "measure": "raise", "min": 75, "max": 100, "why": "Tay mở ngang vai.", "source": "byuwarm"},
+        {"at": "all", "measure": "raise", "min": 65, "max": 100, "why": "Tay giữ gần ngang vai khi vung chéo.", "source": "byuwarm"},
+        {"at": "all", "measure": "trunk", "max": 15, "why": "Thân không ngả theo tay.", "source": "estimate"}
+      ]
+    },
+    "kd-xoay-hong": {
+      "name": "Xoay hông",
+      "phases": {
+        "low": {"name": "Thân nghiêng nhất", "by": "trunk", "take": "max"}
+      },
+      "rules": [
+        {"at": "all", "measure": "trunk", "max": 12, "why": "Vai gần như đứng yên, hông vẽ vòng.", "source": "byuwarm"},
+        {"at": "all", "measure": "knee", "min": 5, "max": 45, "why": "Gối mềm, không khoá.", "source": "estimate"}
+      ]
+    },
+    "kd-vung-chan": {
+      "name": "Vung chân trước sau",
+      "phases": {
+        "front": {"name": "Chân ra trước", "by": "hip.*", "take": "max"},
+        "behind": {"name": "Chân ra sau", "by": "hip.*", "take": "min"}
+      },
+      "rules": [
+        {"at": "front", "measure": "hip.near", "min": 40, "why": "Chân vung ra trước từ khớp háng.", "source": "byuwarm"},
+        {"at": "behind", "measure": "hip.near", "max": -5, "why": "Chân đưa ra sau thân.", "source": "byuwarm"},
+        {"at": "all", "measure": "back", "min": -10, "max": 10, "why": "Lưng yên, không cong theo chân.", "source": "estimate"}
+      ]
+    },
+    "kd-co-chan": {
+      "name": "Đẩy gối qua mũi chân",
+      "phases": {
+        "fwd": {"name": "Gối tới trước", "by": "hips", "take": "min"}
+      },
+      "rules": [
+        {"at": "fwd", "measure": "kneeAhead", "min": 12, "why": "Gối đi qua phía trên mũi chân.", "source": "dynamic"},
+        {"at": "fwd", "measure": "heel", "max": 7, "why": "Gót chân trước không nhấc, gót chân sau chỉ nhấc nhẹ.", "source": "dynamic"}
+      ]
+    },
+    "kd-meo-bo": {
+      "name": "Mèo bò",
+      "phases": {
+        "cat": {"name": "Cong lưng", "by": "back", "take": "max"},
+        "cow": {"name": "Võng lưng", "by": "back", "take": "min"}
+      },
+      "rules": [
+        {"at": "cat", "measure": "back", "min": 35, "why": "Cả lưng cong lên.", "source": "byuwarm"},
+        {"at": "cow", "measure": "back", "max": -15, "why": "Lưng võng nhẹ, ngực mở.", "source": "byuwarm"},
+        {"at": "all", "measure": "reach", "max": 8, "why": "Tay luôn ở dưới vai.", "source": "estimate"},
+        {"at": "all", "measure": "elbow", "max": 15, "why": "Tay thẳng.", "source": "estimate"}
+      ]
+    },
+    "kd-xoay-nguc": {
+      "name": "Quỳ xoay ngực",
+      "phases": {
+        "open": {"name": "Ngực mở nhất", "by": "twist", "take": "max"}
+      },
+      "rules": [
+        {"at": "open", "measure": "twist", "min": 30, "why": "Ngực xoay khỏi hông.", "source": "psu"},
+        {"at": "all", "measure": "hips", "min": 45, "max": 60, "why": "Hông ở trên gối, không trôi.", "source": "estimate"}
+      ]
+    },
+    "kd-ba-vai": {
+      "name": "Chống đẩy bả vai",
+      "phases": {
+        "low": {"name": "Ngực thấp nhất", "by": "chest", "take": "min"}
+      },
+      "rules": [
+        {"at": "all", "measure": "elbow", "max": 18, "why": "Khuỷu thẳng, chỉ bả vai chuyển động.", "source": "scappush"},
+        {"at": "all", "measure": "line", "min": -10, "max": 12, "why": "Người thẳng từ vai tới cổ chân.", "source": "scappush"}
+      ]
+    },
+    "kd-lunge-xoay": {
+      "name": "Bước dài xoay ngực",
+      "phases": {
+        "open": {"name": "Ngực mở nhất", "by": "twist", "take": "max"}
+      },
+      "rules": [
+        {"at": "open", "measure": "twist", "min": 35, "why": "Ngực xoay về phía chân trước.", "source": "wgs"},
+        {"at": "open", "measure": "feet", "min": 90, "why": "Bước dài, hai chân cách xa nhau.", "source": "wgs"}
+      ]
+    },
+    "gc-co": {
+      "name": "Nghiêng cổ",
+      "rules": [
+        {"at": "all", "measure": "trunk", "max": 6, "why": "Thân thẳng, chỉ đầu nghiêng.", "source": "byustretch"},
+        {"at": "all", "measure": "raise", "max": 20, "why": "Hai tay buông, vai thả.", "source": "estimate"}
+      ]
+    },
+    "gc-nguc-cua": {
+      "name": "Giãn ngực ở khung cửa",
+      "phases": {
+        "hold": {"name": "Ngực đưa tới", "by": "chest", "take": "min"}
+      },
+      "rules": [
+        {"at": "all", "measure": "elbow", "min": 75, "max": 100, "why": "Khuỷu gập vuông.", "source": "doorway"},
+        {"at": "all", "measure": "raise", "min": 75, "max": 98, "why": "Khuỷu ngang vai.", "source": "doorway"},
+        {"at": "hold", "measure": "trunk", "max": 8, "why": "Người thẳng, không ưỡn.", "source": "estimate"}
+      ]
+    },
+    "gc-vai-cheo": {
+      "name": "Kéo tay chéo ngực",
+      "phases": {
+        "hold": {"name": "Tay qua ngực", "by": "raise.*", "take": "max"}
+      },
+      "rules": [
+        {"at": "hold", "measure": "raise.near", "min": 60, "max": 95, "why": "Tay ngang ngực, thấp hơn vai một chút.", "source": "byustretch"},
+        {"at": "all", "measure": "twist", "max": 8, "why": "Ngực hướng trước, không xoay theo.", "source": "estimate"}
+      ]
+    },
+    "gc-tay-sau": {
+      "name": "Kéo khuỷu sau đầu",
+      "phases": {
+        "hold": {"name": "Khuỷu gập nhất", "by": "elbow.*", "take": "max"}
+      },
+      "rules": [
+        {"at": "hold", "measure": "elbow.near", "min": 130, "why": "Tay gập, bàn tay ở lưng trên.", "source": "overhead"},
+        {"at": "hold", "measure": "upperarm.near", "min": 55, "why": "Khuỷu chỉ lên trần.", "source": "overhead"},
+        {"at": "all", "measure": "trunk", "max": 8, "why": "Lưng thẳng.", "source": "estimate"}
+      ]
+    },
+    "gc-cang-tay": {
+      "name": "Giãn mặt trong cẳng tay",
+      "phases": {
+        "hold": {"name": "Tay đưa ra trước", "by": "reach.*", "take": "max"}
+      },
+      "rules": [
+        {"at": "hold", "measure": "raise.near", "min": 40, "max": 95, "why": "Tay đưa ra trước người.", "source": "wriststretch"},
+        {"at": "all", "measure": "trunk", "max": 12, "why": "Thân thẳng.", "source": "estimate"}
+      ]
+    },
+    "gc-dui-truoc": {
+      "name": "Kéo gót về mông",
+      "phases": {
+        "hold": {"name": "Gối gập nhất", "by": "knee.*", "take": "max"}
+      },
+      "rules": [
+        {"at": "hold", "measure": "knee.near", "min": 130, "why": "Gót về gần mông.", "source": "mayostretch"},
+        {"at": "hold", "measure": "hip.near", "max": 10, "why": "Đùi thẳng xuống, hai gối gần nhau.", "source": "mayostretch"},
+        {"at": "all", "measure": "trunk", "max": 10, "why": "Không đổ người.", "source": "estimate"}
+      ]
+    },
+    "gc-bap-chan": {
+      "name": "Giãn bắp chân ở tường",
+      "phases": {
+        "hold": {"name": "Chân sau duỗi nhất", "by": "hip.*", "take": "min"}
+      },
+      "rules": [
+        {"at": "hold", "measure": "knee.near", "max": 12, "why": "Gối sau thẳng.", "source": "mayostretch"},
+        {"at": "hold", "measure": "heel.near", "max": 1.5, "why": "Gót sau áp sàn.", "source": "mayostretch"},
+        {"at": "all", "measure": "trunk", "max": 18, "why": "Người thẳng, không gập ở hông.", "source": "estimate"}
+      ]
+    },
+    "gc-gap-hong": {
+      "name": "Quỳ đẩy hông tới trước",
+      "phases": {
+        "hold": {"name": "Hông đưa tới nhất", "by": "hip.*", "take": "min"}
+      },
+      "rules": [
+        {"at": "hold", "measure": "hip.near", "max": -10, "why": "Háng chân sau mở.", "source": "hipflexor"},
+        {"at": "all", "measure": "trunk", "max": 15, "why": "Thân thẳng đứng.", "source": "hipflexor"}
+      ]
+    },
+    "gc-em-be": {
+      "name": "Tư thế em bé",
+      "phases": {
+        "hold": {"name": "Gập người", "by": "trunk", "take": "max"}
+      },
+      "rules": [
+        {"at": "hold", "measure": "trunk", "min": 75, "why": "Ngực hạ về phía đùi.", "source": "childpose"},
+        {"at": "all", "measure": "hips", "max": 32, "why": "Mông giữ gần gót.", "source": "childpose"},
+        {"at": "hold", "measure": "raise", "min": 120, "why": "Hai tay vươn ra trước.", "source": "childpose"}
+      ]
+    },
+    "gc-ran-ho-mang": {
+      "name": "Rắn hổ mang",
+      "phases": {
+        "hold": {"name": "Ngực cao nhất", "by": "chest", "take": "max"}
+      },
+      "rules": [
+        {"at": "all", "measure": "hips", "max": 14, "why": "Hông áp sàn.", "source": "cobra"},
+        {"at": "hold", "measure": "chest", "min": 8, "why": "Ngực rời sàn.", "source": "cobra"}
+      ]
+    },
+    "gc-dui-sau": {
+      "name": "Ngồi gập một chân",
+      "phases": {
+        "hold": {"name": "Gập người", "by": "trunk", "take": "max"},
+        "bent": {"name": "Một chân co", "by": "knee.*", "take": "max"}
+      },
+      "rules": [
+        {"at": "hold", "measure": "trunk", "min": 20, "why": "Gập người ra trước từ hông.", "source": "yogaflex"},
+        {"at": "bent", "measure": "knee.far", "max": 20, "why": "Chân đang giãn gần thẳng.", "source": "yogaflex"}
+      ]
+    },
+    "gc-buom": {
+      "name": "Con bướm",
+      "phases": {
+        "hold": {"name": "Nghiêng người", "by": "trunk", "take": "max"}
+      },
+      "rules": [
+        {"at": "all", "measure": "knee", "min": 100, "why": "Hai gối gập, bàn chân gần người.", "source": "byustretch"},
+        {"at": "hold", "measure": "trunk", "min": 15, "why": "Nghiêng người từ hông.", "source": "estimate"}
+      ]
+    },
+    "gc-mong": {
+      "name": "Thế số 4 nằm ngửa",
+      "phases": {
+        "hold": {"name": "Chân kéo về ngực", "by": "hip.*", "take": "max"}
+      },
+      "rules": [
+        {"at": "hold", "measure": "hip.far", "min": 85, "why": "Đùi được kéo về phía ngực.", "source": "figurefour"},
+        {"at": "all", "measure": "head", "max": 6, "why": "Đầu nằm trên sàn.", "source": "figurefour"}
+      ]
+    },
+    "gc-xoay-lung": {
+      "name": "Nằm vặn lưng",
+      "phases": {
+        "hold": {"name": "Vặn nhiều nhất", "by": "twist", "take": "max"}
+      },
+      "rules": [
+        {"at": "hold", "measure": "twist", "min": 30, "why": "Hai gối thả sang bên.", "source": "twist"},
+        {"at": "all", "measure": "chest", "max": 5, "why": "Hai vai và lưng trên áp sàn.", "source": "twist"},
+        {"at": "all", "measure": "knee", "min": 75, "max": 110, "why": "Gối gập khoảng vuông góc.", "source": "estimate"}
       ]
     }
   }

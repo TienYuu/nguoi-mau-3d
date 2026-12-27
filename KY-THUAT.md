@@ -1,8 +1,8 @@
 # Quy chuẩn kỹ thuật động tác
 
-Mỗi động tác calisthenics và Animal Flow phải trông thế nào mới đúng, viết thành số đo được: 129 bài, 510 yêu cầu. Bộ [quy chuẩn chuyển động](QUY-CHUAN.md) nói khớp nào đi được tới đâu; bộ này nói trong từng bài khớp phải ở đâu.
+Mỗi động tác calisthenics, Animal Flow, khởi động và giãn cơ phải trông thế nào mới đúng, viết thành số đo được: 154 bài, 572 yêu cầu. Bộ [quy chuẩn chuyển động](QUY-CHUAN.md) nói khớp nào đi được tới đâu; bộ này nói trong từng bài khớp phải ở đâu.
 
-- **Số liệu gốc:** [`chuan/ky-thuat.json`](chuan/ky-thuat.json), bản 3. Tài liệu này được viết ra từ tệp đó bằng `npm run ky-thuat`, đừng sửa tay.
+- **Số liệu gốc:** [`chuan/ky-thuat.json`](chuan/ky-thuat.json), bản 4. Tài liệu này được viết ra từ tệp đó bằng `npm run ky-thuat`, đừng sửa tay.
 - **Mã chạy sẵn:** `checkTechnique` trong `src/standard/technique.js`, có trong `dist/nguoi-mau-3d.min.js`.
 
 Các khoảng số dùng để dựng và soi hình mẫu, đã chừa sai số vài độ. Chỗ ghi "ước lượng" là con số tự đặt theo cách mô tả chung của bài tập, chưa có nguồn nêu đúng số đó. Nguồn có đánh số là nơi nêu yêu cầu; nguồn thường viết bằng lời ("người thẳng", "tay thẳng"), còn sai số cho phép là tự đặt. Người tập có tỉ lệ tay chân và độ dẻo khác nhau nên không cần khớp từng độ. Bộ này không thay huấn luyện viên.
@@ -1189,6 +1189,193 @@ Theo nhóm **Gập hông**.
 | Suốt bài | Hông cách sàn | không quá 65 cm | Hông thấp suốt động tác. | ước lượng |
 | Suốt bài | Cổ chân nâng khỏi sàn | từ −3 cm trở lên | Bàn chân lướt trên sàn, không lún. | [19] |
 
+### Nâng gối tại chỗ (`kd-nang-goi`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Gối cao nhất | Góc đùi với mặt đất bên làm chính | từ −15 độ trở lên | Gối lên gần ngang hông. | [34] |
+| Suốt bài | Độ nghiêng của thân | không quá 10 độ | Thân thẳng, không ngả ra sau. | ước lượng |
+
+### Nhảy dang tay chân (`kd-nhay-dang`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Tay cao nhất | Độ giơ cánh tay so với thân | từ 140 độ trở lên | Tay lên qua đầu. | [38] |
+| Tay cao nhất | Độ gập gối | 10 đến 45 độ | Gối mềm khi chạm đất. | ước lượng |
+| Suốt bài | Độ nghiêng của thân | không quá 10 độ | Thân thẳng. | ước lượng |
+
+### Xoay vòng cánh tay (`kd-vong-tay`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Tay cao nhất | Độ giơ cánh tay so với thân | từ 155 độ trở lên | Vòng đi hết tầm, tay sát tai. | [35] |
+| Suốt bài | Độ gập khuỷu | không quá 15 độ | Tay thẳng. | ước lượng |
+| Suốt bài | Độ nghiêng của thân | không quá 10 độ | Lưng yên, chỉ tay chuyển động. | ước lượng |
+
+### Vung tay mở ngực (`kd-dang-tay`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Hai tay mở | Độ giơ cánh tay so với thân | 75 đến 100 độ | Tay mở ngang vai. | [35] |
+| Suốt bài | Độ giơ cánh tay so với thân | 65 đến 100 độ | Tay giữ gần ngang vai khi vung chéo. | [35] |
+| Suốt bài | Độ nghiêng của thân | không quá 15 độ | Thân không ngả theo tay. | ước lượng |
+
+### Xoay hông (`kd-xoay-hong`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ nghiêng của thân | không quá 12 độ | Vai gần như đứng yên, hông vẽ vòng. | [35] |
+| Suốt bài | Độ gập gối | 5 đến 45 độ | Gối mềm, không khoá. | ước lượng |
+
+### Vung chân trước sau (`kd-vung-chan`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Chân ra trước | Độ gập háng bên làm chính | từ 40 độ trở lên | Chân vung ra trước từ khớp háng. | [35] |
+| Chân ra sau | Độ gập háng bên làm chính | không quá −5 độ | Chân đưa ra sau thân. | [35] |
+| Suốt bài | Độ gập của lưng | −10 đến 10 độ | Lưng yên, không cong theo chân. | ước lượng |
+
+### Đẩy gối qua mũi chân (`kd-co-chan`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Gối tới trước | Gối vượt trước cổ chân | từ 12 cm trở lên | Gối đi qua phía trên mũi chân. | [39] |
+| Gối tới trước | Cổ chân nâng khỏi sàn | không quá 7 cm | Gót chân trước không nhấc, gót chân sau chỉ nhấc nhẹ. | [39] |
+
+### Mèo bò (`kd-meo-bo`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Cong lưng | Độ gập của lưng | từ 35 độ trở lên | Cả lưng cong lên. | [35] |
+| Võng lưng | Độ gập của lưng | không quá −15 độ | Lưng võng nhẹ, ngực mở. | [35] |
+| Suốt bài | Bàn tay cách vai theo chiều ngang | không quá 8 cm | Tay luôn ở dưới vai. | ước lượng |
+| Suốt bài | Độ gập khuỷu | không quá 15 độ | Tay thẳng. | ước lượng |
+
+### Quỳ xoay ngực (`kd-xoay-nguc`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Ngực mở nhất | Độ vặn của thân | từ 30 độ trở lên | Ngực xoay khỏi hông. | [40] |
+| Suốt bài | Hông cách sàn | 45 đến 60 cm | Hông ở trên gối, không trôi. | ước lượng |
+
+### Chống đẩy bả vai (`kd-ba-vai`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập khuỷu | không quá 18 độ | Khuỷu thẳng, chỉ bả vai chuyển động. | [42] |
+| Suốt bài | Độ lệch khỏi đường thẳng vai, hông, cổ chân | −10 đến 12 độ | Người thẳng từ vai tới cổ chân. | [42] |
+
+### Bước dài xoay ngực (`kd-lunge-xoay`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Ngực mở nhất | Độ vặn của thân | từ 35 độ trở lên | Ngực xoay về phía chân trước. | [41] |
+| Ngực mở nhất | Hai chân cách nhau theo chiều trước sau | từ 90 cm trở lên | Bước dài, hai chân cách xa nhau. | [41] |
+
+### Nghiêng cổ (`gc-co`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ nghiêng của thân | không quá 6 độ | Thân thẳng, chỉ đầu nghiêng. | [36] |
+| Suốt bài | Độ giơ cánh tay so với thân | không quá 20 độ | Hai tay buông, vai thả. | ước lượng |
+
+### Giãn ngực ở khung cửa (`gc-nguc-cua`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập khuỷu | 75 đến 100 độ | Khuỷu gập vuông. | [43] |
+| Suốt bài | Độ giơ cánh tay so với thân | 75 đến 98 độ | Khuỷu ngang vai. | [43] |
+| Ngực đưa tới | Độ nghiêng của thân | không quá 8 độ | Người thẳng, không ưỡn. | ước lượng |
+
+### Kéo tay chéo ngực (`gc-vai-cheo`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Tay qua ngực | Độ giơ cánh tay so với thân bên làm chính | 60 đến 95 độ | Tay ngang ngực, thấp hơn vai một chút. | [36] |
+| Suốt bài | Độ vặn của thân | không quá 8 độ | Ngực hướng trước, không xoay theo. | ước lượng |
+
+### Kéo khuỷu sau đầu (`gc-tay-sau`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Khuỷu gập nhất | Độ gập khuỷu bên làm chính | từ 130 độ trở lên | Tay gập, bàn tay ở lưng trên. | [44] |
+| Khuỷu gập nhất | Góc cánh tay với mặt đất bên làm chính | từ 55 độ trở lên | Khuỷu chỉ lên trần. | [44] |
+| Suốt bài | Độ nghiêng của thân | không quá 8 độ | Lưng thẳng. | ước lượng |
+
+### Giãn mặt trong cẳng tay (`gc-cang-tay`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Tay đưa ra trước | Độ giơ cánh tay so với thân bên làm chính | 40 đến 95 độ | Tay đưa ra trước người. | [45] |
+| Suốt bài | Độ nghiêng của thân | không quá 12 độ | Thân thẳng. | ước lượng |
+
+### Kéo gót về mông (`gc-dui-truoc`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Gối gập nhất | Độ gập gối bên làm chính | từ 130 độ trở lên | Gót về gần mông. | [37] |
+| Gối gập nhất | Độ gập háng bên làm chính | không quá 10 độ | Đùi thẳng xuống, hai gối gần nhau. | [37] |
+| Suốt bài | Độ nghiêng của thân | không quá 10 độ | Không đổ người. | ước lượng |
+
+### Giãn bắp chân ở tường (`gc-bap-chan`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Chân sau duỗi nhất | Độ gập gối bên làm chính | không quá 12 độ | Gối sau thẳng. | [37] |
+| Chân sau duỗi nhất | Cổ chân nâng khỏi sàn bên làm chính | không quá 1,5 cm | Gót sau áp sàn. | [37] |
+| Suốt bài | Độ nghiêng của thân | không quá 18 độ | Người thẳng, không gập ở hông. | ước lượng |
+
+### Quỳ đẩy hông tới trước (`gc-gap-hong`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Hông đưa tới nhất | Độ gập háng bên làm chính | không quá −10 độ | Háng chân sau mở. | [48] |
+| Suốt bài | Độ nghiêng của thân | không quá 15 độ | Thân thẳng đứng. | [48] |
+
+### Tư thế em bé (`gc-em-be`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Gập người | Độ nghiêng của thân | từ 75 độ trở lên | Ngực hạ về phía đùi. | [46] |
+| Suốt bài | Hông cách sàn | không quá 32 cm | Mông giữ gần gót. | [46] |
+| Gập người | Độ giơ cánh tay so với thân | từ 120 độ trở lên | Hai tay vươn ra trước. | [46] |
+
+### Rắn hổ mang (`gc-ran-ho-mang`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Hông cách sàn | không quá 14 cm | Hông áp sàn. | [47] |
+| Ngực cao nhất | Ngực cách sàn | từ 8 cm trở lên | Ngực rời sàn. | [47] |
+
+### Ngồi gập một chân (`gc-dui-sau`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Gập người | Độ nghiêng của thân | từ 20 độ trở lên | Gập người ra trước từ hông. | [49] |
+| Một chân co | Độ gập gối bên kia | không quá 20 độ | Chân đang giãn gần thẳng. | [49] |
+
+### Con bướm (`gc-buom`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập gối | từ 100 độ trở lên | Hai gối gập, bàn chân gần người. | [36] |
+| Nghiêng người | Độ nghiêng của thân | từ 15 độ trở lên | Nghiêng người từ hông. | ước lượng |
+
+### Thế số 4 nằm ngửa (`gc-mong`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Chân kéo về ngực | Độ gập háng bên kia | từ 85 độ trở lên | Đùi được kéo về phía ngực. | [50] |
+| Suốt bài | Đầu cách sàn | không quá 6 cm | Đầu nằm trên sàn. | [50] |
+
+### Nằm vặn lưng (`gc-xoay-lung`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Vặn nhiều nhất | Độ vặn của thân | từ 30 độ trở lên | Hai gối thả sang bên. | [51] |
+| Suốt bài | Ngực cách sàn | không quá 5 cm | Hai vai và lưng trên áp sàn. | [51] |
+| Suốt bài | Độ gập gối | 75 đến 110 độ | Gối gập khoảng vuông góc. | ước lượng |
+
 ## 6. Nguồn
 
 1. https://pushup.quest/blog/pushup-hand-placement
@@ -1224,3 +1411,21 @@ Theo nhóm **Gập hông**.
 31. https://www.puregym.com/exercises/legs/inner-outer-thigh/side-lying-hip-adduction/
 32. https://gmb.io/parallettes-straight-arm-strength/
 33. https://animalflow.com/wp-content/uploads/2022/10/AF-Manual-L2-A4-English-Student-Download.pdf
+34. https://www.nhs.uk/live-well/exercise/how-to-warm-up-before-exercising/
+35. https://hrs.byu.edu/stretching/warmups
+36. https://hrs.byu.edu/stretching/basic-stretches
+37. https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/stretching/art-20546848
+38. https://www.healthline.com/health/fitness-exercise/jumping-jacks
+39. https://www.hingehealth.com/resources/articles/dynamic-stretches
+40. https://www.pdx.edu/recreation/sites/g/files/znldhr2076/files/2020-12/Week%201%20Mobility%20Routine.pdf
+41. https://barbend.com/best-dynamic-warm-up-exercises/
+42. https://catalystathletics.com/exercise/919/Scap-Push-Up/
+43. https://www.acefitness.org/resources/everyone/blog/5657/5-chest-stretch-variations/
+44. https://www.onepeloton.com/en-GB/blog/tricep-stretches
+45. https://uofmhealth.org/health-library/acn5459
+46. https://health.clevelandclinic.org/childs-pose
+47. https://www.acefitness.org/resources/everyone/exercise-library/16/cobra/
+48. https://www.acefitness.org/resources/everyone/exercise-library/142/kneeling-hip-flexor-stretch/
+49. https://www.healthline.com/exercise-fitness/yoga-for-flexibility
+50. https://www.hingehealth.com/gb/en/resources/articles/figure-four/
+51. https://www.healthline.com/healthy/spinal-twist-how-to
