@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "measures": {
     "trunk": ["Độ nghiêng của thân", "độ", "0 là đứng thẳng, 90 là nằm ngang, 180 là chổng ngược"],
     "back": ["Độ gập của lưng", "độ", "dương là gù, âm là ưỡn"],
@@ -45,7 +45,21 @@
     "plank": "https://www.strengthlog.com/plank/",
     "swing": "https://www.strengthlog.com/best-kettlebell-exercises/",
     "dbrow": "https://www.strengthlog.com/dumbbell-row/",
-    "af": "https://animalflow.com/wp-content/uploads/2024/03/Animal-Flow-Level-1-Manual-English-2023.pdf"
+    "af": "https://animalflow.com/wp-content/uploads/2024/03/Animal-Flow-Level-1-Manual-English-2023.pdf",
+    "nordic": "https://www.strengthlog.com/nordic-hamstring-eccentric/",
+    "sumo": "https://www.strengthlog.com/sumo-squat/",
+    "curtsy": "https://www.strengthlog.com/curtsy-lunge/",
+    "jumplunge": "https://www.strengthlog.com/jumping-lunges/",
+    "frontraise": "https://www.strengthlog.com/dumbbell-front-raise/",
+    "chair": "https://www.strengthlog.com/captains-chair-leg-raise/",
+    "ppp": "https://www.caliverse.app/exercises/18",
+    "hindu": "https://www.caliverse.app/exercises/hindu-push-up-581",
+    "reverseplank": "https://www.healthline.com/healthy/reverse-planks-how-to/",
+    "taps": "https://onepeloton.com/blog/shoulder-taps",
+    "walkout": "https://catalystathletics.com/exercise/731/Glute-Ham-Bridge-Walkout",
+    "adduct": "https://www.puregym.com/exercises/legs/inner-outer-thigh/side-lying-hip-adduction/",
+    "lsit": "https://gmb.io/parallettes-straight-arm-strength/",
+    "af2": "https://animalflow.com/wp-content/uploads/2022/10/AF-Manual-L2-A4-English-Student-Download.pdf"
   },
   "families": {
     "chong-day": {
@@ -1249,6 +1263,277 @@
         {"at": "step", "measure": "feet", "min": 80, "why": "Bước dài, bàn chân thay vào chỗ bàn tay.", "source": "af"},
         {"at": "all", "measure": "kneeUp", "min": 6, "why": "Gối sau không quỳ xuống sàn.", "source": "af"},
         {"at": "step", "measure": "heel", "min": -2, "why": "Chân trước đặt cả bàn.", "source": "estimate"}
+      ]
+    },
+    "treo-chu-l": {
+      "name": "Treo người chữ L",
+      "phases": {
+        "hold": {"name": "Giữ chữ L", "by": "thigh.L", "take": "max"}
+      },
+      "rules": [
+        {"at": "all", "measure": "elbow", "max": 25, "why": "Tay luôn thẳng, không kéo người lên.", "source": "estimate"},
+        {"at": "hold", "measure": "thigh", "min": -12, "why": "Chân lên ngang mặt đất.", "source": "chair"},
+        {"at": "hold", "measure": "knee", "max": 20, "why": "Chân thẳng.", "source": "estimate"},
+        {"at": "hold", "measure": "trunk", "max": 25, "why": "Thân gần thẳng đứng, không ngả nằm ra sau.", "source": "estimate"}
+      ]
+    },
+    "hit-xa-kep": {
+      "name": "Nhún vai trên xà kép",
+      "phases": {
+        "low": {"name": "Vai chùng xuống", "by": "hand.L", "take": "max"},
+        "top": {"name": "Ấn vai xuống", "by": "hand.L", "take": "min"}
+      },
+      "rules": [
+        {"at": "all", "measure": "elbow", "max": 20, "why": "Khuỷu luôn khoá, chỉ bả vai chuyển động.", "source": "lsit"},
+        {"at": "all", "measure": "trunk", "max": 12, "why": "Thân thẳng đứng giữa hai tay.", "source": "estimate"},
+        {"at": "top", "measure": "forearm", "min": 75, "why": "Tay thẳng đứng, vai ở ngay trên bàn tay.", "source": "estimate"}
+      ]
+    },
+    "nang-chan-xa-kep": {
+      "name": "Nâng chân thẳng trên xà kép",
+      "phases": {
+        "low": {"name": "Chân buông", "by": "thigh.L", "take": "min"},
+        "top": {"name": "Chân ngang hông", "by": "thigh.L", "take": "max"}
+      },
+      "rules": [
+        {"at": "all", "measure": "elbow", "max": 15, "why": "Tay khoá thẳng suốt động tác.", "source": "estimate"},
+        {"at": "top", "measure": "thigh", "min": -10, "why": "Chân lên ngang hông.", "source": "chair"},
+        {"at": "top", "measure": "knee", "max": 15, "why": "Chân thẳng.", "source": "chair"},
+        {"at": "all", "measure": "trunk", "max": 20, "why": "Thân thẳng, không ngả ra sau.", "source": "estimate"}
+      ]
+    },
+    "keo-xa-kep": {
+      "name": "Kéo người giữa hai xà kép",
+      "like": "cheo-nguoi",
+      "rules": [
+        {"at": "top", "measure": "elbow", "min": 75, "why": "Kéo tới khi ngực gần ngang xà.", "source": "row"}
+      ]
+    },
+    "nang-truoc-ta": {
+      "name": "Nâng tạ ra trước",
+      "phases": {
+        "low": {"name": "Tay buông", "by": "raise.L", "take": "min"},
+        "top": {"name": "Điểm cao nhất", "by": "raise.L", "take": "max"}
+      },
+      "rules": [
+        {"at": "top", "measure": "upperarm", "min": -15, "max": 8, "why": "Tay lên ngang vai thì dừng.", "source": "frontraise"},
+        {"at": "all", "measure": "elbow", "max": 25, "why": "Tay gần thẳng.", "source": "frontraise"},
+        {"at": "all", "measure": "trunk", "max": 10, "why": "Không ngả người lấy đà.", "source": "estimate"}
+      ]
+    },
+    "chong-day-gia-planche": {
+      "name": "Chống đẩy đổ vai trước",
+      "phases": {
+        "top": {"name": "Tay thẳng", "by": "chest", "take": "max"},
+        "low": {"name": "Điểm thấp nhất", "by": "chest", "take": "min"}
+      },
+      "rules": [
+        {"at": "all", "measure": "line", "min": -12, "max": 12, "why": "Người thẳng từ vai tới gót.", "source": "ppp"},
+        {"at": "top", "measure": "elbow", "max": 15, "why": "Đẩy hết tầm, tay thẳng.", "source": "estimate"},
+        {"at": "top", "measure": "reach", "min": 12, "why": "Vai đổ ra trước bàn tay.", "source": "ppp"},
+        {"at": "low", "measure": "chest", "max": 13, "why": "Ngực xuống sát sàn.", "source": "pushup"},
+        {"at": "low", "measure": "flare", "max": 60, "why": "Khuỷu không bè ngang.", "source": "ppp"}
+      ]
+    },
+    "chong-day-lan": {
+      "name": "Chống đẩy lặn",
+      "phases": {
+        "pike": {"name": "Chữ V ngược", "by": "hips", "take": "max"},
+        "dive": {"name": "Lặn sát sàn", "by": "chest", "take": "min"},
+        "up": {"name": "Ngẩng ngực", "by": "trunk", "take": "min"}
+      },
+      "rules": [
+        {"at": "pike", "measure": "hips", "min": 62, "why": "Hông là điểm cao nhất.", "source": "hindu"},
+        {"at": "pike", "measure": "trunk", "min": 115, "why": "Lưng và tay một đường dốc xuống.", "source": "hindu"},
+        {"at": "dive", "measure": "chest", "max": 15, "why": "Ngực lướt sát sàn.", "source": "hindu"},
+        {"at": "up", "measure": "elbow", "max": 28, "why": "Kết thúc với tay gần thẳng, ngực mở.", "source": "hindu"},
+        {"at": "all", "measure": "knee", "max": 30, "why": "Chân gần thẳng suốt bài, gối không chạm sàn.", "source": "estimate"}
+      ]
+    },
+    "plank-cham-vai": {
+      "name": "Plank chạm vai",
+      "phases": {
+        "tap": {"name": "Chạm vai", "by": "elbow.*", "take": "max"}
+      },
+      "rules": [
+        {"at": "all", "measure": "line", "min": -14, "max": 14, "why": "Hông ngang vai, không nhô, không võng.", "source": "taps"},
+        {"at": "all", "measure": "twist", "max": 12, "why": "Hông không xoay theo tay.", "source": "taps"},
+        {"at": "tap", "measure": "elbow.near", "min": 90, "why": "Bàn tay chạm tới vai bên kia.", "source": "taps"},
+        {"at": "tap", "measure": "elbow.far", "max": 15, "why": "Tay chống thẳng, ngay dưới vai.", "source": "taps"}
+      ]
+    },
+    "plank-ngua": {
+      "name": "Plank ngửa",
+      "phases": {
+        "hold": {"name": "Giữ", "by": "hips", "take": "max"}
+      },
+      "rules": [
+        {"at": "hold", "measure": "line", "min": -12, "max": 12, "why": "Người thẳng từ vai tới gót.", "source": "reverseplank"},
+        {"at": "hold", "measure": "elbow", "max": 15, "why": "Tay thẳng.", "source": "reverseplank"},
+        {"at": "hold", "measure": "knee", "max": 12, "why": "Chân thẳng.", "source": "reverseplank"}
+      ]
+    },
+    "nang-dui-trong": {
+      "name": "Nằm nghiêng nâng chân dưới",
+      "phases": {
+        "low": {"name": "Chân nằm", "by": "thigh.L", "take": "min"},
+        "top": {"name": "Chân cao nhất", "by": "thigh.L", "take": "max"}
+      },
+      "rules": [
+        {"at": "top", "measure": "thigh.L", "min": 10, "why": "Chân dưới nhấc hẳn khỏi sàn.", "source": "adduct"},
+        {"at": "all", "measure": "knee.L", "max": 12, "why": "Chân dưới thẳng.", "source": "adduct"},
+        {"at": "all", "measure": "trunk", "min": 78, "max": 100, "why": "Nằm nghiêng yên, thân không ngả.", "source": "adduct"}
+      ]
+    },
+    "squat-sumo": {
+      "name": "Squat chân rộng",
+      "like": "squat",
+      "rules": [
+        {"at": "low", "measure": "trunk", "max": 35, "why": "Thân đứng thẳng hơn squat thường.", "source": "sumo"}
+      ]
+    },
+    "lunge-cheo": {
+      "name": "Bước lùi chéo chân",
+      "phases": {
+        "stand": {"name": "Đứng", "by": "hips", "take": "max"},
+        "low": {"name": "Điểm thấp nhất", "by": "thigh.*", "take": "max"}
+      },
+      "rules": [
+        {"at": "low", "measure": "knee.near", "min": 75, "max": 125, "why": "Gối trước gập khoảng vuông góc.", "source": "estimate"},
+        {"at": "low", "measure": "heel.near", "min": -2, "max": 2, "why": "Bàn chân trước bám sàn.", "source": "curtsy"},
+        {"at": "low", "measure": "trunk", "max": 30, "why": "Thân thẳng.", "source": "curtsy"},
+        {"at": "low", "measure": "knee.far", "min": 65, "max": 130, "why": "Gối sau hạ gần sàn.", "source": "curtsy"},
+        {"at": "stand", "measure": "knee", "max": 25, "why": "Đứng thẳng lại.", "source": "estimate"}
+      ]
+    },
+    "lunge-nhay": {
+      "name": "Bật đổi chân",
+      "phases": {
+        "low": {"name": "Khuỵu gối", "by": "thigh.*", "take": "max"},
+        "air": {"name": "Trên không", "by": "hips", "take": "max"}
+      },
+      "rules": [
+        {"at": "low", "measure": "knee.near", "min": 70, "max": 120, "why": "Gối trước gập khoảng vuông góc.", "source": "jumplunge"},
+        {"at": "low", "measure": "thigh.near", "min": -20, "why": "Đùi trước gần ngang mặt đất.", "source": "estimate"},
+        {"at": "low", "measure": "kneeUp.far", "min": 6, "why": "Gối sau không đập xuống sàn.", "source": "jumplunge"},
+        {"at": "air", "measure": "heel", "min": 10, "why": "Cả hai chân rời sàn.", "source": "jumplunge"},
+        {"at": "all", "measure": "trunk", "max": 25, "why": "Thân thẳng.", "source": "jumplunge"}
+      ]
+    },
+    "gap-hong": {
+      "name": "Gập hông tay không",
+      "like": "gap-hong"
+    },
+    "ha-dui-sau": {
+      "name": "Quỳ hạ người chậm",
+      "phases": {
+        "up": {"name": "Quỳ thẳng", "by": "trunk", "take": "min"},
+        "low": {"name": "Sát sàn", "by": "trunk", "take": "max"}
+      },
+      "rules": [
+        {"at": "all", "measure": "hip", "max": 20, "why": "Hông mở thẳng, không đẩy mông ra sau.", "source": "nordic"},
+        {"at": "low", "measure": "trunk", "min": 65, "why": "Hạ tới gần sàn mới dùng tay đỡ.", "source": "nordic"}
+      ]
+    },
+    "cau-mong-buoc": {
+      "name": "Cầu mông bước gót",
+      "phases": {
+        "top": {"name": "Cầu mông", "by": "hips", "take": "max"},
+        "far": {"name": "Gót xa nhất", "by": "hip.L", "take": "min"}
+      },
+      "rules": [
+        {"at": "top", "measure": "back", "min": -15, "max": 15, "why": "Không ưỡn thắt lưng.", "source": "estimate"},
+        {"at": "top", "measure": "hip", "max": 25, "why": "Hông mở.", "source": "walkout"},
+        {"at": "top", "measure": "hips", "min": 28, "why": "Hông cao trước khi bước.", "source": "walkout"}
+      ]
+    },
+    "nhon-got-mot-chan": {
+      "name": "Nhón gót một chân",
+      "phases": {
+        "low": {"name": "Gót chạm sàn", "by": "heel.L", "take": "min"},
+        "top": {"name": "Nhón cao nhất", "by": "heel.L", "take": "max"}
+      },
+      "rules": [
+        {"at": "top", "measure": "heel.L", "min": 5, "why": "Cổ chân nâng ít nhất 5 cm.", "source": "estimate"},
+        {"at": "all", "measure": "knee.L", "max": 20, "why": "Gối chân trụ thẳng.", "source": "estimate"},
+        {"at": "all", "measure": "heel.R", "min": 10, "why": "Chân kia không chạm sàn.", "source": "estimate"}
+      ]
+    },
+    "af-gau-lon": {
+      "name": "Gấu lớn",
+      "phases": {
+        "high": {"name": "Suốt đường đi", "by": "hips", "take": "min"}
+      },
+      "rules": [
+        {"at": "high", "measure": "hips", "min": 55, "why": "Hông cao suốt đường đi.", "source": "af2"},
+        {"at": "all", "measure": "heel", "min": 2, "why": "Gót nhấc cao.", "source": "af2"}
+      ]
+    },
+    "af-bao": {
+      "name": "Báo rình",
+      "phases": {
+        "low": {"name": "Thấp nhất", "by": "chest", "take": "min"}
+      },
+      "rules": [
+        {"at": "all", "measure": "hips", "max": 58, "why": "Người thấp suốt đường đi.", "source": "af2"},
+        {"at": "all", "measure": "kneeUp", "min": 6, "max": 22, "why": "Gối gần sàn mà không chạm.", "source": "af2"},
+        {"at": "low", "measure": "elbow", "min": 30, "why": "Khuỷu gập, người hạ thấp.", "source": "af2"}
+      ]
+    },
+    "af-gau-ngang": {
+      "name": "Gấu đi ngang",
+      "phases": {
+        "beast": {"name": "Gấu", "by": "grip", "take": "max"}
+      },
+      "rules": [
+        {"at": "all", "measure": "kneeUp", "min": 6, "max": 20, "why": "Gối sát sàn mà không chạm.", "source": "af"},
+        {"at": "beast", "measure": "elbow", "max": 30, "why": "Tay chống gần thẳng.", "source": "af"},
+        {"at": "all", "measure": "trunk", "min": 75, "max": 105, "why": "Lưng phẳng, hông không nhổm.", "source": "af"}
+      ]
+    },
+    "af-vuon-tien": {
+      "name": "Vượn bật tới",
+      "phases": {
+        "reach": {"name": "Tay chống", "by": "trunk", "take": "max"}
+      },
+      "rules": [
+        {"at": "all", "measure": "hips", "max": 75, "why": "Hông thấp khi bật.", "source": "af"},
+        {"at": "reach", "measure": "elbow", "max": 35, "why": "Tay thẳng khi đỡ người.", "source": "af"},
+        {"at": "all", "measure": "knee", "min": 60, "why": "Chân luôn co, gối gần ngực.", "source": "af"}
+      ]
+    },
+    "af-cham-xoay": {
+      "name": "Xoay chạm nhanh",
+      "phases": {
+        "beast": {"name": "Gấu", "by": "trunk", "take": "max"},
+        "tap": {"name": "Chạm sàn", "by": "trunk", "take": "min"}
+      },
+      "rules": [
+        {"at": "beast", "measure": "trunk", "min": 70, "why": "Bắt đầu ở thế gấu, lưng ngang.", "source": "af"},
+        {"at": "beast", "measure": "kneeUp", "min": 6, "max": 14, "why": "Gối vừa rời sàn.", "source": "af"},
+        {"at": "tap", "measure": "hips", "min": 8, "max": 30, "why": "Hông thấp khi chạm.", "source": "af"},
+        {"at": "all", "measure": "hips", "max": 60, "why": "Xoay thấp, hông không nhổm cao.", "source": "af"}
+      ]
+    },
+    "af-buoc-xuyen": {
+      "name": "Bước xuyên chân",
+      "phases": {
+        "step": {"name": "Chân trước", "by": "feet", "take": "max"},
+        "kick": {"name": "Chân đá thẳng", "by": "thigh.*", "take": "max"}
+      },
+      "rules": [
+        {"at": "all", "measure": "hips", "max": 62, "why": "Hông thấp suốt động tác.", "source": "estimate"},
+        {"at": "all", "measure": "heel", "min": -3, "why": "Bàn chân lướt trên sàn, không lún.", "source": "af"}
+      ]
+    },
+    "af-da-truoc": {
+      "name": "Đá trước",
+      "phases": {
+        "kick": {"name": "Chân đá thẳng", "by": "feet", "take": "max"}
+      },
+      "rules": [
+        {"at": "all", "measure": "hips", "max": 65, "why": "Hông thấp suốt động tác.", "source": "estimate"},
+        {"at": "all", "measure": "heel", "min": -3, "why": "Bàn chân lướt trên sàn, không lún.", "source": "af"}
       ]
     }
   }
