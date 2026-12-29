@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "measures": {
     "trunk": ["Độ nghiêng của thân", "độ", "0 là đứng thẳng, 90 là nằm ngang, 180 là chổng ngược"],
     "back": ["Độ gập của lưng", "độ", "dương là gù, âm là ưỡn"],
@@ -77,7 +77,16 @@
     "hipflexor": "https://www.acefitness.org/resources/everyone/exercise-library/142/kneeling-hip-flexor-stretch/",
     "yogaflex": "https://www.healthline.com/exercise-fitness/yoga-for-flexibility",
     "figurefour": "https://www.hingehealth.com/gb/en/resources/articles/figure-four/",
-    "twist": "https://www.healthline.com/healthy/spinal-twist-how-to"
+    "twist": "https://www.healthline.com/healthy/spinal-twist-how-to",
+    "copenhagen": "https://ucalgary.ca/shred-injuries/all-sports/soccer/copenhagen-knee-supported-hold",
+    "copenhagenlong": "https://www.tomsguide.com/how-to/how-to-do-the-copenhagen-plank-and-strengthen-your-core-and-thighs",
+    "seatedcalf": "https://www.puregym.com/exercises/legs/calf-exercises/seated-calf-raises/",
+    "pogo": "https://support.runna.com/en/articles/7978978-pogo-jumps-exercise-tutorial",
+    "tibialis": "https://www.hingehealth.com/resources/articles/tibialis-raises",
+    "singleleg": "https://uofmhealth.org/health-library/acd9357",
+    "reversehyper": "https://barbend.com/reverse-hyperextension/",
+    "backextension": "https://www.tomsguide.com/wellness/fitness/forget-deadlifts-back-extensions-strengthen-your-back-glutes-and-hamstrings-without-weights",
+    "shrimp": "https://fitnessvolt.com/shrimp-squats/"
   },
   "families": {
     "chong-day": {
@@ -1814,6 +1823,115 @@
         {"at": "hold", "measure": "twist", "min": 30, "why": "Hai gối thả sang bên.", "source": "twist"},
         {"at": "all", "measure": "chest", "max": 5, "why": "Hai vai và lưng trên áp sàn.", "source": "twist"},
         {"at": "all", "measure": "knee", "min": 75, "max": 110, "why": "Gối gập khoảng vuông góc.", "source": "estimate"}
+      ]
+    },
+    "copenhagen-goi": {
+      "name": "Plank Copenhagen gập gối",
+      "phases": {
+        "hold": {"name": "Chân dưới nâng cao nhất", "by": "kneeUp.L", "take": "max"}
+      },
+      "rules": [
+        {"at": "all", "measure": "upperarm.L", "max": -72, "why": "Khuỷu ở ngay dưới vai.", "source": "copenhagen"},
+        {"at": "hold", "measure": "trunk", "min": 80, "max": 100, "why": "Thân nằm ngang, hông không rơi.", "source": "copenhagen"},
+        {"at": "hold", "measure": "twist", "max": 8, "why": "Ngực và hông cùng hướng.", "source": "copenhagen"},
+        {"at": "hold", "measure": "hip", "max": 15, "why": "Hông mở thẳng, không gập.", "source": "copenhagen"},
+        {"at": "all", "measure": "knee", "min": 80, "max": 105, "why": "Gối gập khoảng vuông góc.", "source": "estimate"}
+      ]
+    },
+    "copenhagen": {
+      "name": "Plank Copenhagen",
+      "phases": {
+        "hold": {"name": "Chân dưới nâng cao nhất", "by": "heel.L", "take": "max"}
+      },
+      "rules": [
+        {"at": "all", "measure": "upperarm.L", "max": -72, "why": "Khuỷu ở ngay dưới vai.", "source": "copenhagenlong"},
+        {"at": "hold", "measure": "trunk", "min": 80, "max": 100, "why": "Thân nằm ngang, hông không rơi.", "source": "copenhagenlong"},
+        {"at": "hold", "measure": "line", "min": -12, "max": 12, "why": "Người thẳng từ vai tới cổ chân.", "source": "copenhagen"},
+        {"at": "hold", "measure": "knee", "max": 15, "why": "Hai chân thẳng.", "source": "copenhagenlong"},
+        {"at": "hold", "measure": "heel.L", "min": 15, "why": "Chân dưới rời sàn, nâng về phía chân trên.", "source": "copenhagenlong"}
+      ]
+    },
+    "nhon-got-ngoi": {
+      "name": "Nhón gót khi ngồi",
+      "phases": {
+        "low": {"name": "Gót chạm sàn", "by": "heel.L", "take": "min"},
+        "top": {"name": "Nhón cao nhất", "by": "heel.L", "take": "max"}
+      },
+      "rules": [
+        {"at": "all", "measure": "knee", "min": 75, "max": 100, "why": "Gối gập khoảng vuông góc.", "source": "seatedcalf"},
+        {"at": "top", "measure": "heel", "min": 4, "why": "Cổ chân nâng ít nhất 4 cm.", "source": "estimate"},
+        {"at": "low", "measure": "heel", "max": 1.5, "why": "Gót hạ hết xuống sàn.", "source": "seatedcalf"},
+        {"at": "all", "measure": "trunk", "max": 12, "why": "Ngồi thẳng lưng.", "source": "estimate"}
+      ]
+    },
+    "nhay-nhon": {
+      "name": "Nảy cổ chân",
+      "phases": {
+        "top": {"name": "Cao nhất", "by": "heel.L", "take": "max"}
+      },
+      "rules": [
+        {"at": "all", "measure": "knee", "max": 30, "why": "Gối hơi mềm, không nhún.", "source": "pogo"},
+        {"at": "all", "measure": "trunk", "max": 10, "why": "Thân thẳng, vai không đổ ra trước.", "source": "pogo"},
+        {"at": "top", "measure": "heel", "min": 8, "why": "Hai chân rời sàn.", "source": "pogo"}
+      ]
+    },
+    "nhac-mui-chan": {
+      "name": "Nhấc mũi chân tựa tường",
+      "rules": [
+        {"at": "all", "measure": "knee", "max": 15, "why": "Chân thẳng, chỉ cổ chân chuyển động.", "source": "estimate"},
+        {"at": "all", "measure": "trunk", "max": 8, "why": "Lưng tựa tường.", "source": "tibialis"},
+        {"at": "all", "measure": "heel", "max": 3, "why": "Gót luôn tì sàn.", "source": "tibialis"}
+      ]
+    },
+    "dung-mot-chan": {
+      "name": "Đứng một chân",
+      "phases": {
+        "left": {"name": "Chân trái nhấc", "by": "heel.L", "take": "max"},
+        "right": {"name": "Chân phải nhấc", "by": "heel.R", "take": "max"}
+      },
+      "rules": [
+        {"at": "left", "measure": "heel.L", "min": 10, "why": "Chân nhấc hẳn khỏi sàn.", "source": "singleleg"},
+        {"at": "left", "measure": "knee.R", "max": 15, "why": "Gối chân trụ thẳng.", "source": "singleleg"},
+        {"at": "right", "measure": "heel.R", "min": 10, "why": "Chân nhấc hẳn khỏi sàn.", "source": "singleleg"},
+        {"at": "right", "measure": "knee.L", "max": 15, "why": "Gối chân trụ thẳng.", "source": "singleleg"},
+        {"at": "all", "measure": "trunk", "max": 8, "why": "Người thẳng.", "source": "estimate"}
+      ]
+    },
+    "nang-chan-sap": {
+      "name": "Nâng chân khi nằm sấp trên ghế",
+      "phases": {
+        "low": {"name": "Chân thấp nhất", "by": "heel.L", "take": "min"},
+        "top": {"name": "Chân cao nhất", "by": "heel.L", "take": "max"}
+      },
+      "rules": [
+        {"at": "low", "measure": "hip", "min": 20, "why": "Chân buông thấp hơn hông.", "source": "reversehyper"},
+        {"at": "top", "measure": "thigh", "min": -3, "max": 18, "why": "Chân lên ngang hông hoặc cao hơn một chút.", "source": "reversehyper"},
+        {"at": "all", "measure": "knee", "max": 15, "why": "Chân thẳng.", "source": "reversehyper"},
+        {"at": "all", "measure": "back", "min": -12, "max": 12, "why": "Lưng gần như đứng yên, chỉ khớp háng chuyển động.", "source": "reversehyper"}
+      ]
+    },
+    "nang-nguc-sap": {
+      "name": "Nâng ngực khi nằm sấp",
+      "phases": {
+        "top": {"name": "Ngực cao nhất", "by": "chest", "take": "max"}
+      },
+      "rules": [
+        {"at": "top", "measure": "chest", "min": 5, "why": "Ngực rời sàn.", "source": "backextension"},
+        {"at": "all", "measure": "hips", "max": 14, "why": "Hông áp sàn.", "source": "backextension"},
+        {"at": "all", "measure": "heel", "max": 8, "why": "Chân áp sàn.", "source": "backextension"},
+        {"at": "top", "measure": "back", "min": -40, "max": -10, "why": "Lưng ưỡn vừa phải.", "source": "estimate"}
+      ]
+    },
+    "squat-tom": {
+      "name": "Squat tôm",
+      "phases": {
+        "low": {"name": "Điểm thấp nhất", "by": "hips", "take": "min"}
+      },
+      "rules": [
+        {"at": "low", "measure": "kneeUp.R", "min": 4.5, "max": 10, "why": "Gối sau chạm rất nhẹ hoặc sát sàn.", "source": "shrimp"},
+        {"at": "low", "measure": "heel.L", "min": -2, "max": 2, "why": "Gót chân trụ bám sàn.", "source": "estimate"},
+        {"at": "all", "measure": "heel.R", "min": 2, "why": "Bàn chân sau không tì sàn.", "source": "estimate"},
+        {"at": "low", "measure": "thigh.L", "max": 10, "why": "Đùi chân trụ xuống gần ngang mặt đất.", "source": "estimate"}
       ]
     }
   }

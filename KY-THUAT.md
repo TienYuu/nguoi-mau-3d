@@ -1,8 +1,8 @@
 # Quy chuẩn kỹ thuật động tác
 
-Mỗi động tác calisthenics, Animal Flow, khởi động và giãn cơ phải trông thế nào mới đúng, viết thành số đo được: 154 bài, 572 yêu cầu. Bộ [quy chuẩn chuyển động](QUY-CHUAN.md) nói khớp nào đi được tới đâu; bộ này nói trong từng bài khớp phải ở đâu.
+Mỗi động tác calisthenics, Animal Flow, khởi động và giãn cơ phải trông thế nào mới đúng, viết thành số đo được: 163 bài, 609 yêu cầu. Bộ [quy chuẩn chuyển động](QUY-CHUAN.md) nói khớp nào đi được tới đâu; bộ này nói trong từng bài khớp phải ở đâu.
 
-- **Số liệu gốc:** [`chuan/ky-thuat.json`](chuan/ky-thuat.json), bản 4. Tài liệu này được viết ra từ tệp đó bằng `npm run ky-thuat`, đừng sửa tay.
+- **Số liệu gốc:** [`chuan/ky-thuat.json`](chuan/ky-thuat.json), bản 5. Tài liệu này được viết ra từ tệp đó bằng `npm run ky-thuat`, đừng sửa tay.
 - **Mã chạy sẵn:** `checkTechnique` trong `src/standard/technique.js`, có trong `dist/nguoi-mau-3d.min.js`.
 
 Các khoảng số dùng để dựng và soi hình mẫu, đã chừa sai số vài độ. Chỗ ghi "ước lượng" là con số tự đặt theo cách mô tả chung của bài tập, chưa có nguồn nêu đúng số đó. Nguồn có đánh số là nơi nêu yêu cầu; nguồn thường viết bằng lời ("người thẳng", "tay thẳng"), còn sai số cho phép là tự đặt. Người tập có tỉ lệ tay chân và độ dẻo khác nhau nên không cần khớp từng độ. Bộ này không thay huấn luyện viên.
@@ -1376,6 +1376,88 @@ Theo nhóm **Gập hông**.
 | Suốt bài | Ngực cách sàn | không quá 5 cm | Hai vai và lưng trên áp sàn. | [51] |
 | Suốt bài | Độ gập gối | 75 đến 110 độ | Gối gập khoảng vuông góc. | ước lượng |
 
+### Plank Copenhagen gập gối (`copenhagen-goi`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Góc cánh tay với mặt đất bên trái | không quá −72 độ | Khuỷu ở ngay dưới vai. | [52] |
+| Chân dưới nâng cao nhất | Độ nghiêng của thân | 80 đến 100 độ | Thân nằm ngang, hông không rơi. | [52] |
+| Chân dưới nâng cao nhất | Độ vặn của thân | không quá 8 độ | Ngực và hông cùng hướng. | [52] |
+| Chân dưới nâng cao nhất | Độ gập háng | không quá 15 độ | Hông mở thẳng, không gập. | [52] |
+| Suốt bài | Độ gập gối | 80 đến 105 độ | Gối gập khoảng vuông góc. | ước lượng |
+
+### Plank Copenhagen (`copenhagen`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Góc cánh tay với mặt đất bên trái | không quá −72 độ | Khuỷu ở ngay dưới vai. | [53] |
+| Chân dưới nâng cao nhất | Độ nghiêng của thân | 80 đến 100 độ | Thân nằm ngang, hông không rơi. | [53] |
+| Chân dưới nâng cao nhất | Độ lệch khỏi đường thẳng vai, hông, cổ chân | −12 đến 12 độ | Người thẳng từ vai tới cổ chân. | [52] |
+| Chân dưới nâng cao nhất | Độ gập gối | không quá 15 độ | Hai chân thẳng. | [53] |
+| Chân dưới nâng cao nhất | Cổ chân nâng khỏi sàn bên trái | từ 15 cm trở lên | Chân dưới rời sàn, nâng về phía chân trên. | [53] |
+
+### Nhón gót khi ngồi (`nhon-got-ngoi`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập gối | 75 đến 100 độ | Gối gập khoảng vuông góc. | [54] |
+| Nhón cao nhất | Cổ chân nâng khỏi sàn | từ 4 cm trở lên | Cổ chân nâng ít nhất 4 cm. | ước lượng |
+| Gót chạm sàn | Cổ chân nâng khỏi sàn | không quá 1,5 cm | Gót hạ hết xuống sàn. | [54] |
+| Suốt bài | Độ nghiêng của thân | không quá 12 độ | Ngồi thẳng lưng. | ước lượng |
+
+### Nảy cổ chân (`nhay-nhon`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập gối | không quá 30 độ | Gối hơi mềm, không nhún. | [55] |
+| Suốt bài | Độ nghiêng của thân | không quá 10 độ | Thân thẳng, vai không đổ ra trước. | [55] |
+| Cao nhất | Cổ chân nâng khỏi sàn | từ 8 cm trở lên | Hai chân rời sàn. | [55] |
+
+### Nhấc mũi chân tựa tường (`nhac-mui-chan`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Suốt bài | Độ gập gối | không quá 15 độ | Chân thẳng, chỉ cổ chân chuyển động. | ước lượng |
+| Suốt bài | Độ nghiêng của thân | không quá 8 độ | Lưng tựa tường. | [56] |
+| Suốt bài | Cổ chân nâng khỏi sàn | không quá 3 cm | Gót luôn tì sàn. | [56] |
+
+### Đứng một chân (`dung-mot-chan`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Chân trái nhấc | Cổ chân nâng khỏi sàn bên trái | từ 10 cm trở lên | Chân nhấc hẳn khỏi sàn. | [57] |
+| Chân trái nhấc | Độ gập gối bên phải | không quá 15 độ | Gối chân trụ thẳng. | [57] |
+| Chân phải nhấc | Cổ chân nâng khỏi sàn bên phải | từ 10 cm trở lên | Chân nhấc hẳn khỏi sàn. | [57] |
+| Chân phải nhấc | Độ gập gối bên trái | không quá 15 độ | Gối chân trụ thẳng. | [57] |
+| Suốt bài | Độ nghiêng của thân | không quá 8 độ | Người thẳng. | ước lượng |
+
+### Nâng chân khi nằm sấp trên ghế (`nang-chan-sap`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Chân thấp nhất | Độ gập háng | từ 20 độ trở lên | Chân buông thấp hơn hông. | [58] |
+| Chân cao nhất | Góc đùi với mặt đất | −3 đến 18 độ | Chân lên ngang hông hoặc cao hơn một chút. | [58] |
+| Suốt bài | Độ gập gối | không quá 15 độ | Chân thẳng. | [58] |
+| Suốt bài | Độ gập của lưng | −12 đến 12 độ | Lưng gần như đứng yên, chỉ khớp háng chuyển động. | [58] |
+
+### Nâng ngực khi nằm sấp (`nang-nguc-sap`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Ngực cao nhất | Ngực cách sàn | từ 5 cm trở lên | Ngực rời sàn. | [59] |
+| Suốt bài | Hông cách sàn | không quá 14 cm | Hông áp sàn. | [59] |
+| Suốt bài | Cổ chân nâng khỏi sàn | không quá 8 cm | Chân áp sàn. | [59] |
+| Ngực cao nhất | Độ gập của lưng | −40 đến −10 độ | Lưng ưỡn vừa phải. | ước lượng |
+
+### Squat tôm (`squat-tom`)
+
+| Lúc | Số đo | Cần đạt | Ý nghĩa | Nguồn |
+|---|---|---|---|---|
+| Điểm thấp nhất | Gối cách sàn bên phải | 4,5 đến 10 cm | Gối sau chạm rất nhẹ hoặc sát sàn. | [60] |
+| Điểm thấp nhất | Cổ chân nâng khỏi sàn bên trái | −2 đến 2 cm | Gót chân trụ bám sàn. | ước lượng |
+| Suốt bài | Cổ chân nâng khỏi sàn bên phải | từ 2 cm trở lên | Bàn chân sau không tì sàn. | ước lượng |
+| Điểm thấp nhất | Góc đùi với mặt đất bên trái | không quá 10 độ | Đùi chân trụ xuống gần ngang mặt đất. | ước lượng |
+
 ## 6. Nguồn
 
 1. https://pushup.quest/blog/pushup-hand-placement
@@ -1429,3 +1511,12 @@ Theo nhóm **Gập hông**.
 49. https://www.healthline.com/exercise-fitness/yoga-for-flexibility
 50. https://www.hingehealth.com/gb/en/resources/articles/figure-four/
 51. https://www.healthline.com/healthy/spinal-twist-how-to
+52. https://ucalgary.ca/shred-injuries/all-sports/soccer/copenhagen-knee-supported-hold
+53. https://www.tomsguide.com/how-to/how-to-do-the-copenhagen-plank-and-strengthen-your-core-and-thighs
+54. https://www.puregym.com/exercises/legs/calf-exercises/seated-calf-raises/
+55. https://support.runna.com/en/articles/7978978-pogo-jumps-exercise-tutorial
+56. https://www.hingehealth.com/resources/articles/tibialis-raises
+57. https://uofmhealth.org/health-library/acd9357
+58. https://barbend.com/reverse-hyperextension/
+59. https://www.tomsguide.com/wellness/fitness/forget-deadlifts-back-extensions-strengthen-your-back-glutes-and-hamstrings-without-weights
+60. https://fitnessvolt.com/shrimp-squats/
