@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "measures": {
     "trunk": ["Độ nghiêng của thân", "độ", "0 là đứng thẳng, 90 là nằm ngang, 180 là chổng ngược"],
     "back": ["Độ gập của lưng", "độ", "dương là gù, âm là ưỡn"],
@@ -86,7 +86,14 @@
     "singleleg": "https://uofmhealth.org/health-library/acd9357",
     "reversehyper": "https://barbend.com/reverse-hyperextension/",
     "backextension": "https://www.tomsguide.com/wellness/fitness/forget-deadlifts-back-extensions-strengthen-your-back-glutes-and-hamstrings-without-weights",
-    "shrimp": "https://fitnessvolt.com/shrimp-squats/"
+    "shrimp": "https://fitnessvolt.com/shrimp-squats/",
+    "barmuscleup": "https://www.strengthlog.com/bar-muscle-up/",
+    "ringmuscleup": "https://gmb.io/muscle-up/",
+    "levers": "https://gmb.io/levers/",
+    "statics": "https://antranik.org/progression-exercises-for-static-holds/",
+    "planche": "https://gmb.io/planche/",
+    "humanflag": "https://antranik.org/human-flag-tutorial/",
+    "freehandstand": "https://gmb.io/freestanding-handstand/"
   },
   "families": {
     "chong-day": {
@@ -1932,6 +1939,156 @@
         {"at": "low", "measure": "heel.L", "min": -2, "max": 2, "why": "Gót chân trụ bám sàn.", "source": "estimate"},
         {"at": "all", "measure": "heel.R", "min": 2, "why": "Bàn chân sau không tì sàn.", "source": "estimate"},
         {"at": "low", "measure": "thigh.L", "max": 10, "why": "Đùi chân trụ xuống gần ngang mặt đất.", "source": "estimate"}
+      ]
+    },
+    "muscle-up-xa": {
+      "name": "Muscle-up trên xà",
+      "phases": {
+        "hang": {"name": "Treo", "by": "chin", "take": "min"},
+        "pull": {"name": "Khuỷu gập nhiều nhất", "by": "elbow.L", "take": "max"},
+        "top": {"name": "Chống thẳng tay", "by": "chin", "take": "max"}
+      },
+      "rules": [
+        {"at": "hang", "measure": "elbow", "max": 20, "why": "Bắt đầu từ treo thẳng tay, không lấy đà.", "source": "barmuscleup"},
+        {"at": "pull", "measure": "chin", "min": 5, "why": "Kéo cao tới ngang ngực rồi mới lật tay.", "source": "barmuscleup"},
+        {"at": "top", "measure": "elbow", "max": 12, "why": "Đẩy hết, khoá khuỷu ở trên.", "source": "barmuscleup"},
+        {"at": "top", "measure": "hand", "max": -45, "why": "Vai ở trên bàn tay, xa khỏi tai.", "source": "estimate"},
+        {"at": "top", "measure": "trunk", "max": 18, "why": "Người đứng thẳng ở trên.", "source": "estimate"}
+      ]
+    },
+    "muscle-up-vong": {
+      "name": "Muscle-up trên rings",
+      "phases": {
+        "hang": {"name": "Treo", "by": "chin", "take": "min"},
+        "pull": {"name": "Khuỷu gập nhiều nhất", "by": "elbow.L", "take": "max"},
+        "top": {"name": "Chống thẳng tay", "by": "chin", "take": "max"}
+      },
+      "rules": [
+        {"at": "hang", "measure": "elbow", "max": 20, "why": "Bắt đầu từ treo thẳng tay, không lấy đà.", "source": "ringmuscleup"},
+        {"at": "pull", "measure": "chin", "min": 5, "why": "Kéo cao tới ngang ngực rồi mới lật tay.", "source": "ringmuscleup"},
+        {"at": "top", "measure": "elbow", "max": 12, "why": "Đẩy hết, khoá khuỷu ở trên.", "source": "ringmuscleup"},
+        {"at": "top", "measure": "hand", "max": -45, "why": "Vai ở trên bàn tay, xa khỏi tai.", "source": "estimate"},
+        {"at": "top", "measure": "trunk", "max": 18, "why": "Người đứng thẳng ở trên.", "source": "estimate"}
+      ]
+    },
+    "front-lever-mot-chan": {
+      "name": "Front lever duỗi một chân",
+      "phases": {
+        "hold": {"name": "Một chân duỗi", "by": "feet", "take": "max"}
+      },
+      "rules": [
+        {"at": "all", "measure": "elbow", "max": 15, "why": "Tay khoá thẳng suốt động tác.", "source": "levers"},
+        {"at": "hold", "measure": "trunk", "min": 75, "max": 102, "why": "Lưng song song mặt đất.", "source": "levers"}
+      ]
+    },
+    "front-lever": {
+      "name": "Front lever",
+      "phases": {
+        "hold": {"name": "Giữ", "by": "reach.L", "take": "max"}
+      },
+      "rules": [
+        {"at": "all", "measure": "elbow", "max": 15, "why": "Tay khoá thẳng suốt động tác.", "source": "levers"},
+        {"at": "hold", "measure": "trunk", "min": 80, "max": 100, "why": "Lưng song song mặt đất.", "source": "levers"},
+        {"at": "hold", "measure": "line", "min": -10, "max": 10, "why": "Vai, hông và chân một hàng.", "source": "levers"},
+        {"at": "hold", "measure": "knee", "max": 10, "why": "Hai chân thẳng.", "source": "statics"}
+      ]
+    },
+    "back-lever-goi": {
+      "name": "Back lever co gối",
+      "phases": {
+        "hold": {"name": "Giữ", "by": "trunk", "take": "min"}
+      },
+      "rules": [
+        {"at": "all", "measure": "elbow", "max": 15, "why": "Tay khoá thẳng suốt động tác.", "source": "levers"},
+        {"at": "hold", "measure": "trunk", "min": 78, "max": 100, "why": "Lưng song song mặt đất.", "source": "levers"},
+        {"at": "hold", "measure": "hip", "min": 75, "why": "Gối co dưới bụng.", "source": "statics"}
+      ]
+    },
+    "back-lever": {
+      "name": "Back lever",
+      "phases": {
+        "hold": {"name": "Giữ", "by": "trunk", "take": "min"}
+      },
+      "rules": [
+        {"at": "all", "measure": "elbow", "max": 15, "why": "Tay khoá thẳng suốt động tác.", "source": "levers"},
+        {"at": "hold", "measure": "trunk", "min": 80, "max": 100, "why": "Thân song song mặt đất.", "source": "levers"},
+        {"at": "hold", "measure": "line", "min": -12, "max": 10, "why": "Vai, hông và chân một hàng.", "source": "levers"},
+        {"at": "hold", "measure": "knee", "max": 10, "why": "Hai chân thẳng.", "source": "statics"}
+      ]
+    },
+    "planche-goi": {
+      "name": "Planche co gối",
+      "phases": {
+        "hold": {"name": "Giữ", "by": "heel.L", "take": "max"}
+      },
+      "rules": [
+        {"at": "hold", "measure": "elbow", "max": 15, "why": "Tay khoá thẳng.", "source": "planche"},
+        {"at": "hold", "measure": "trunk", "min": 80, "max": 102, "why": "Hông ngang vai.", "source": "planche"},
+        {"at": "hold", "measure": "reach", "min": 15, "why": "Vai đổ ra trước cổ tay.", "source": "planche"},
+        {"at": "hold", "measure": "heel", "min": 5, "why": "Hai chân rời sàn.", "source": "planche"}
+      ]
+    },
+    "planche-mo-chan": {
+      "name": "Planche dang chân",
+      "phases": {
+        "hold": {"name": "Giữ", "by": "reach.L", "take": "max"}
+      },
+      "rules": [
+        {"at": "hold", "measure": "elbow", "max": 15, "why": "Tay khoá thẳng.", "source": "planche"},
+        {"at": "hold", "measure": "trunk", "min": 80, "max": 105, "why": "Thân song song mặt đất.", "source": "planche"},
+        {"at": "hold", "measure": "thigh", "min": -12, "max": 12, "why": "Chân ngang tầm hông.", "source": "statics"},
+        {"at": "hold", "measure": "reach", "min": 30, "why": "Vai đổ xa ra trước cổ tay.", "source": "planche"},
+        {"at": "hold", "measure": "knee", "max": 10, "why": "Hai chân thẳng.", "source": "statics"}
+      ]
+    },
+    "planche": {
+      "name": "Planche",
+      "phases": {
+        "hold": {"name": "Giữ", "by": "reach.L", "take": "max"}
+      },
+      "rules": [
+        {"at": "hold", "measure": "elbow", "max": 15, "why": "Tay khoá thẳng.", "source": "planche"},
+        {"at": "hold", "measure": "trunk", "min": 80, "max": 105, "why": "Thân song song mặt đất.", "source": "planche"},
+        {"at": "hold", "measure": "line", "min": -12, "max": 12, "why": "Vai, hông và chân một hàng.", "source": "planche"},
+        {"at": "hold", "measure": "reach", "min": 30, "why": "Vai đổ xa ra trước cổ tay.", "source": "planche"},
+        {"at": "hold", "measure": "knee", "max": 10, "why": "Hai chân thẳng.", "source": "statics"}
+      ]
+    },
+    "co-nguoi-goi": {
+      "name": "Cờ người co gối",
+      "phases": {
+        "hold": {"name": "Giữ", "by": "trunk", "take": "max"}
+      },
+      "rules": [
+        {"at": "all", "measure": "elbow", "max": 15, "why": "Tay khoá thẳng suốt động tác.", "source": "humanflag"},
+        {"at": "hold", "measure": "trunk", "min": 80, "max": 100, "why": "Thân nằm ngang.", "source": "humanflag"},
+        {"at": "hold", "measure": "twist", "max": 10, "why": "Ngực và hông cùng nhìn ra trước.", "source": "humanflag"},
+        {"at": "hold", "measure": "hip", "min": 75, "why": "Hai gối co trước bụng.", "source": "humanflag"}
+      ]
+    },
+    "co-nguoi": {
+      "name": "Cờ người",
+      "phases": {
+        "hold": {"name": "Giữ", "by": "hip.L", "take": "min"}
+      },
+      "rules": [
+        {"at": "all", "measure": "elbow", "max": 15, "why": "Tay khoá thẳng suốt động tác.", "source": "humanflag"},
+        {"at": "hold", "measure": "trunk", "min": 80, "max": 100, "why": "Thân nằm ngang.", "source": "humanflag"},
+        {"at": "hold", "measure": "twist", "max": 10, "why": "Ngực và hông cùng nhìn ra trước.", "source": "humanflag"},
+        {"at": "hold", "measure": "line", "min": -12, "max": 12, "why": "Vai, hông và chân một hàng.", "source": "humanflag"},
+        {"at": "hold", "measure": "knee", "max": 10, "why": "Hai chân thẳng.", "source": "humanflag"}
+      ]
+    },
+    "trong-chuoi-tu-do": {
+      "name": "Trồng chuối không dựa tường",
+      "phases": {
+        "hold": {"name": "Giữ", "by": "trunk", "take": "max"}
+      },
+      "rules": [
+        {"at": "hold", "measure": "elbow", "max": 15, "why": "Tay khoá thẳng.", "source": "freehandstand"},
+        {"at": "hold", "measure": "forearm", "min": 78, "why": "Vai ở ngay trên cổ tay.", "source": "freehandstand"},
+        {"at": "hold", "measure": "trunk", "min": 170, "why": "Thân thẳng đứng, đầu xuống dưới.", "source": "freehandstand"},
+        {"at": "hold", "measure": "line", "min": -12, "max": 12, "why": "Không ưỡn lưng thành hình quả chuối.", "source": "freehandstand"}
       ]
     }
   }
