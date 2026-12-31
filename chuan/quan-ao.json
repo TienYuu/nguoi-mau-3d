@@ -1,5 +1,5 @@
 {
- "version": "1.1.0",
+ "version": "1.1.1",
  "ghi_chu": "Số đo cắt may (mét, trên người mẫu đứng dang chéo tay). Ý nghĩa từng ô và quy luật chọn số: QUAN-AO.md. Sửa xong chạy dung-hinh/xuat_ao.py.",
  "bo": {
   "luyen-cong": {
@@ -29,7 +29,7 @@
      [0.98, 0.15, 0.108, -0.002],
      [1.05, 0.142, 0.104, 0.004]
     ],
-    "ong": [0.1, 0.09, 0.076, 0.05, 0.046],
+    "ong": [0.106, 0.097, 0.08, 0.05, 0.046],
     "ong_cach_co_chan": 0.02,
     "bo_chan": 0.25
    },

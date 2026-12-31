@@ -6,7 +6,7 @@ from scipy import sparse as sp
 from scipy.spatial import cKDTree
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[HERE]
 from doc_da import NEN,tep
-A=tep(); P0=A['position'][:,:3]/32767*2.; N0=A['normal'][:,:3]/127.; I=A['index'].reshape(-1,3).astype(int)[:A['dau'][0,0]//3]; ns=I.max()+1; nb=int(np.argmax(A['_co'][:,0]>127)); P0,N0=P0[:ns],N0[:ns]
+A=tep(); P0=A['position'][:,:3]/32767*2.; N0=A['normal'][:,:3]/127.; I=A['index'].reshape(-1,3).astype(int); ns=len(P0); nb=int(np.argmax(A['_co'][:,0]>127)); P0,N0=P0[:ns],N0[:ns]
 z=np.load('vo.npz'); ten=[str(t) for t in z['ten']]
 bs=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 e=np.r_[I[:,[0,1]],I[:,[1,2]],I[:,[2,0]]]; L=sp.coo_matrix((np.ones(2*len(e)),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),shape=(ns,ns)).tocsr(); L.data[:]=1; L=sp.diags(1/np.maximum(np.asarray(L.sum(1)).ravel(),1))@L

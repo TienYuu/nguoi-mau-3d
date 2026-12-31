@@ -1,4 +1,4 @@
-"""Dựng vỏ cơ, phiên bản lớp cơ thứ hai (các cơ nằm khít nhau), rồi nổi khối lớp da theo đúng ranh giới cơ đó: python dung-hinh/xuat_vo.py. Chạy sau xuat_da.py, mất khoảng 2 phút, ghi model/vo-co.bin và model/lop-da.bin.
+"""Dựng vỏ cơ, phiên bản lớp cơ thứ hai (các cơ nằm khít nhau), rồi nổi khối lớp da theo đúng ranh giới cơ đó: python dung-hinh/xuat_vo.py. Chạy sau xuat_dang.py, mất khoảng 2 phút, ghi model/vo-co.bin và model/lop-da.bin.
 
 Cần biến môi trường MAKEHUMAN, ECORCHE như xuat.py."""
 import os, subprocess, sys, tempfile

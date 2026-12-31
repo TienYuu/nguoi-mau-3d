@@ -6,6 +6,8 @@ Người mẫu giải phẫu chạy trên web bằng three.js. 247 cơ và tấm
 
 Có thêm lớp da xám như tượng bọc ngoài khối cơ và đầu người, bật tắt được. Ngoài lớp da có thể mặc một bộ quần áo luyện công bằng vải mềm, tự rũ và bay theo động tác.
 
+Từ bản 3.16, lớp da và vỏ cơ theo dáng người của Blender Studio (Human Base Meshes, CC0). Khung xương, tệp chuyển động và mã nhóm cơ không đổi. Lớp cơ mặc định trong `nguoi-mau.glb` vẫn là hình cũ.
+
 **Xem thử:** https://tienyuu.github.io/nguoi-mau-3d/
 
 **Quy chuẩn chuyển động:** tầm khớp, khớp kéo theo khớp, cơ và gân chạy theo khớp, trọng tâm, lực. Đọc [QUY-CHUAN.md](QUY-CHUAN.md), xem trực tiếp ở https://tienyuu.github.io/nguoi-mau-3d/quy-chuan.html, số liệu ở [chuan/chuan.json](chuan/chuan.json).
@@ -112,16 +114,17 @@ Hai phiên bản dùng chung bộ xương, tệp chuyển động, mã nhóm cơ
 - Lớp da nở đầy hơn khối cơ bên trong cho giống người tập thể hình, nên chuyển từ da sang cơ thì người gọn lại.
 - Bàn tay, bàn chân và đầu là một khối liền với thân, các cơ nhỏ ở đó không tách riêng.
 - Tầm xoay từng đốt sống và cách chia góc giữa các khớp nhỏ ở bàn chân, cổ tay lấy theo số trung bình trong sách, có chỗ là ước lượng.
-- Tệp người mẫu khoảng 10 MB. Lớp da thêm 5 MB (nén gzip, trình duyệt tự giải nén bằng `DecompressionStream`). Cơ sâu nằm cuối lưới và chỉ vẽ khi bóc lớp, nên lúc xem bình thường không nặng thêm. Chưa thử trên máy Android đời thấp.
+- Tệp người mẫu khoảng 10 MB. Lớp da thêm 4 MB (nén gzip, trình duyệt tự giải nén bằng `DecompressionStream`). Cơ sâu nằm cuối lưới và chỉ vẽ khi bóc lớp, nên lúc xem bình thường không nặng thêm. Chưa thử trên máy Android đời thấp.
 
 ## Dựng lại người mẫu
 
-Chỉ cần khi muốn đổi hình. Cần Python với `numpy scipy pillow trimesh embreex fast-simplification scikit-image` và hai bộ dữ liệu, chỉ đường bằng biến môi trường: `MAKEHUMAN` (kho makehumancommunity/makehuman) và `ECORCHE` (kho Charleeh/ecorche).
+Chỉ cần khi muốn đổi hình. Cần Python với `numpy scipy pillow trimesh embreex fast-simplification scikit-image gpytoolbox` và ba bộ dữ liệu, chỉ đường bằng biến môi trường: `MAKEHUMAN` (kho makehumancommunity/makehuman) `ECORCHE` (kho Charleeh/ecorche) và `BOOCA` (kho marcohildebrandmh-ops/booca-all-sports, bản ba802ff, chỉ dùng lưới người CC0 của Blender Studio trong đó).
 
 ```
 python -I dung-hinh/xuat.py     # khoảng 1,5 phút, ghi model/nguoi-mau.glb và dung-hinh/khung.json
-python dung-hinh/xuat_da.py     # khoảng 3 phút, ghi da gốc dung-hinh/lop-da/da-goc.bin, chỉ cần khi hình cơ thay đổi
-python dung-hinh/xuat_vo.py     # khoảng 2 phút, ghi model/vo-co.bin và model/lop-da.bin, chạy sau xuat_da.py
+python dung-hinh/xuat_da.py     # khoảng 3 phút, ghi dung-hinh/lop-da/da-khoi.bin, chỉ cần khi hình cơ thay đổi
+python dung-hinh/xuat_dang.py   # khoảng 1,5 phút, ghi da gốc dung-hinh/lop-da/da-goc.bin theo dáng người Blender Studio
+python dung-hinh/xuat_vo.py     # khoảng 2 phút, ghi model/vo-co.bin và model/lop-da.bin, chạy sau xuat_dang.py
 python -I dung-hinh/xuat_ao.py  # khoảng 1 phút, may lại quần áo vì quần áo gắn theo từng đỉnh của lớp da
 node dung-hinh/lam_nhe.mjs     # vài giây, ghi model/vo-co-nhe.bin và model/khung.glb, chạy sau xuat.py và xuat_vo.py (cần npm install trước)
 npm install && npm run build    # ghi dist/
@@ -137,7 +140,8 @@ npm test
 | `quy-chuan.html`, `xem-thu/quy-chuan.js` | trang xem thử quy chuẩn |
 | `dung-hinh/khoi_co.py` | đặt từng khối cơ vào khung xương, thớ cơ, đường đo chiều dài, hướng phồng |
 | `dung-hinh/ban_tay.py` | nắn bàn tay MakeHuman theo đúng khớp ngón của bộ xương thật |
-| `dung-hinh/xuat_da.py`, `dung-hinh/lop-da/` | dựng lớp da, bàn tay chi tiết và đầu người |
+| `dung-hinh/xuat_da.py`, `dung-hinh/lop-da/` | dựng lớp da bọc quanh khối cơ và bàn tay chi tiết; dáng mới lấy bàn tay, xương và cơ từ đây |
+| `dung-hinh/xuat_dang.py`, `dung-hinh/dang-nguoi/` | từ bản 3.16: đặt lưới người của Blender Studio vào khung xương, nối bàn tay, hạ vai, nổi múi bụng, gắn xương. `cho-cu.npz` ghi mỗi chỗ trên dáng cũ nằm ở đâu trên dáng mới, `chia_co.py` cần để chia cơ; `mui-bung.npz` là phần nổi chìm của bụng |
 | `dung-hinh/xuat_vo.py`, `dung-hinh/vo-co/` | dựng vỏ cơ từ mặt ngoài của da gốc; `chi_tiet_da.py` nổi khối lớp da theo ranh giới cơ của vỏ |
 | `dung-hinh/lam_nhe.mjs` | bản nhẹ của vỏ cơ và tệp chỉ có khung xương, cho điện thoại |
 | `src/shell.js` | vỏ cơ trong app: thớ, rãnh, gân, tách khối |

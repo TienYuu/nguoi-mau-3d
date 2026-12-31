@@ -8,7 +8,7 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 T0=time.time(); bs=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[HERE,HERE+'/..',HERE+'/../lop-da']
-from doc_da import doc_da
+from doc_da import HERE,KHOI,doc_da,tep
 V,F,N,nb,nh,ne,_=doc_da()   # thân, rồi bàn tay bàn chân, rồi đầu, cuối cùng là mắt
 co=[x for x in pickle.load(open('co.pkl','rb')) if not x['sau']]; xt=pickle.load(open('xt.pkl','rb'))
 def ke(I,n):
@@ -53,18 +53,26 @@ PHAT={'xuong':.0035,'Linea alba':0,'omohyoid':.02,'scalenus':.006,'levator':.006
 PHAT['Linea alba']=.0035
 from doc import doc_co_tay
 i_=lambda q:[x['ten'] for x in X].index(q)
+def lui(V,F):
+    """đưa mỗi điểm của dáng mới về chỗ tương ứng trên dáng cũ, nơi có các khối cơ"""
+    A0=tep(KHOI); Pm=np.load(HERE+'/../dang-nguoi/cho-cu.npz')['P']/32767*2.; P0,N0=A0['position'][:len(Pm),:3]/32767*2.,A0['normal'][:len(Pm),:3]/127.; f=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]); N=np.zeros_like(V); [np.add.at(N,F[:,k],f) for k in range(3)]; N/=np.linalg.norm(N,axis=1)[:,None]+1e-12
+    h,j=cKDTree(Pm).query(V,k=12,workers=4); w=np.where((N0[j]*N[:,None]).sum(2)>.3,1,1e-4)/(h+.002)**2; w/=w.sum(1)[:,None]; d=((P0-Pm)[j]*w[...,None]).sum(1)
+    t=bs(.0006,.003,cKDTree(P0).query(V,workers=4)[0])*(1-bs(1.42,1.47,V[:,1]+.7*V[:,2])*(np.abs(V[:,0])<.16)); d*=t[:,None]; L=ke(F,len(V))
+    for _ in range(25): d=.4*d+.6*(L@d)
+    return V+d
 def chia_nhan(V,F,nh,ne,lan,it):
     """Mỗi đỉnh thuộc cơ nào. D: khoảng cách tới từng cơ, đã cộng phần ưu tiên và làm mượt."""
-    D=np.full((len(V),K),CAP,'f4')
+    V=lui(V,F); D=np.full((len(V),K),CAP,'f4')
     for k,x in enumerate(X):
         lo,hi=x['p'].min(0)-CAP,x['p'].max(0)+CAP; q=np.flatnonzero(((V>lo)&(V<hi)).all(1)); d,_=x['cay'].query(V[q],distance_upper_bound=CAP,workers=4); D[q,k]=np.minimum(d,CAP)+(.0012 if x['lop']>1 else 0)+next((v for n,v in PHAT.items() if n in x['ten']),0)
     L=ke(F,len(V))
     ax=np.abs(V[:,0]); kb=i_('xuong'); D[:,kb]-=(.0022*bs(1.36,1.39,V[:,1])*bs(.030,.045,ax)*bs(.20,.17,ax)*bs(-.02,.0,V[:,2])).astype('f4')
     dau=np.arange(len(V))>=nh; cao=V[:,1]+.7*V[:,2]
-    mt=np.array([bool(x.get('mat')) for x in X]); D[:,i_('so')]=np.where(dau,np.where((ax<.03)&(np.abs(V[:,1]-1.5527)<.014),1,.0165),CAP)+.05*bs(1.545,1.50,cao); D[:,mt]=np.where(dau[:,None],D[:,mt],CAP)
+    mt=np.array([bool(x.get('mat')) for x in X]); D[:,i_('so')]=np.where(dau,np.where((ax<.03)&(np.abs(V[:,1]-1.5527)<.014)&(V[:,2]>0),1,.0165),CAP)+.05*bs(1.545,1.50,cao); D[:,mt]=np.where(dau[:,None],D[:,mt],CAP)
     than_=~mt; than_[[i_(q) for q in('so','ban','tai','mắt')]]=False; D[np.ix_(dau&(V[:,1]>1.40),than_)]+=(.03*bs(1.535,1.575,V[dau&(V[:,1]>1.40),1]+.35*np.maximum(V[dau&(V[:,1]>1.40),2],0)-.10*np.minimum(V[dau&(V[:,1]>1.40),2],0)))[:,None]
     D[:,i_('tai')]=np.where((ax>.0685)&(V[:,1]>1.583)&(V[:,1]<1.627)&(V[:,2]<.004)&(V[:,2]>-.03),-.1,1)
     D[:,i_('ban')]=1; D[:,i_('mắt')]=1
+    gay=np.where(dau&(V[:,1]<1.60),.06*bs(-.015,-.045,V[:,2]),0)[:,None]; D[:,[x['ten']!='so' for x in X]]+=gay; D[:,i_('so')]-=gay[:,0]*.9   # sau gáy là hộp sọ: cơ cổ dừng gọn ở đường nối đầu, bỏ các mẩu cơ sâu
     ta=doc_co_tay(ax,V[:,1],V[:,2]); hand=(ax>.36)&(V[:,1]>.6); D[:,i_('ban')]=np.where(hand,.006-np.clip(ta+.058,-.05,.05)*1.5,1); D[:,i_('ban')]=np.minimum(D[:,i_('ban')],np.where(V[:,1]<.2,.006-(.8*(V[:,2]-.050)-.6*(V[:,1]-.045)+.034)*1.5,1))
     rang=np.abs(((V[:,1]+.55*V[:,2])/.043)%1-.5)*2; vg=bs(1.10,1.14,V[:,1])*bs(1.30,1.27,V[:,1])
     for k,x in enumerate(X):

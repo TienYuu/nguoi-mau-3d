@@ -96,3 +96,17 @@ test('lớp da: đủ mảng, đi theo đúng bộ xương, đỉnh nào cũng c
   }
   for (const bone of [...new Set([...bonesA, ...bonesB])]) assert.ok(bone < gltf.skins[0].joints.length);
 });
+
+test('lớp da: đùi bên nào đi theo chân bên đó, không bị chân kia kéo', () => {
+  const data = gunzipSync(readFileSync(new URL('../model/lop-da.bin', import.meta.url))), length = data.readUInt32LE(0);
+  const parts = Object.fromEntries(JSON.parse(data.subarray(4, 4 + length)).map(part => [part.ten, part])), joints = gltf.skins[0].joints.map(joint => gltf.nodes[joint].name);
+  const start = name => 4 + length + parts[name].o, meters = value => (value / 32767) * 2;
+  for (let i = 0; i < parts.position.so / 4; i++) {
+    const x = meters(data.readInt16LE(start('position') + 8 * i)), y = meters(data.readInt16LE(start('position') + 8 * i + 2));
+    if (y > 0.72) continue;
+    const other = x > 0 ? '.R' : '.L';
+    for (const [bones, weights] of [['skinIndex', 'skinWeight'], ['_xuong', '_nang']]) for (let k = 4 * i; k < 4 * i + 4; k++) {
+      if (joints[data[start(bones) + k]].endsWith(other)) assert.ok(data[start(weights) + k] < 13, `đỉnh ${i} (${x.toFixed(3)}, ${y.toFixed(3)})`);
+    }
+  }
+});
