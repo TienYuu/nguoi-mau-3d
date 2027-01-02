@@ -47,14 +47,16 @@ export class Skin {
       one.onBeforeCompile = shader => {
         Object.assign(shader.uniforms, { figure: texture, figureSize, dressed: this.dressed });
         shader.vertexShader = swap(shader.vertexShader, [
-          ['#include <common>', `${VERTEX.replace('facing = normal;', `facing = normal;\n  ${PUSH}`)}\nvarying float vOpen;`],
-          ['#include <skinbase_vertex>', 'poseFigure(); vOpen = _co.z / 255.0;'],
+          ['#include <common>', `${VERTEX.replace('facing = normal;', `facing = normal;\n  ${PUSH}`)}\nvarying float vOpen, vUnder;`],
+          ['#include <skinbase_vertex>', 'poseFigure(); vOpen = _co.z / 255.0; vUnder = _che * dressed;'],
           ['#include <skinnormal_vertex>', 'objectNormal = figureNormal;'],
           ['#include <skinning_vertex>', 'transformed = figurePlace;'],
         ]);
         if (!visible) return;
         shader.fragmentShader = swap(shader.fragmentShader, [
-          ['#include <common>', '#include <common>\nvarying float vOpen;'],
+          ['#include <common>', '#include <common>\nvarying float vOpen, vUnder;'],
+          // Da nằm sâu trong áo thì không vẽ, để tay gập hết cỡ cũng không có mảng da lòi qua vải.
+          ['#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vUnder > 0.995) discard;'],
           ['#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(0.30, 0.27, 0.26), vec3(1.0), smoothstep(0.08, 0.95, vOpen));'],
         ]);
       };

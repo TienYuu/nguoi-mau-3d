@@ -39,7 +39,7 @@ Rút ra từ bộ quần áo luyện công đã duyệt. Muốn thêm bộ mới
 - Vải chỉ tựa vào chỗ da **quay cùng phía** với nó. Thiếu điều này, tay sẽ chui ra khỏi ống áo.
 - Thứ tự lớp từ trong ra: da, quần, áo. Vạt áo tựa lên quần, cách 1 cm. Tay áo cách thân 2,4 cm.
 - Vải ở ngực và sườn luồn dưới tay áo, không được vắt lên cánh tay.
-- Da nằm dưới vải co vào 1,2 cm, trừ sát mép cổ, cổ tay, cổ chân.
+- Da nằm dưới vải co vào 1,2 cm, trừ sát mép cổ, cổ tay, cổ chân. Chỗ nằm sâu trong áo thì không vẽ nữa, nên vải có lún vào da cũng không lòi ra mảng xám.
 - Sàn chặn vải, nhưng nếu người ép xuống thấp hơn sàn thì vải xuống theo.
 - Da đẩy vải ra nhưng không làm vải nảy lên, nên đứng yên thì vải nằm yên.
 
